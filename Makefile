@@ -53,6 +53,18 @@ sources += $(addprefix src/platform/,web-platform.c)
 cppflags += -DBROGUE_WEB
 endif
 
+ifeq ($(JSBROGUE),YES)
+sources += $(addprefix src/platform/,javascript-platform.c)
+cppflags += -DBROGUE_JS
+cflags += -std=gnu11 -Wbad-function-cast -Wcast-function-type
+CC = emcc -g -O3
+#-fsanitize=address -fsanitize=undefined -Wcast-function-type
+libs += -sASYNCIFY=1 -sALLOW_MEMORY_GROWTH=1 -sSTACK_SIZE=33554432 -sASYNCIFY_STACK_SIZE=10240 -lidbfs.js -sFORCE_FILESYSTEM --shell-file javascript/custom-shell.html --pre-js javascript/init-mod.js
+.exe = .html
+extra_version := '-js'
+endif
+
+
 ifeq ($(RAPIDBROGUE),YES)
 cppflags += -DRAPID_BROGUE
 endif
