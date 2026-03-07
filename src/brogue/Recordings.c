@@ -181,6 +181,11 @@ static void writeHeaderInfo(char *path) {
     short i;
     FILE *recordFile;
 
+    // Set file length before writing it to the file
+    if (lengthOfPlaybackFile < RECORDING_HEADER_LENGTH) {
+        lengthOfPlaybackFile = RECORDING_HEADER_LENGTH;
+    }
+
     // Zero out the entire header to start.
     for (i=0; i<RECORDING_HEADER_LENGTH; i++) {
         c[i] = 0;
@@ -202,13 +207,15 @@ static void writeHeaderInfo(char *path) {
     i += 4;
 
     if (!fileExists(path)) {
+        printf("Creating new file %s", path);
         recordFile = fopen(path, "wb");
         if (recordFile) {
             fclose(recordFile);
         }
     }
 
-    recordFile = fopen(path, "r+b");
+    recordFile = fopen(path, "rb+");
+    if (recordFile == NULL) return;
     rewind(recordFile);
     for (i=0; i<RECORDING_HEADER_LENGTH; i++) {
         putc(c[i], recordFile);
@@ -240,17 +247,6 @@ void flushBufferToFile(void) {
 
             for (i=0; i<recordingBufferIdx; i++) {
                 putc(recordingBuffer[i], recordFile);
-            }
-
-            long actualLength = ftell(recordFile);
-            printf("Added %ld to file %p actual length now %ld\n", locationInRecordingBuffer, recordFile, actualLength);
-            if (actualLength > lengthOfPlaybackFile) {
-                // Not sure what is causing the OOS errors?
-                // Actual file length is longer than the expected length.
-                // Usually the extra data is duplicated from of other data in the file.
-                // But I've also seen the wrong data from the start.
-                printf("ERROR - File write caused invalid file, exiting!");
-                exit(0);
             }
 
             if (recordFile) {
