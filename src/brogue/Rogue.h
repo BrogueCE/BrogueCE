@@ -204,6 +204,10 @@ typedef struct windowpos {
 #define COLOR_ESCAPE            25
 #define COLOR_VALUE_INTERCEPT   25
 
+#define MIN_PLAYBACK_DELAY      1
+#define MAX_PLAYBACK_DELAY      3000
+
+
 // variants supported in this code base
 enum gameVariant {
     VARIANT_BROGUE,
@@ -362,7 +366,6 @@ enum eventTypes {
     RIGHT_MOUSE_UP,
     MOUSE_ENTERED_CELL,
     RNG_CHECK,
-    SAVED_GAME_LOADED,
     END_OF_RECORDING,
     EVENT_ERROR,
     NUMBER_OF_EVENT_TYPES, // unused
@@ -3424,6 +3427,7 @@ extern "C" {
     boolean itemIsCarried(item *theItem);
     void itemDetails(char *buf, item *theItem);
     void deleteItem(item *theItem);
+    void deleteItemList(item *theItem);
     void shuffleFlavors(void);
     unsigned long itemValue(item *theItem);
     short strLenWithoutEscapes(const char *str);
@@ -3454,6 +3458,7 @@ extern "C" {
     short armorStealthAdjustment(item *theArmor);
     short currentStealthRange(void);
 
+    void considerFlushingBufferToFile(void);
     void initRecording(void);
     void flushBufferToFile(void);
     void fillBufferFromFile(void);
@@ -3542,6 +3547,9 @@ extern "C" {
 
     void dijkstraScan(short **distanceMap, short **costMap, boolean useDiagonals);
 
+    void readFromConfig(enum graphicsModes* initialGraphics);
+    void writeIntoConfig(void);
+    
 #if defined __cplusplus
 }
 #endif

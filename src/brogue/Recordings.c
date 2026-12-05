@@ -49,7 +49,7 @@ static void recordChar(unsigned char c) {
     }
 }
 
-static void considerFlushingBufferToFile(void) {
+void considerFlushingBufferToFile(void) {
     if (locationInRecordingBuffer >= INPUT_RECORD_BUFFER) {
         flushBufferToFile();
     }
@@ -352,10 +352,6 @@ void recallEvent(rogueEvent *event) {
                 event->param1 = uncompressKeystroke(recallChar());
                 event->param2 = 0;
                 break;
-            case SAVED_GAME_LOADED:
-                tryAgain = true;
-                flashTemporaryAlert(" Saved game loaded ", 1000);
-                break;
             case MOUSE_UP:
             case MOUSE_DOWN:
             case MOUSE_ENTERED_CELL:
@@ -492,7 +488,6 @@ void initRecording(void) {
 
     if (rogue.playbackMode) {
         lengthOfPlaybackFile        = 100000; // so recall functions don't freak out
-        rogue.playbackDelayPerTurn  = DEFAULT_PLAYBACK_DELAY;
         rogue.playbackDelayThisTurn = rogue.playbackDelayPerTurn;
         rogue.playbackPaused        = false;
 
@@ -851,7 +846,7 @@ boolean executePlaybackInput(rogueEvent *recordingInput) {
         switch (key) {
             case UP_ARROW:
             case UP_KEY:
-                newDelay = max(1, min(rogue.playbackDelayPerTurn * 2/3, rogue.playbackDelayPerTurn - 1));
+                newDelay = max(MIN_PLAYBACK_DELAY, min(rogue.playbackDelayPerTurn * 2/3, rogue.playbackDelayPerTurn - 1));
                 if (newDelay != rogue.playbackDelayPerTurn) {
                     flashTemporaryAlert(" Faster ", 300);
                 }
@@ -860,7 +855,7 @@ boolean executePlaybackInput(rogueEvent *recordingInput) {
                 return true;
             case DOWN_ARROW:
             case DOWN_KEY:
-                newDelay = min(3000, max(rogue.playbackDelayPerTurn * 3/2, rogue.playbackDelayPerTurn + 1));
+                newDelay = min(MAX_PLAYBACK_DELAY, max(rogue.playbackDelayPerTurn * 3/2, rogue.playbackDelayPerTurn + 1));
                 if (newDelay != rogue.playbackDelayPerTurn) {
                     flashTemporaryAlert(" Slower ", 300);
                 }
@@ -1324,7 +1319,7 @@ boolean loadSavedGame(void) {
         startLevel(rogue.depthLevel, 1);
     }
 
-    if (rogue.howManyTurns > 0) {
+    if (recordingLocation < lengthOfPlaybackFile) {
 
         progressBarInterval = max(1, lengthOfPlaybackFile / 100);
         previousRecordingLocation = -1; // unsigned
@@ -1335,7 +1330,6 @@ boolean loadSavedGame(void) {
         rogue.playbackFastForward = true;
 
         while (recordingLocation < lengthOfPlaybackFile
-               && rogue.playerTurnNumber < rogue.howManyTurns
                && !rogue.gameHasEnded
                && !rogue.playbackOOS) {
 
@@ -1363,7 +1357,6 @@ boolean loadSavedGame(void) {
 
     if (!rogue.gameHasEnded && !rogue.playbackOOS) {
         switchToPlaying();
-        recordChar(SAVED_GAME_LOADED);
     }
     return true;
 }
@@ -1489,9 +1482,6 @@ void parseFile(void) {
                     break;
                 case RNG_CHECK:
                     sprintf(description, "\tRNG check: %i", (short) recallChar());
-                    break;
-                case SAVED_GAME_LOADED:
-                    strcpy(description, "Saved game loaded");
                     break;
                 default:
                     sprintf(description, "UNKNOWN EVENT TYPE: %i", (short) c);

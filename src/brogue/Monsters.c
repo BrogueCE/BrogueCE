@@ -3352,6 +3352,16 @@ void monstersTurn(creature *monst) {
         return;
     }
 
+    // #855: a kraken or eel beached on dry land writhes helplessly -- it cannot seize, attack, or
+    // move. The info box already describes this state; enforce it here. Any seize it was holding is
+    // released in applyInstantTileEffectsToCreature above.
+    if ((monst->info.flags & MONST_RESTRICTED_TO_LIQUID)
+        && !cellHasTMFlag(monst->loc, TM_ALLOWS_SUBMERGING)) {
+
+        monst->ticksUntilTurn = monst->movementSpeed;
+        return;
+    }
+
     monst->ticksUntilTurn = monst->movementSpeed / 3; // will be later overwritten by movement or attack
 
     x = monst->loc.x;
@@ -4316,7 +4326,7 @@ static void getMonsterAbilitiesText(const creature *monst, char *abilitiesText, 
     if (includeNonNegatable) {
         if (monst->info.turnsBetweenRegen == 0) {
             strcat(buf, "&does not regenerate");
-        } else if (monst->info.turnsBetweenRegen < 5000) {
+        } else if (monst->info.turnsBetweenRegen < 5) {
             strcat(buf, "&regenerates quickly");
         }
     }
