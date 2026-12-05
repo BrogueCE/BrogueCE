@@ -414,12 +414,6 @@ static void specialHit(creature *attacker, creature *defender, short damage) {
             player.status[STATUS_HALLUCINATING] += gameConst->onHitHallucinateDuration;
             player.maxStatus[STATUS_HALLUCINATING] = max(player.maxStatus[STATUS_HALLUCINATING], player.status[STATUS_HALLUCINATING]);
         }
-        if (attacker->info.abilityFlags & MA_HIT_BURN
-             && !defender->status[STATUS_IMMUNE_TO_FIRE]) {
-
-            exposeCreatureToFire(defender);
-        }
-
         if (attacker->info.abilityFlags & MA_HIT_STEAL_FLEE
             && !(attacker->carriedItem)
             && (packItems->nextItem)
@@ -475,6 +469,9 @@ static void specialHit(creature *attacker, creature *defender, short damage) {
             }
         }
     }
+    if (attacker->info.abilityFlags & MA_HIT_BURN) {
+        exposeCreatureToFire(defender);
+    }
     if ((attacker->info.abilityFlags & MA_POISONS)
         && damage > 0
         && !(defender->info.flags & (MONST_INANIMATE | MONST_INVULNERABLE))) {
@@ -516,7 +513,7 @@ static boolean forceWeaponHit(creature *defender, const item *theItem) {
     }
     theBolt = boltCatalog[BOLT_BLINKING];
     theBolt.magnitude = max(1, netEnchant(theItem) / FP_FACTOR);
-    zap(oldLoc, newLoc, &theBolt, false, false);
+    zap(oldLoc, newLoc, &theBolt, false);
     if (!(defender->bookkeepingFlags & MB_IS_DYING)
         && distanceBetween(oldLoc, defender->loc) > 0
         && distanceBetween(oldLoc, defender->loc) < weaponForceDistance(netEnchant(theItem))) {

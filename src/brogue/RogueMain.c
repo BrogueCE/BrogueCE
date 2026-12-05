@@ -193,7 +193,7 @@ void initializeRogue(uint64_t seed) {
     boolean playingback, playbackFF, playbackPaused, displayStealthRangeMode;
     boolean trueColorMode;
     boolean hideSeed;
-    short oldRNG;
+    short oldRNG, playbackDelay;
     char currentGamePath[BROGUE_FILENAME_MAX];
     enum gameMode mode;
 
@@ -204,6 +204,7 @@ void initializeRogue(uint64_t seed) {
     hideSeed = rogue.hideSeed;
     displayStealthRangeMode = rogue.displayStealthRangeMode;
     trueColorMode = rogue.trueColorMode;
+    playbackDelay = rogue.playbackDelayPerTurn;
 
     strcpy(currentGamePath, rogue.currentGamePath);
 
@@ -219,6 +220,7 @@ void initializeRogue(uint64_t seed) {
     rogue.hideSeed = hideSeed;
     rogue.displayStealthRangeMode = displayStealthRangeMode;
     rogue.trueColorMode = trueColorMode;
+    rogue.playbackDelayPerTurn = playbackDelay;
 
     rogue.gameHasEnded = false;
     rogue.gameInProgress = true;
@@ -405,6 +407,8 @@ void initializeRogue(uint64_t seed) {
     rogue.mapToShore = NULL;
     rogue.cursorLoc = INVALID_POS;
     rogue.xpxpThisTurn = 0;
+    rogue.starveDamage = 1;
+    rogue.starvedTurnNumber = 0;
 
     rogue.yendorWarden = NULL;
 

@@ -2343,7 +2343,7 @@ boolean monsterBlinkToPreferenceMap(creature *monst, short **preferenceMap, bool
         }
         monst->ticksUntilTurn = monst->attackSpeed * (monst->info.flags & MONST_CAST_SPELLS_SLOWLY ? 2 : 1);
         theBolt = boltCatalog[theBoltType];
-        zap(origin, bestTarget, &theBolt, false, false);
+        zap(origin, bestTarget, &theBolt, false);
         return true;
     }
     return false;
@@ -2748,7 +2748,7 @@ static void monsterCastSpell(creature *caster, creature *target, enum boltType b
     theBolt = boltCatalog[boltIndex];
     pos originLoc = caster->loc;
     pos targetLoc = target->loc;
-    zap(originLoc, targetLoc, &theBolt, false, false);
+    zap(originLoc, targetLoc, &theBolt, false);
 
     if (player.currentHP <= 0) {
         gameOver(monsterCatalog[caster->info.monsterID].monsterName, false);
@@ -4356,6 +4356,15 @@ static void getMonsterAbilitiesText(const creature *monst, char *abilitiesText, 
                 strcat(buf, monsterBehaviorCatalog[i].description);
             }
         }
+    }
+
+    // A fiery creature's flamedancer corona is a separate, negatable aura.
+    if (includeNegatable
+        && (monst->info.flags & MONST_FIERY)
+        && monst->info.DFChance > 0
+        && monst->info.DFType == DF_FLAMEDANCER_CORONA) {
+
+        strcat(buf, "&radiates an aura of flame");
     }
 
     for (int i=0; i<32; i++) {

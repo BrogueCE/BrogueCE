@@ -21,6 +21,7 @@
  *  along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include <math.h>
 
 #include "Rogue.h"
 #include "GlobalsBase.h"
@@ -1189,6 +1190,14 @@ static boolean swapItemEnchants(const short machineNumber) {
     return false;
 }
 
+void teleportFloorItem(item *theItem) {
+    pos loc = theItem->loc;
+    removeItemAt(loc);
+    pmapAt(loc)->flags &= ~(HAS_ITEM | ITEM_DETECTED);
+    placeItemAt(theItem, INVALID_POS); // Picks a random location to place the item
+    if (theItem != NULL) refreshDungeonCell(theItem->loc); // Draw at new location
+}
+
 void updateFloorItems() {
     short x, y;
     char buf[DCOLS*3], buf2[DCOLS*3];
@@ -1207,23 +1216,29 @@ void updateFloorItems() {
             if (playerCanSeeOrSense(x, y)) {
                 itemName(theItem, buf, false, false, NULL);
                 sprintf(buf2, "The %s plunge%s out of sight!", buf, (theItem->quantity > 1 ? "" : "s"));
+                if ((theItem->category == AMULET) || (theItem->category == GEM) 
+                    && rogue.depthLevel == gameConst->deepestLevel) {
+                    sprintf(buf2, "A strange force rejects your loot.");
+                }
                 messageWithColor(buf2, &itemMessageColor, 0);
             }
             if (playerCanSee(x, y)) {
                 discover(x, y);
             }
-            theItem->flags |= ITEM_PREPLACED;
 
             // Remove from item chain.
             removeItemFromChain(theItem, floorItems);
-
             pmap[x][y].flags &= ~(HAS_ITEM | ITEM_DETECTED);
 
-            if (theItem->category == POTION || rogue.depthLevel == gameConst->deepestLevel) {
+            if ((theItem->category == GEM || theItem->category == AMULET)
+                && rogue.depthLevel == gameConst->deepestLevel) {
+                teleportFloorItem(theItem);
+            } else if (theItem->category == POTION || rogue.depthLevel == gameConst->deepestLevel) {
                 // Potions don't survive the fall.
                 deleteItem(theItem);
             } else {
                 // Add to next level's chain.
+                theItem->flags |= ITEM_PREPLACED;
                 theItem->spawnTurnNumber = rogue.absoluteTurnNumber;
                 theItem->nextItem = levels[rogue.depthLevel-1 + 1].items;
                 levels[rogue.depthLevel-1 + 1].items = theItem;
@@ -2090,62 +2105,74 @@ void itemDetails(char *buf, const item *theItem) {
             }
 
             // Display the known percentage by which the armor/weapon will increase/decrease accuracy/damage/defense if not already equipped.
-            if (!(theItem->flags & ITEM_EQUIPPED)) {
-                if (theItem->category & WEAPON) {
-                    current = player.info.accuracy;
-                    if (rogue.weapon) {
-                        currentDamage = (rogue.weapon->damage.lowerBound + rogue.weapon->damage.upperBound) * FP_FACTOR / 2;
-                        if ((rogue.weapon->flags & ITEM_IDENTIFIED) || rogue.playbackOmniscience) {
-                            current = current * accuracyFraction(netEnchant(rogue.weapon)) / FP_FACTOR;
-                            currentDamage = currentDamage * damageFraction(netEnchant(rogue.weapon)) / FP_FACTOR;
-                        } else {
-                            current = current * accuracyFraction(strengthModifier(rogue.weapon)) / FP_FACTOR;
-                            currentDamage = currentDamage * damageFraction(strengthModifier(rogue.weapon)) / FP_FACTOR;
-                        }
+            if (!(theItem->flags & ITEM_EQUIPPED) && (theItem->category & WEAPON)) {
+                current = player.info.accuracy;
+                if (rogue.weapon) {
+                    currentDamage = (rogue.weapon->damage.lowerBound + rogue.weapon->damage.upperBound) * FP_FACTOR / 2;
+                    if ((rogue.weapon->flags & ITEM_IDENTIFIED) || rogue.playbackOmniscience) {
+                        current = current * accuracyFraction(netEnchant(rogue.weapon)) / FP_FACTOR;
+                        currentDamage = currentDamage * damageFraction(netEnchant(rogue.weapon)) / FP_FACTOR;
                     } else {
-                        currentDamage = (player.info.damage.lowerBound + player.info.damage.upperBound) * FP_FACTOR / 2;
+                        current = current * accuracyFraction(strengthModifier(rogue.weapon)) / FP_FACTOR;
+                        currentDamage = currentDamage * damageFraction(strengthModifier(rogue.weapon)) / FP_FACTOR;
                     }
+                } else {
+                    currentDamage = (player.info.damage.lowerBound + player.info.damage.upperBound) * FP_FACTOR / 2;
+                }
 
-                    new = player.info.accuracy;
-                    newDamage = (theItem->damage.lowerBound + theItem->damage.upperBound) * FP_FACTOR / 2;
-                    if ((theItem->flags & ITEM_IDENTIFIED) || rogue.playbackOmniscience) {
-                        new = new * accuracyFraction(netEnchant(theItem)) / FP_FACTOR;
-                        newDamage = newDamage * damageFraction(netEnchant(theItem)) / FP_FACTOR;
-                    } else {
-                        new = new * accuracyFraction(strengthModifier(theItem)) / FP_FACTOR;
-                        newDamage = newDamage * damageFraction(strengthModifier(theItem)) / FP_FACTOR;
-                    }
-                    accuracyChange  = (new * 100 / current) - 100;
-                    damageChange    = (newDamage * 100 / currentDamage) - 100;
-                    sprintf(buf2, "Wielding the %s%s will %s your current accuracy by %s%i%%%s, and will %s your current damage by %s%i%%%s. ",
-                            theName,
-                            ((theItem->flags & ITEM_IDENTIFIED) || rogue.playbackOmniscience) ? "" : ", assuming it has no hidden properties,",
-                            (((short) accuracyChange) < 0) ? "decrease" : "increase",
-                            (((short) accuracyChange) < 0) ? badColorEscape : (accuracyChange > 0 ? goodColorEscape : ""),
-                            abs((short) accuracyChange),
-                            whiteColorEscape,
-                            (((short) damageChange) < 0) ? "decrease" : "increase",
-                            (((short) damageChange) < 0) ? badColorEscape : (damageChange > 0 ? goodColorEscape : ""),
-                            abs((short) damageChange),
+                new = player.info.accuracy;
+                newDamage = (theItem->damage.lowerBound + theItem->damage.upperBound) * FP_FACTOR / 2;
+                if ((theItem->flags & ITEM_IDENTIFIED) || rogue.playbackOmniscience) {
+                    new = new * accuracyFraction(netEnchant(theItem)) / FP_FACTOR;
+                    newDamage = newDamage * damageFraction(netEnchant(theItem)) / FP_FACTOR;
+                } else {
+                    new = new * accuracyFraction(strengthModifier(theItem)) / FP_FACTOR;
+                    newDamage = newDamage * damageFraction(strengthModifier(theItem)) / FP_FACTOR;
+                }
+                accuracyChange  = (new * 100 / current) - 100;
+                damageChange    = (newDamage * 100 / currentDamage) - 100;
+                sprintf(buf2, "Wielding the %s%s will %s your current accuracy by %s%i%%%s, and will %s your current damage by %s%i%%%s. ",
+                        theName,
+                        ((theItem->flags & ITEM_IDENTIFIED) || rogue.playbackOmniscience) ? "" : ", assuming it has no hidden properties,",
+                        (((short) accuracyChange) < 0) ? "decrease" : "increase",
+                        (((short) accuracyChange) < 0) ? badColorEscape : (accuracyChange > 0 ? goodColorEscape : ""),
+                        abs((short) accuracyChange),
+                        whiteColorEscape,
+                        (((short) damageChange) < 0) ? "decrease" : "increase",
+                        (((short) damageChange) < 0) ? badColorEscape : (damageChange > 0 ? goodColorEscape : ""),
+                        abs((short) damageChange),
+                        whiteColorEscape);
+                strcat(buf, buf2);
+            } else if (theItem->category & ARMOR) {
+                float armorValue;
+
+                if ((theItem->flags & ITEM_IDENTIFIED) || rogue.playbackOmniscience) {
+                    armorValue = theItem->armor;
+                    armorValue += 10 * netEnchant(theItem) / FP_FACTOR;
+                    armorValue /= 10;
+                } else {
+                    armorValue = armorValueIfUnenchanted(theItem);
+                }
+
+                armorValue = max(0, armorValue);
+                // If `armorValue` should end in 0.25 or 0.75, the last digit is truncated, so re-add it here.
+                float armorValueFractionalPart = armorValue - floor(armorValue);
+                if (fabs(armorValueFractionalPart - 0.2) < 1.0e-5 || fabs(armorValueFractionalPart - 0.7) < 1.0e-5) {
+                    armorValue += 0.05;
+                }
+
+                if (theItem->flags & ITEM_EQUIPPED) {
+                    sprintf(buf2, "%s has an armor rating of %s%.2f%s. ",
+                            ((theItem->flags & ITEM_IDENTIFIED) || rogue.playbackOmniscience) ? "It" : "If it has no hidden properties, it",
+                            armorValue > 0 ? goodColorEscape : badColorEscape,
+                            armorValue,
                             whiteColorEscape);
                 } else {
-                    new = 0;
-
-                    if ((theItem->flags & ITEM_IDENTIFIED) || rogue.playbackOmniscience) {
-                        new = theItem->armor;
-                        new += 10 * netEnchant(theItem) / FP_FACTOR;
-                        new /= 10;
-                    } else {
-                        new = armorValueIfUnenchanted(theItem);
-                    }
-
-                    new = max(0, new);
-
-                    sprintf(buf2, "Wearing the %s%s will result in an armor rating of %s%i%s. ",
+                    sprintf(buf2, "Wearing the %s%s will result in an armor rating of %s%.2f%s. ",
                             theName,
                             ((theItem->flags & ITEM_IDENTIFIED) || rogue.playbackOmniscience) ? "" : ", assuming it has no hidden properties,",
-                            (new > displayedArmorValue() ? goodColorEscape : (new < displayedArmorValue() ? badColorEscape : whiteColorEscape)),
-                            new, whiteColorEscape);
+                            (armorValue > displayedArmorValue() ? goodColorEscape : (armorValue < displayedArmorValue() ? badColorEscape : whiteColorEscape)),
+                            armorValue, whiteColorEscape);
                 }
                 strcat(buf, buf2);
             }
@@ -3189,16 +3216,16 @@ void updateEncumbrance() {
 }
 
 // Estimates the armor value of the given item, assuming the item is unenchanted.
-short armorValueIfUnenchanted(const item *theItem) {
-    short averageValue = (armorTable[theItem->kind].range.upperBound + armorTable[theItem->kind].range.lowerBound) / 2;
-    short strengthAdjusted = averageValue + 10 * strengthModifier(theItem) / FP_FACTOR;
+float armorValueIfUnenchanted(const item *theItem) {
+    float averageValue = (armorTable[theItem->kind].range.upperBound + armorTable[theItem->kind].range.lowerBound) / 2;
+    float strengthAdjusted = averageValue + 10 * strengthModifier(theItem) / FP_FACTOR;
     return max(0, strengthAdjusted / 10);
 }
 
 // Calculates the armor value to display to the player (estimated if the item is unidentified).
-short displayedArmorValue() {
+float displayedArmorValue() {
     if (!rogue.armor || (rogue.armor->flags & ITEM_IDENTIFIED)) {
-        return player.info.defense / 10;
+        return ((float) player.info.defense) / 10;
     } else {
         return armorValueIfUnenchanted(rogue.armor);
     }
@@ -3793,6 +3820,13 @@ boolean negate(creature *monst) {
             if ((monst->info.flags & MONST_FIERY) && monst->status[STATUS_BURNING]) {
                 extinguishFireOnCreature(monst);
             }
+            // The flamedancer corona is its own dungeon feature. Remove that generator
+            // with the fiery trait, whether or not the creature is burning right now.
+            if ((monst->info.flags & MONST_FIERY)
+                && monst->info.DFType == DF_FLAMEDANCER_CORONA) {
+                monst->info.DFChance = 0;
+                monst->info.DFType = 0;
+            }
             monst->info.flags &= ~NEGATABLE_TRAITS;
             negated = true;
             monst->wasNegated = true;
@@ -3888,10 +3922,22 @@ static boolean polymorph(creature *monst) {
     monst->wasNegated = false;
     initializeStatus(monst);
 
-    if (monst->bookkeepingFlags & MB_CAPTIVE) {
+    if (monst->bookkeepingFlags & (MB_LEADER | MB_CAPTIVE)) {
         demoteMonsterFromLeadership(monst);
-        monst->creatureState = MONSTER_TRACKING_SCENT;
-        monst->bookkeepingFlags &= ~MB_CAPTIVE;
+        if (monst->bookkeepingFlags & MB_CAPTIVE) {
+            monst->bookkeepingFlags &= ~MB_CAPTIVE;
+            monst->creatureState = MONSTER_TRACKING_SCENT;
+        }
+    }
+    // A leader can also be a follower (a pack conjurer leading its summoned
+    // blades), so detach it from its own leader as well.
+    if (monst->bookkeepingFlags & MB_FOLLOWER) {
+        creature *formerLeader = monst->leader;
+        monst->bookkeepingFlags &= ~MB_FOLLOWER;
+        monst->leader = NULL;
+        if (formerLeader && formerLeader != monst) {
+            checkForContinuedLeadership(formerLeader);
+        }
     }
     monst->bookkeepingFlags &= ~(MB_SEIZING | MB_SEIZED);
 
@@ -3934,6 +3980,7 @@ void haste(creature *monst, short turns) {
 
 void heal(creature *monst, short percent, boolean panacea) {
     char buf[COLS], monstName[COLS];
+    boolean wasAtFullHealth = (monst->currentHP >= monst->info.maxHP);
     monst->currentHP = min(monst->info.maxHP, monst->currentHP + percent * monst->info.maxHP / 100);
     if (panacea) {
         if (monst->status[STATUS_HALLUCINATING] > 1) {
@@ -3967,7 +4014,8 @@ void heal(creature *monst, short percent, boolean panacea) {
     }
     if (canDirectlySeeMonster(monst)
         && monst != &player
-        && !panacea) {
+        && !panacea
+        && !wasAtFullHealth) {
 
         monsterName(monstName, monst, true);
         sprintf(buf, "%s looks healthier", monstName);
@@ -4292,17 +4340,18 @@ void checkForMissingKeys(short x, short y) {
     }
 }
 
-static void beckonMonster(creature *monst, short x, short y) {
+static void beckonMonster(creature *monst, pos to, short numCoordinates, pos coordinates[]) {
     bolt theBolt = boltCatalog[BOLT_BLINKING];
 
     pos from = monst->loc;
-    pos to = (pos){ .x = x, .y = y };
-    theBolt.magnitude = max(1, (distanceBetween((pos){x, y}, monst->loc) - 2) / 2);
-    zap(from, to, &theBolt, false, true);
+    theBolt.magnitude = max(1, (distanceBetween(to, from) - 2) / 2);
+    zapBeckoning(from, to, &theBolt, false, numCoordinates, coordinates);
+
     // Free a captive after it moves, so it drops its item where it lands.
     if ((monst->bookkeepingFlags & MB_CAPTIVE) && !(monst->bookkeepingFlags & MB_IS_DYING)) {
         freeCaptive(monst);
     }
+
     if (monst->ticksUntilTurn < player.attackSpeed+1) {
         monst->ticksUntilTurn = player.attackSpeed+1;
     }
@@ -4333,9 +4382,12 @@ enum boltType boltForItem(const item *theItem) {
 // *autoID will be set to true. (AutoID can be null.)
 // If the effect causes the level's lighting or vision to change, *lightingChanged
 // will be set to true. (LightingChanged can be null.)
+// `numCoordinates` and `coordinates` should be the full list of coordinates for the bolt (only
+// needed for beckoning).
 static boolean updateBolt(bolt *theBolt, creature *caster, short x, short y,
                    boolean boltInView, boolean alreadyReflected,
-                   boolean *autoID, boolean *lightingChanged) {
+                   boolean *autoID, boolean *lightingChanged,
+                   short numCoordinates, pos coordinates[]) {
     char buf[COLS], monstName[COLS];
     creature *monst; // Creature being hit by the bolt, if any.
     creature *newMonst; // Utility variable for plenty
@@ -4452,7 +4504,7 @@ static boolean updateBolt(bolt *theBolt, creature *caster, short x, short y,
                     if (canSeeMonster(monst) && autoID) {
                         *autoID = true;
                     }
-                    beckonMonster(monst, caster->loc.x, caster->loc.y);
+                    beckonMonster(monst, caster->loc, numCoordinates, coordinates);
                     if (canSeeMonster(monst) && autoID) {
                         *autoID = true;
                     }
@@ -4508,7 +4560,8 @@ static boolean updateBolt(bolt *theBolt, creature *caster, short x, short y,
                                 flashMonster(monst, boltCatalog[BOLT_DOMINATION].backColor, 100);
                             }
                         }
-                    } else if (canSeeMonster(monst)) {
+                    } else if (canSeeMonster(monst)
+                        && monst->currentHP < monst->info.maxHP) {
                         if (autoID) {
                             *autoID = true;
                         }
@@ -4582,14 +4635,16 @@ static boolean updateBolt(bolt *theBolt, creature *caster, short x, short y,
                     }
                 }
                 break;
-            case BE_HEALING:
+            case BE_HEALING: {
+                boolean wasAtFullHealth = (monst->currentHP >= monst->info.maxHP);
                 heal(monst, theBolt->magnitude * 10, false);
-                if (canSeeMonster(monst)) {
+                if (canSeeMonster(monst) && !wasAtFullHealth) {
                     if (autoID) {
                         *autoID = true;
                     }
                 }
                 break;
+            }
             case BE_PLENTY:
                 if (!(monst->info.flags & (MONST_INANIMATE | MONST_INVULNERABLE))) {
                     newMonst = cloneMonster(monst, true, true);
@@ -4791,7 +4846,17 @@ static void detonateBolt(bolt *theBolt, creature *caster, short x, short y, bool
 }
 
 // returns whether the bolt effect should autoID any staff or wand it came from, if it came from a staff or wand
-boolean zap(pos originLoc, pos targetLoc, bolt *theBolt, boolean hideDetails, boolean reverseBoltDir) {
+// For the return bolt for beckoning, `reverseBoltDir` should be true, and `beckonCoordinatesLen`/
+// `beckonCoordinates` should specify the list of coordinates for the original beckoning bolt.
+//
+// Beckoning (from mirrored totems and the wand) is implemented as two bolts, one going from the
+// totem/player to the target, and another from the target back to the source, to blink them
+// adjacent. However, bolt paths can be asymmetric, and if the return bolt followed a different
+// path, it would be possible for the target not to be blinked all the way back to the source
+// because it hits an obstacle. This could result in instadeath, as well as unintuitive beckoning
+// behavior. To avoid this, for the second bolt, we reuse the path that was computed for the first
+// bolt (but reverse the list of coordinates) to make sure the path will be exactly the same.
+static boolean zapInner(pos originLoc, pos targetLoc, bolt *theBolt, boolean hideDetails, boolean reverseBoltDir, short beckonCoordinatesLen, pos beckonCoordinates[]) {
     pos listOfCoordinates[MAX_BOLT_LENGTH];
     short i, j, k, x, y, x2, y2, numCells, blinkDistance = 0, boltLength, initialBoltLength, lights[DCOLS][DROWS][3];
     creature *monst = NULL, *shootingMonst;
@@ -4820,28 +4885,17 @@ boolean zap(pos originLoc, pos targetLoc, bolt *theBolt, boolean hideDetails, bo
 
     initialBoltLength = boltLength = 5 * theBolt->magnitude;
     if (reverseBoltDir) {
-        // Beckoning (from mirrored totems and the wand) is implemented as two bolts, one going from
-        // the totem/player to the target, and another from the target back to the source, to blink
-        // them adjacent. However, bolt paths are asymmetric; the path from A to B isn't necessarily
-        // the same as the path from B to A. If the second bolt (the blink) follows a different
-        // path, it's possible for the target not to be blinked all the way back to the source
-        // because it hits an obstacle (usually a monster). This results in issue #497, as well as
-        // unintuitive behavior for the wand of beckoning. As a workaround, for the second bolt, we
-        // compute it as if it went from the source to the target, and then reverse the list of
-        // coordinates. This ensures that the two bolts will include exactly the same coordinates,
-        // so the target won't get stuck on any obstacles while being beckoned.
-        pos listOfCoordinatesTmp[MAX_BOLT_LENGTH];
-        short numCellsTmp = getLineCoordinates(listOfCoordinatesTmp, targetLoc, originLoc, (hideDetails ? &boltCatalog[BOLT_NONE] : theBolt));
         numCells = -1;
-        for (int i = 0; i < numCellsTmp; i++) {
-            if (listOfCoordinatesTmp[i].x == originLoc.x && listOfCoordinatesTmp[i].y == originLoc.y) {
+        for (int i = 0; i < beckonCoordinatesLen; i++) {
+            if (beckonCoordinates[i].x == originLoc.x && beckonCoordinates[i].y == originLoc.y) {
                 numCells = i+1;
                 break;
             }
         }
+
         brogueAssert(numCells > -1);
         for (int i = 0; i < numCells-1; i++) {
-            listOfCoordinates[i] = listOfCoordinatesTmp[numCells-2-i];
+            listOfCoordinates[i] = beckonCoordinates[numCells-2-i];
         }
         listOfCoordinates[numCells-1] = targetLoc;
     } else {
@@ -4930,7 +4984,7 @@ boolean zap(pos originLoc, pos targetLoc, bolt *theBolt, boolean hideDetails, bo
             continue;
         }
 
-        if (updateBolt(theBolt, shootingMonst, x, y, boltInView, alreadyReflected, &autoID, &lightingChanged)) {
+        if (updateBolt(theBolt, shootingMonst, x, y, boltInView, alreadyReflected, &autoID, &lightingChanged, numCells, listOfCoordinates)) {
             break;
         }
 
@@ -5152,6 +5206,15 @@ boolean zap(pos originLoc, pos targetLoc, bolt *theBolt, boolean hideDetails, bo
         }
     }
     return autoID;
+}
+
+// Wrapper around `zapInner` that omits parameters only needed for beckoning
+boolean zap(pos originLoc, pos targetLoc, bolt *theBolt, boolean hideDetails) {
+    return zapInner(originLoc, targetLoc, theBolt, hideDetails, false, -1, NULL);
+}
+
+boolean zapBeckoning(pos originLoc, pos targetLoc, bolt *theBolt, boolean hideDetails, short numCoordinates, pos coordinates[]) {
+    return zapInner(originLoc, targetLoc, theBolt, hideDetails, true, numCoordinates, coordinates);
 }
 
 /// @brief Checks if an item is known to be of the given magic polarity
@@ -6582,8 +6645,7 @@ static boolean useStaffOrWand(item *theItem) {
 
             autoID = zap(originLoc, zapTarget,
                          &theBolt,
-                         !boltKnown,   // hide bolt details
-                         false);
+                         !boltKnown);   // hide bolt details
             if (autoID) {
                 if (!tableForItemCategory(theItem->category)[theItem->kind].identified) {
                     sprintf(buf, "(Your %s must be ", buf2);

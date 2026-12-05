@@ -185,8 +185,8 @@ typedef struct windowpos {
 
 #define MACHINES_BUFFER_LENGTH  200
 
-#define INPUT_RECORD_BUFFER     1000        // the threshold size before flushing the record buffer to disk
-#define INPUT_RECORD_BUFFER_MAX_SIZE 1100   // the maximum size of the record buffer
+#define INPUT_RECORD_BUFFER_THRESHOLD 1000   // the threshold size before flushing the record buffer to disk
+#define INPUT_RECORD_BUFFER_MAX_SIZE  1100   // the maximum size of the record buffer
 #define DEFAULT_PLAYBACK_DELAY  50
 
 #define HIGH_SCORES_COUNT       30
@@ -194,6 +194,10 @@ typedef struct windowpos {
 // color escapes
 #define COLOR_ESCAPE            25
 #define COLOR_VALUE_INTERCEPT   25
+
+#define MIN_PLAYBACK_DELAY      1
+#define MAX_PLAYBACK_DELAY      3000
+
 
 // variants supported in this code base
 enum gameVariant {
@@ -1120,6 +1124,11 @@ enum tileFlags {
 #define FAINT_THRESHOLD                     50
 #define MAX_EXP_LEVEL                       20
 #define MAX_EXP                             100000000L
+
+// antigrind measures
+#define STARVE_DAMAGE_TURNS_TO_RAMP         150 // average of the monster spawn fuse (125-175)
+#define STARVE_DAMAGE_DERAMP_FREQUENCY      1   // increase to make starvation damage decay slower
+#define STARVE_DAMAGE_RAMP_AMOUNT           1
 
 #define XPXP_NEEDED_FOR_TELEPATHIC_BOND     1400 // XPXP required to enable telepathic awareness with the ally
 
@@ -2086,7 +2095,7 @@ typedef struct monsterBehavior {
 enum monsterAbilityFlags {
     MA_HIT_HALLUCINATE              = Fl(0),    // monster can hit to cause hallucinations
     MA_HIT_STEAL_FLEE               = Fl(1),    // monster can steal an item and then run away
-    MA_HIT_BURN                     = Fl(2),    // monster can hit to set you on fire
+    MA_HIT_BURN                     = Fl(2),    // monster can hit to set its target on fire
     MA_ENTER_SUMMONS                = Fl(3),    // monster will "become" its summoned leader, reappearing when that leader is defeated (phylactery, phoenix egg, vampire)
     MA_HIT_DEGRADE_ARMOR            = Fl(4),    // monster damages armor
     MA_CAST_SUMMON                  = Fl(5),    // requires that there be one or more summon hordes with this monster type as the leader
@@ -2451,6 +2460,8 @@ typedef struct playerCharacter {
     unsigned long goldGenerated;        // how much gold has been generated on the levels, not counting gold held by monsters
     short strength;
     unsigned short monsterSpawnFuse;    // how much longer till a random monster spawns
+    short starveDamage;                 // antigrind: made increasable to prevent games being infinitely extendable
+    unsigned long starvedTurnNumber;    // antigrind: marks the first turn each time the player starves
 
     item *weapon;
     item *armor;
@@ -3260,7 +3271,8 @@ extern "C" {
     void checkForMissingKeys(short x, short y);
     enum boltEffects boltEffectForItem(const item *theItem);
     enum boltType boltForItem(const item *theItem);
-    boolean zap(pos originLoc, pos targetLoc, bolt *theBolt, boolean hideDetails, boolean reverseBoltDir);
+    boolean zap(pos originLoc, pos targetLoc, bolt *theBolt, boolean hideDetails);
+    boolean zapBeckoning(pos originLoc, pos targetLoc, bolt *theBolt, boolean hideDetails, short numCoordinates, pos coordinates[]);
     boolean nextTargetAfter(const item *theItem,
                             pos *returnLoc,
                             pos targetLoc,
@@ -3281,6 +3293,7 @@ extern "C" {
     char nextAvailableInventoryCharacter(void);
     void checkForDisenchantment(item *theItem);
     void updateFloorItems(void);
+    void teleportFloorItem(item *theItem);
     void itemKindName(const item *theItem, char *kindName);
     void itemRunicName(const item *theItem, char *runicName);
     void itemName(const item *theItem, char *root, boolean includeDetails, boolean includeArticle, const color *baseColor);
@@ -3301,8 +3314,8 @@ extern "C" {
     boolean itemIsHeavyWeapon(const item *theItem);
     boolean itemIsPositivelyEnchanted(const item *theItem);
     void updateEncumbrance(void);
-    short displayedArmorValue(void);
-    short armorValueIfUnenchanted(const item *theItem);
+    float displayedArmorValue(void);
+    float armorValueIfUnenchanted(const item *theItem);
     void strengthCheck(const item *theItem, boolean noisy);
     void recalculateEquipmentBonuses(void);
     boolean equipItem(item *theItem, boolean force, item *unequipHint);
@@ -3516,6 +3529,9 @@ extern "C" {
 
     void dijkstraScan(short **distanceMap, short **costMap, boolean useDiagonals);
 
+    void loadSettingsFromConfig(void);
+    void writeSettingsToConfig(void);
+    
 #if defined __cplusplus
 }
 #endif
