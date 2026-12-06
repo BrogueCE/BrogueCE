@@ -42,7 +42,6 @@ Gameplay Balance:
 - After being hit by an explosion, players are guaranteed to get at least 5 turns of explosion immunity.
 - Negation charm descriptions now state the correct effect distance.
 - The negation and shattering waves now cover a rounder area.
-- Negation now removes a flamedancer's flame aura.
 - Armor of absorption no longer identifies if an attack deals no damage.
 - Zombies can no longer be explosive or infested.
 - The Amulet, lumenstones, and The Warden are no longer destroyed by a chasm (spawned by a potion of descent) on the deepest depth, but are instead teleported elsewhere.
@@ -96,6 +95,7 @@ Fixed bugs:
 - Random monster spawns no longer appear inside campsites.
 - Fixed the Paladin feat incorrectly allowing attacks on some unaware or fleeing creatures.
 - Fixed a bug that could teleport a monster several tiles when it was swapped by another monster onto a tile it preferred to avoid, such as brimstone.
+- Fixed an exploit which allowed players to clone allies using a weapon of plenty against discordant allies.
 
 
 1.15.1
