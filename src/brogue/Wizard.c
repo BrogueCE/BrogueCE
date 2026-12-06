@@ -57,7 +57,7 @@ static short dialogSelectEntryFromList(
         buttons[i].x = WINDOW_POSITION_DUNGEON_TOP_LEFT.window_x;
         buttons[i].y = WINDOW_POSITION_DUNGEON_TOP_LEFT.window_y + 1 + i;
         if (KEYBOARD_LABELS) {
-            sprintf(buttonText, "%c) %s", (int)buttons[i].hotkey[0], buttons[i].text);
+            snprintf(buttonText, sizeof(buttonText), "%c) %s", (int)buttons[i].hotkey[0], buttons[i].text);
             strcpy(buttons[i].text, buttonText);
             len = strlen(buttonText);
             if (len > maxLen) {
@@ -283,10 +283,10 @@ static void dialogCreateMonsterChooseMutation(creature *theMonster) {
     brogueButton buttons[DIALOG_CREATE_ITEM_MAX_BUTTONS];
 
     for (i=0; i<NUMBER_MUTATORS; i++) {
-        if (!(theMonster->info.flags & mutationCatalog[i].forbiddenFlags)
-            && !(theMonster->info.abilityFlags & mutationCatalog[i].forbiddenAbilityFlags)) {
+        if (mutationAllowedForMonster(&theMonster->info, i)) {
             strncpy(buttonText, mutationCatalog[i].title, COLS);
             initializeCreateItemButton(&(buttons[j]), buttonText);
+            buttons[j].command = i; // Store the mutation index (as opposed to the button index)
             j++;
         }
     }
@@ -296,8 +296,8 @@ static void dialogCreateMonsterChooseMutation(creature *theMonster) {
 
     selectedMutation = dialogSelectEntryFromList(buttons, j+1, "Choose a mutation:");
 
-    if (selectedMutation != noMutation) {
-        mutateMonster(theMonster, selectedMutation);
+    if (selectedMutation >= 0 && selectedMutation != noMutation) {
+        mutateMonster(theMonster, buttons[selectedMutation].command); // Retrieve the mutation index from the button
     }
 }
 
@@ -456,10 +456,10 @@ static void dialogCreateItem(void) {
 
     selectedCategory = dialogSelectEntryFromList(buttons, i, "Create item:");
 
-    if (tableForItemCategory(Fl(selectedCategory))) {
-        selectedKind = dialogCreateItemChooseKind(Fl(selectedCategory));
-    } else if (selectedCategory == -1) {
+    if (selectedCategory == -1) {
         return;
+    } else if (tableForItemCategory(Fl(selectedCategory))) {
+        selectedKind = dialogCreateItemChooseKind(Fl(selectedCategory));
     } else {
         selectedKind = 0;
     }

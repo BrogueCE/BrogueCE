@@ -2068,7 +2068,7 @@ void colorFlash(const color *theColor, unsigned long reqTerrainFlags,
         for (j = max(y - maxRadius, 0); j <= min(y + maxRadius, DROWS - 1); j++) {
             if ((!reqTerrainFlags || cellHasTerrainFlag((pos){ reqTerrainFlags, i }, j))
                 && (!reqTileFlags || (pmap[i][j].flags & reqTileFlags))
-                && (i-x) * (i-x) + (j-y) * (j-y) <= maxRadius * maxRadius) {
+                && withinBlastRadius((pos){ x, y }, (pos){ i, j }, maxRadius)) {
 
                 tileQualifies[i][j] = true;
                 localRadius[i][j] = fp_sqrt(((i-x) * (i-x) + (j-y) * (j-y)) * FP_FACTOR) / FP_FACTOR;
@@ -2083,9 +2083,10 @@ void colorFlash(const color *theColor, unsigned long reqTerrainFlags,
         return;
     }
 
-    for (k = 1; k <= frames; k++) {
+    // Grow the wave over `frames` steps, ending at the full radius, then clear the highlight.
+    for (k = 1; k <= frames + 1; k++) {
         currentRadius = max(1, maxRadius * k / frames);
-        fadeOut = min(100, (frames - k) * 100 * 5 / frames);
+        fadeOut = min(100, (frames - k + 1) * 100 * 5 / frames);
         for (i = max(x - maxRadius, 0); i <= min(x + maxRadius, DCOLS - 1); i++) {
             for (j = max(y - maxRadius, 0); j <= min(y + maxRadius, DROWS - 1); j++) {
                 if (tileQualifies[i][j] && (localRadius[i][j] <= currentRadius)) {
@@ -4475,12 +4476,12 @@ void highlightScreenCell(short x, short y, const color *highlightColor, short st
 
 // Like `armorValueIfUnenchanted` for the currently-equipped armor, but takes the penalty from
 // donning into account.
-static short estimatedArmorValue(void) {
-    short retVal = armorValueIfUnenchanted(rogue.armor) - player.status[STATUS_DONNING];
+static float estimatedArmorValue(void) {
+    float retVal = armorValueIfUnenchanted(rogue.armor) - player.status[STATUS_DONNING];
     return max(0, retVal);
 }
 
-static short creatureHealthChangePercent(creature *monst) {
+static short creatureHealthChangePercent(const creature *monst) {
     if (monst->previousHealthPoints <= 0) {
         return 0;
     }
@@ -4489,7 +4490,7 @@ static short creatureHealthChangePercent(creature *monst) {
 }
 
 // returns the y-coordinate after the last line printed
-short printMonsterInfo(creature *monst, short y, boolean dim, boolean highlight) {
+short printMonsterInfo(const creature *monst, short y, boolean dim, boolean highlight) {
     char buf[COLS * 2], buf2[COLS * 2], monstName[COLS], tempColorEscape[5], grayColorEscape[5];
     enum displayGlyph monstChar;
     color monstForeColor, monstBackColor, healthBarColor, tempColor;
@@ -4682,13 +4683,13 @@ short printMonsterInfo(creature *monst, short y, boolean dim, boolean highlight)
                         tempColorEscape,
                         rogue.strength - player.weaknessAmount,
                         grayColorEscape,
-                        displayedArmorValue());
+                        (int) displayedArmorValue());
             } else {
                 sprintf(buf, "Str: %s%i%s  Armor: %i?",
                         tempColorEscape,
                         rogue.strength - player.weaknessAmount,
                         grayColorEscape,
-                        estimatedArmorValue());
+                        (int) estimatedArmorValue());
             }
             //buf[20] = '\0';
             printString("                    ", 0, y, &white, &black, 0);
@@ -4784,7 +4785,7 @@ void describeHallucinatedItem(char *buf) {
 }
 
 // Returns the y-coordinate after the last line printed.
-short printItemInfo(item *theItem, short y, boolean dim, boolean highlight) {
+short printItemInfo(const item *theItem, short y, boolean dim, boolean highlight) {
     char name[COLS * 3];
     enum displayGlyph itemChar;
     color itemForeColor, itemBackColor;
@@ -5035,7 +5036,7 @@ short printTextBox(char *textBuf, short x, short y, short width,
     }
 }
 
-void printMonsterDetails(creature *monst) {
+void printMonsterDetails(const creature *monst) {
     char textBuf[COLS * 100];
     monsterDetails(textBuf, monst);
     printTextBox(textBuf, monst->loc.x, 0, 0, &white, &black, NULL, 0);
@@ -5123,7 +5124,7 @@ unsigned long printCarriedItemDetails(item *theItem,
 }
 
 // Returns true if an action was taken.
-void printFloorItemDetails(item *theItem) {
+void printFloorItemDetails(const item *theItem) {
     char textBuf[COLS * 100];
     itemDetails(textBuf, theItem);
 
