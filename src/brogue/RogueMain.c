@@ -1254,7 +1254,7 @@ void victory(boolean superVictory) {
         printString("Congratulations; you have escaped from the Dungeons of Doom!     ", mapToWindowX(0), mapToWindowY(-1), &black, &white, 0);
         displayMoreSign();
         deleteMessages();
-        strcpy(displayedMessage[0], "You sell your treasures and live out your days in fame and glory.");
+        strcpy(displayedMessage[0], "You sell the Amulet of Yendor and live out your days in fame and glory.");
     }
 
     screenDisplayBuffer dbuf;
