@@ -27,19 +27,19 @@ New Feats:
 
 Gameplay Balance:
 
-- Adjusted ally behavor to better avoid invulnerable monsters.
-- Allies don't follow the player into chasms unless they will survive the fall.
+- Adjusted ally behavior to better avoid invulnerable monsters.
+- Allies don't follow the player into chasms unless they're guaranteed to survive the fall.
 - A captive freed by beckoning or teleportation now drops its item where it lands, instead of leaving it in its cage or shackles.
 - A shackled captive that falls to the level below is freed and becomes your ally.
 - Monsters guarding a captive no longer attack it while it is paralyzed, which could accidentally kill it.
 - Clones created by a wand of plenty now retain the special form carried by the original monster (eg. Phoenix).
-- A staff of obstruction now blocks explosions from passign through.
+- A staff of obstruction now blocks explosions from passing through.
 - An unidentified staff of healing or wand of domination on a target at full health will not auto-identify.
-- A polymorphed monster is disassociated from its packmates.
+- A polymorphed monster is disassociated from its packmates; they will no longer cast spells like protection on the polymorphed monster, and any spectral blades of a polymorphed goblin conjurer will dissipate.
 - Monsters stuck in webs can no longer swap places with other monsters.
 - Entranced monsters trapped in webs now try to break free when the player moves.
 - Falling to a new depth now breaks paralysis (for player and monsters).
-- Fixed players suffering from second explosions too soon. Players should now get at least 5 turns of explosion immunity.
+- After being hit by an explosion, players are guaranteed to get at least 5 turns of explosion immunity.
 - Negation charm descriptions now state the correct effect distance.
 - The negation and shattering waves now cover a rounder area.
 - Negation now removes a flamedancer's flame aura.
@@ -54,12 +54,12 @@ Quality of Life:
 - Game settings are saved to a persistent configuration file (eg. game variant, graphics, color effects, stealth range).
 - Monsters now report bolt damage instead of melee damage for some creatures (eg. flame turret).
 - Full armor ratings (with the fractional part) are now displayed in item descriptions.
-- Autoexplore never steps on known magical glyphs.
-- Mouse travel also preferentially avoids glyphs.
 - Screenshots are now taken with F2 instead of the comma key, and F2 is listed in the in-game help screen.
 - The --no-gpu option now also turns off high-DPI rendering, as its description says.
 - Thrown items, and unidentified wands and staffs, now always use the path shown on screen.
 - When targeting a wand of beckoning at a tile behind a monster, the monster will now be beckoned along the exact path shown on screen.
+- Autoexplore never steps on known magical glyphs.
+- Mouse travel also preferentially avoids glyphs.
 - Autoexplore and travel ignore tile memory while levitating since traps cannot be triggered.
 - Autoexplore and travel prefer to go around shallow water and bog unless levitating.
 
@@ -74,20 +74,20 @@ Fixed bugs:
 - Fixed a bug in which enchanting items sometimes identified them.
 - Foliage no longer grows on top of a trap (this blocked thrown items from triggering them).
 - Fixed monster descriptions to correctly display "regenerates quickly" only for monsters with fast-regeneration.
-- Fixed polymorphed monsters not regenerating.
 - Fixed an issue where only wizard mode victories were saved in the run history file.
 - Fixed an issue in score calculation; lumenstone stacks were counted instead of individual lumenstones.
-- Fix armor ratings that end in 0.25 and 0.75 being equivalent to that armor rating minus 0.25.
+- Fixed armor ratings that end in 0.25 and 0.75 being equivalent to that armor rating minus 0.25.
 - You can no longer be pushed into a machine room by monsters entering from the stairs.
 - Fixed a rare issue where bog monsters may spawn in statues.
 - Fixed a bug where filling the level with conjured blades would crash the game.
-- Fix out of sync when the "call" command was used frequently (won't fix existing recordings, sorry).
-- Fix "call" command not being loaded from saved games when it's the last command done before saving.
+- Fixed out of sync when the "call" command was used frequently (won't fix existing recordings, sorry).
+- Fixed "call" command not being loaded from saved games when it's the last command done before saving.
 - Fixed a bug that applied the wrong mutation to some creatures created in wizard mode.
-- Fixed a bug that caused unexpected behavor when cancelling menu selections in wizard mode.
+- Fixed a bug that caused unexpected behavior when cancelling menu selections in wizard mode.
 - Fixed monsters occasionally starting to hunt you from just outside your stealth range when moving into shadow.
 - A kraken knocked onto dry land can no longer seize or attack targets which remain in water nearby.
 - Sentinel generation no longer loses sentinels to lake boundary cleanup that removes floor tiles beneath them.
+- Fixed polymorphed monsters not regenerating.
 - Fixed an issue where polymorphing a monster did not clear its old poison and weakness stacks.
 - Fixed incorrect levitation-expiry warnings after a key extends a bridge over a chasm.
 - Fixed an issue where the message "you are no longer on fire." could appear twice for the same fire.
