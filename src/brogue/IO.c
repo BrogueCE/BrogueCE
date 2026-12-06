@@ -571,6 +571,8 @@ void mainInputLoop(void) {
 
     while (!rogue.gameHasEnded && (!playingBack || !canceled)) { // repeats until the game ends
 
+        updateMorgueFile();
+
         oldRNG = rogue.RNG;
         rogue.RNG = RNG_COSMETIC;
 
