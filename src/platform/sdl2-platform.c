@@ -264,6 +264,11 @@ static void _gameLoop(void) {
     }
     fprintf(stderr, "Save path: %s\n", path);
     free(path);
+
+    // Reload settings after changing directories
+    loadSettingsFromConfig();
+    setGraphicsMode(graphicsMode);
+
 #endif
 
     if (SDL_Init(SDL_INIT_VIDEO) < 0) sdlfatal(__FILE__, __LINE__);
