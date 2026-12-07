@@ -3329,6 +3329,8 @@ void equip(item *theItem) {
         rogue.swappedOut = theItem2;
         rogue.swappedIn = rogue.swappedOut ? theItem : NULL;
 
+        recordItemEquip(theItem);
+
         playerTurnEnded();
     } else {
         confirmMessages();
@@ -6850,6 +6852,9 @@ void apply(item *theItem) {
     }
 
     confirmMessages();
+
+    recordItemUse(theItem);
+
     switch (theItem->category) {
         case FOOD:
             if (eat(theItem, true)) {

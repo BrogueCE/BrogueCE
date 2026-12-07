@@ -1584,8 +1584,11 @@ boolean inflictDamage(creature *attacker, creature *defender,
         }
     }
 
+    recordDamage(attacker, defender, damage);
+
     if (defender->currentHP <= damage) { // killed
         defender->currentHP = 0;
+        recordKill(defender);
         return true;
     } else { // survived
         if (damage < 0 && defender->currentHP - damage > defender->info.maxHP) {
