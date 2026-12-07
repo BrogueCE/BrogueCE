@@ -70,7 +70,7 @@ place on your desktop or applications folder.
 
 Graphical tiles are included; press 'G' to toggle them.
 
-For some tips on playing the game, check out brogue.wiki it has been written
+For some tips on playing the game, check out brogue.wiki. It has been written
 from scratch by the community just for Brogue CE!
 
 If you downloaded the source code, you will need to build the game first. For
