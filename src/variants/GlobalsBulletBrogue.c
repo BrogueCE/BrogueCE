@@ -38,6 +38,7 @@
 #include "Rogue.h"
 #include "GlobalsBase.h"
 #include "Globals.h"
+#include "GlobalsBulletBrogue.h"
 
 #define AMULET_LEVEL            3          // how deep before the amulet appears
 #define DEEPEST_LEVEL           5         // how deep the universe goes
@@ -695,8 +696,8 @@ itemTable scrollTable_BulletBrogue[] = {
     {"teleportation",       itemTitles[2], "",  10, 500,    0, 0, {0,0,0}, false, false, 1,  false, "This escape spell will instantly relocate you to a random location on the dungeon level. It can be used to escape a dangerous situation with luck. The unlucky reader might find himself in an even more dangerous place."},
     {"remove curse",        itemTitles[3], "",  15, 150,    0, 0, {0,0,0}, false, false, 1,  false, "This redemption spell will instantly strip from the reader's weapon, armor, rings and carried items any evil enchantments that might prevent the wearer from removing them."},
     {"recharging",          itemTitles[4], "",  12, 375,    0, 0, {0,0,0}, false, false, 1,  false, "The power bound up in this parchment will instantly recharge all of your staffs and charms."},
-    {"protect armor",       itemTitles[5], "",  10, 400,    0, 0, {0,0,0}, false, false, 1,  false, "This ceremonial shielding magic will permanently proof your armor against degradation by acid."},
-    {"protect weapon",      itemTitles[6], "",  10, 400,    0, 0, {0,0,0}, false, false, 1,  false, "This ceremonial shielding magic will permanently proof your weapon against degradation by acid."},
+    {"protect armor",       itemTitles[5], "",  10, 400,    0, 0, {0,0,0}, false, false, 1,  false, "This ceremonial shielding magic will permanently proof your equipped armor against degradation by acid and remove any curses on it."},
+    {"protect weapon",      itemTitles[6], "",  10, 400,    0, 0, {0,0,0}, false, false, 1,  false, "This ceremonial shielding magic will permanently proof your equipped weapon against degradation by acid and remove any curses on it."},
     {"sanctuary",           itemTitles[7], "",  10, 500,    0, 0, {0,0,0}, false, false, 1,  false, "This protection rite will imbue the area with powerful warding glyphs, when released over plain ground. Monsters will not willingly set foot on the affected area."},
     {"magic mapping",       itemTitles[8], "",  12, 500,    0, 0, {0,0,0}, false, false, 1,  false, "This powerful scouting magic will etch a purple-hued image of crystal clarity into your memory, alerting you to the precise layout of the level and revealing all traps, secret doors and hidden levers."},
     {"negation",            itemTitles[9], "",  8,  400,    0, 0, {0,0,0}, false, false, 1,  false, "When this powerful anti-magic is released, all creatures (including yourself) and all items lying on the ground within your field of view will be exposed to its blast and stripped of magic. Creatures animated purely by magic will die. Potions, scrolls, items being held by other creatures and items in your inventory will not be affected."},
@@ -982,8 +983,8 @@ const char *mainMenuTitle_BulletBrogue =
                          ####                                       ";
 
 #define BULLET_BROGUE_MAJOR 1
-#define BULLET_BROGUE_MINOR 2
-#define BULLET_BROGUE_PATCH 1
+#define BULLET_BROGUE_MINOR 3
+#define BULLET_BROGUE_PATCH 0
 
 // Brogue version: what the user sees in the menu and title
 #define BULLET_BROGUE_VERSION_STRING "BB " STRINGIFY(BULLET_BROGUE_MAJOR) "." STRINGIFY(BULLET_BROGUE_MINOR) "." STRINGIFY(BULLET_BROGUE_PATCH) BROGUE_EXTRA_VERSION
@@ -1005,7 +1006,7 @@ strings, but they are equal (rogue.patchLevel is set to 0).
 
 // Dungeon version - the earliest version where each seed creates a dungeon identical
 // to that in the current version. Used in seed catalog output.
-#define BULLET_BROGUE_DUNGEON_VERSION_STRING "BB 1.1"
+#define BULLET_BROGUE_DUNGEON_VERSION_STRING "BB 1.3"
 
 // Version shown in ./brogue --version
 const char *bulletBrogueVersion = BULLET_BROGUE_VERSION_STRING;
@@ -1072,7 +1073,7 @@ const gameConstants bulletBrogueGameConst = {
     .mainMenuTitleWidth = MENU_TITLE_WIDTH
 };
 
-void initializeGameVariantBulletBrogue() {
+void initializeGameVariantBulletBrogue(void) {
 
     // Game constants
     gameConst = &bulletBrogueGameConst;

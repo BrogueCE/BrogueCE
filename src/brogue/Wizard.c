@@ -57,7 +57,7 @@ static short dialogSelectEntryFromList(
         buttons[i].x = WINDOW_POSITION_DUNGEON_TOP_LEFT.window_x;
         buttons[i].y = WINDOW_POSITION_DUNGEON_TOP_LEFT.window_y + 1 + i;
         if (KEYBOARD_LABELS) {
-            sprintf(buttonText, "%c) %s", (int)buttons[i].hotkey[0], buttons[i].text);
+            snprintf(buttonText, sizeof(buttonText), "%c) %s", (int)buttons[i].hotkey[0], buttons[i].text);
             strcpy(buttons[i].text, buttonText);
             len = strlen(buttonText);
             if (len > maxLen) {
@@ -88,7 +88,7 @@ static short dialogSelectEntryFromList(
 }
 
 // Display a dialog window for the user to chose a vorpal enemy. Remove the runic if none selected.
-static short dialogCreateItemChooseVorpalEnemy() {
+static short dialogCreateItemChooseVorpalEnemy(void) {
     char buttonText[COLS];
     short i;
     brogueButton buttons[DIALOG_CREATE_ITEM_MAX_BUTTONS];
@@ -283,8 +283,7 @@ static void dialogCreateMonsterChooseMutation(creature *theMonster) {
     brogueButton buttons[DIALOG_CREATE_ITEM_MAX_BUTTONS];
 
     for (i=0; i<NUMBER_MUTATORS; i++) {
-        if (!(theMonster->info.flags & mutationCatalog[i].forbiddenFlags)
-            && !(theMonster->info.abilityFlags & mutationCatalog[i].forbiddenAbilityFlags)) {
+        if (mutationAllowedForMonster(&theMonster->info, i)) {
             strncpy(buttonText, mutationCatalog[i].title, COLS);
             initializeCreateItemButton(&(buttons[j]), buttonText);
             buttons[j].command = i; // Store the mutation index (as opposed to the button index)
@@ -303,7 +302,7 @@ static void dialogCreateMonsterChooseMutation(creature *theMonster) {
 }
 
 // Display a series of dialog windows for creating an arbitrary monster chosen by the user
-static void dialogCreateMonster() {
+static void dialogCreateMonster(void) {
     brogueButton buttons[DIALOG_CREATE_ITEM_MAX_BUTTONS];
     char buttonText[COLS];
     pos selectedPosition;
@@ -437,7 +436,7 @@ static void dialogCreateMonster() {
 }
 
 // Display a series of dialog windows for creating an arbitrary item chosen by the user
-static void dialogCreateItem() {
+static void dialogCreateItem(void) {
     brogueButton buttons[DIALOG_CREATE_ITEM_MAX_BUTTONS];
     char buttonText[COLS];
     short i, selectedCategory, selectedKind;
@@ -506,7 +505,7 @@ static void dialogCreateItem() {
     messageWithColor(message, &itemMessageColor, 0);
 }
 
-void dialogCreateItemOrMonster() {
+void dialogCreateItemOrMonster(void) {
     brogueButton buttons[DIALOG_CREATE_ITEM_MAX_BUTTONS];
     short selectedType;
 
