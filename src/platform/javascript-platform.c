@@ -35,7 +35,7 @@
 
 extern playerCharacter rogue;
 
-uint64_t mostRecentTuesday() {
+uint64_t mostRecentTuesday(void) {
     time_t t = time(NULL);
     struct tm *tm_info = localtime(&t);
 
@@ -71,14 +71,14 @@ void sync_files(boolean loadFiles) {
 }
 
 EMSCRIPTEN_KEEPALIVE
-void saveState() {
+void saveState(void) {
   printf("C Flushing to file...\n");
   flushBufferToFile();
   sync_files(false);
 }
 
 EMSCRIPTEN_KEEPALIVE
-void loadFileSystem() {
+void loadFileSystem(void) {
   sync_files(true);
 }
 

@@ -182,8 +182,8 @@ static void writeHeaderInfo(char *path) {
     FILE *recordFile;
 
     // Set file length before writing it to the file
-    if (lengthOfPlaybackFile < RECORDING_HEADER_LENGTH) {
-        lengthOfPlaybackFile = RECORDING_HEADER_LENGTH;
+    if (saveFileLength < RECORDING_HEADER_LENGTH) {
+        saveFileLength = RECORDING_HEADER_LENGTH;
     }
 
     // Zero out the entire header to start.
