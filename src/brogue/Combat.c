@@ -355,7 +355,9 @@ void handlePaladinFeat(const creature *defender) {
     if (rogue.featRecord[FEAT_PALADIN]
         && defender->creatureState != MONSTER_TRACKING_SCENT
         && (player.status[STATUS_TELEPATHIC] || canSeeMonster(defender))
-        && !(defender->info.flags & (MONST_INANIMATE | MONST_TURRET | MONST_IMMOBILE | MONST_INVULNERABLE))
+        && !(defender->info.flags & (
+            MONST_INANIMATE | MONST_IMMOBILE | MONST_INVULNERABLE
+            | MONST_ATTACKABLE_THRU_WALLS | MONST_WILL_NOT_USE_STAIRS))
         && !(player.bookkeepingFlags & MB_SEIZED)
         && defender != &player
         ) {
@@ -513,7 +515,7 @@ static boolean forceWeaponHit(creature *defender, const item *theItem) {
     }
     theBolt = boltCatalog[BOLT_BLINKING];
     theBolt.magnitude = max(1, netEnchant(theItem) / FP_FACTOR);
-    zap(oldLoc, newLoc, &theBolt, false, false);
+    zap(oldLoc, newLoc, &theBolt, false);
     if (!(defender->bookkeepingFlags & MB_IS_DYING)
         && distanceBetween(oldLoc, defender->loc) > 0
         && distanceBetween(oldLoc, defender->loc) < weaponForceDistance(netEnchant(theItem))) {
@@ -764,6 +766,7 @@ void magicWeaponHit(creature *defender, item *theItem, boolean backstabbed) {
             case W_PLENTY:
                 newMonst = cloneMonster(defender, true, true);
                 if (newMonst) {
+                    unAlly(newMonst); // Cloned allies shall always be hostile, no army generation allowed here
                     flashMonster(newMonst, effectColors[enchantType], 100);
                     if (canSeeMonster(newMonst)) {
                         autoID = true;
@@ -910,6 +913,9 @@ void applyArmorRunicEffect(char returnString[DCOLS], creature *attacker, short *
             }
             break;
         case A_ABSORPTION:
+            if (*damage <= 0) {
+                break;
+            }
             *damage -= rand_range(1, armorAbsorptionMax(enchant));
             if (*damage <= 0) {
                 *damage = 0;
@@ -974,7 +980,7 @@ void applyArmorRunicEffect(char returnString[DCOLS], creature *attacker, short *
     }
 }
 
-static void decrementWeaponAutoIDTimer() {
+static void decrementWeaponAutoIDTimer(void) {
     char buf[COLS*3], buf2[COLS*3];
 
     if (rogue.weapon
@@ -1315,7 +1321,7 @@ void combatMessage(char *theMsg, const color *theColor) {
 // they may be joined together by semi-colons.  Notice that combat messages may
 // be flushed by a number of different callers.  One is message() itself
 // creating a recursion, which this function is responsible for terminating.
-void displayCombatText() {
+void displayCombatText(void) {
     char buf[COLS * 2];
     char *start, *end;
 
@@ -1393,9 +1399,6 @@ static boolean anyoneWantABite(const creature *decedent) {
     short candidates, randIndex, i;
     short **grid;
     boolean success = false;
-    boolean *ourBolts;
-
-    ourBolts = (boolean *)calloc(gameConst->numberBoltKinds, sizeof(boolean));
 
     candidates = 0;
     if ((!(decedent->info.abilityFlags & LEARNABLE_ABILITIES)
@@ -1407,6 +1410,8 @@ static boolean anyoneWantABite(const creature *decedent) {
 
         return false;
     }
+
+    boolean *ourBolts = (boolean *)calloc(gameConst->numberBoltKinds, sizeof(boolean));
 
     grid = allocGrid();
     for (creatureIterator it = iterateCreatures(monsters); hasNextCreature(it);) {

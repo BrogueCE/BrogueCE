@@ -31,13 +31,21 @@
 #include <time.h>
 #include "PlatformDefines.h"
 
+// These flags aren't supported by Clang (only by GCC), so they have to be
+// disabled here instead of in the Makefile.
+#if defined(__GNUC__) && !defined(__clang__)
+#pragma GCC diagnostic ignored "-Wstringop-truncation"
+#pragma GCC diagnostic ignored "-Wstringop-overread"
+#pragma GCC diagnostic ignored "-Wstringop-overflow"
+#endif
+
 // unicode: comment this line to revert to ASCII
 #define USE_UNICODE
 
 // Brogue version number (for main engine)
 #define BROGUE_MAJOR 1
-#define BROGUE_MINOR 15
-#define BROGUE_PATCH 1
+#define BROGUE_MINOR 16
+#define BROGUE_PATCH 0
 
 // Expanding a macro as a string constant requires two levels of macros
 #define _str(x) #x
@@ -48,7 +56,6 @@
 
 #define WIZARD_MODE                     (rogue.mode == GAME_MODE_WIZARD)
 
-#define DEBUG                           if (WIZARD_MODE)
 #define MONSTERS_ENABLED                (!WIZARD_MODE || 1) // Quest room monsters can be generated regardless.
 #define ITEMS_ENABLED                   (!WIZARD_MODE || 1)
 
@@ -78,14 +85,16 @@
 // set to false to disable references to keystrokes (e.g. for a tablet port)
 #define KEYBOARD_LABELS true
 
-//#define BROGUE_ASSERTS        // introduces several assert()s -- useful to find certain array overruns and other bugs
 //#define AUDIT_RNG             // VERY slow, but sometimes necessary to debug out-of-sync recording errors
 //#define GENERATE_FONT_FILES   // Displays font in grid upon startup, which can be screen-captured into font files for PC.
 
-#ifdef BROGUE_ASSERTS
+#ifdef DEBUG_ENABLED
+#define DEBUG                   if (true)
 #include <assert.h>
+// introduces several assert()s -- useful to find certain array overruns and other bugs
 #define brogueAssert(x)         assert(x)
 #else
+#define DEBUG                   if (false)
 #define brogueAssert(x)
 #endif
 
@@ -185,8 +194,8 @@ typedef struct windowpos {
 
 #define MACHINES_BUFFER_LENGTH  200
 
-#define INPUT_RECORD_BUFFER     1000        // the threshold size before flushing the record buffer to disk
-#define INPUT_RECORD_BUFFER_MAX_SIZE 1100   // the maximum size of the record buffer
+#define INPUT_RECORD_BUFFER_THRESHOLD 1000   // the threshold size before flushing the record buffer to disk
+#define INPUT_RECORD_BUFFER_MAX_SIZE  1100   // the maximum size of the record buffer
 #define DEFAULT_PLAYBACK_DELAY  50
 
 #define HIGH_SCORES_COUNT       30
@@ -1224,7 +1233,7 @@ enum tileFlags {
 #define NUMPAD_9            57
 #define PAGE_UP_KEY         63276
 #define PAGE_DOWN_KEY       63277
-#define PRINTSCREEN_KEY     '\054'
+#define SCREENSHOT_KEY      63237 // arbitrary; only needs to differ from the other key codes
 
 #define UNKNOWN_KEY         (128+19)
 
@@ -1924,7 +1933,7 @@ enum terrainFlagCatalog {
     T_IS_FIRE                       = Fl(11),       // terrain is a type of fire; ignites neighboring flammable cells
     T_ENTANGLES                     = Fl(12),       // entangles players and monsters like a spiderweb
     T_IS_DEEP_WATER                 = Fl(13),       // steals items 50% of the time and moves them around randomly
-    T_CAUSES_DAMAGE                 = Fl(14),       // anything on the tile takes max(1-2, 10%) damage per turn
+    T_CAUSES_DAMAGE                 = Fl(14),       // anything on the tile takes max(1, 1/15 maxHP) damage per turn
     T_CAUSES_NAUSEA                 = Fl(15),       // any creature on the tile becomes nauseous
     T_CAUSES_PARALYSIS              = Fl(16),       // anything caught on this tile is paralyzed
     T_CAUSES_CONFUSION              = Fl(17),       // causes creatures on this tile to become confused
@@ -3161,6 +3170,7 @@ extern "C" {
     creature *generateMonster(short monsterID, boolean itemPossible, boolean mutationPossible);
     void initializeMonster(creature *monst, boolean itemPossible);
     void mutateMonster(creature *monst, short mutationIndex);
+    boolean mutationAllowedForMonster(const creatureType *monsterType, short mutationIndex);
     short chooseMonster(short forLevel);
     creature *spawnHorde(short hordeID, pos loc, unsigned long forbiddenFlags, unsigned long requiredFlags);
     void fadeInMonster(creature *monst);
@@ -3271,7 +3281,8 @@ extern "C" {
     void checkForMissingKeys(short x, short y);
     enum boltEffects boltEffectForItem(const item *theItem);
     enum boltType boltForItem(const item *theItem);
-    boolean zap(pos originLoc, pos targetLoc, bolt *theBolt, boolean hideDetails, boolean reverseBoltDir);
+    boolean zap(pos originLoc, pos targetLoc, bolt *theBolt, boolean hideDetails);
+    boolean zapBeckoning(pos originLoc, pos targetLoc, bolt *theBolt, boolean hideDetails, short numCoordinates, pos coordinates[]);
     boolean nextTargetAfter(const item *theItem,
                             pos *returnLoc,
                             pos targetLoc,
@@ -3292,6 +3303,7 @@ extern "C" {
     char nextAvailableInventoryCharacter(void);
     void checkForDisenchantment(item *theItem);
     void updateFloorItems(void);
+    void teleportFloorItem(item *theItem);
     void itemKindName(const item *theItem, char *kindName);
     void itemRunicName(const item *theItem, char *runicName);
     void itemName(const item *theItem, char *root, boolean includeDetails, boolean includeArticle, const color *baseColor);
@@ -3346,6 +3358,7 @@ extern "C" {
     short floodFillGrid(short **grid, short x, short y, short eligibleValueMin, short eligibleValueMax, short fillValue);
     void drawRectangleOnGrid(short **grid, short x, short y, short width, short height, short value);
     void drawCircleOnGrid(short **grid, short x, short y, short radius, short value);
+    boolean withinBlastRadius(pos center, pos loc, short radius);
     void getTerrainGrid(short **grid, short value, unsigned long terrainFlags, unsigned long mapFlags);
     void getTMGrid(short **grid, short value, unsigned long TMflags);
     short validLocationCount(short **grid, short validValue);
@@ -3438,7 +3451,7 @@ extern "C" {
     short armorStealthAdjustment(const item *theArmor);
     short currentStealthRange(void);
 
-    void considerFlushingBufferToFile();
+    void considerFlushingBufferToFile(void);
     void initRecording(void);
     void flushBufferToFile(void);
     void fillBufferFromFile(void);

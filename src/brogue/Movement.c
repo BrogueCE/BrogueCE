@@ -138,7 +138,7 @@ void describedItemName(const item *theItem, char *description, int maxLength) {
     }
 }
 
-void describeLocation(char *buf, short x, short y) {
+void describeLocation(char buf[DCOLS], short x, short y) {
     creature *monst;
     item *theItem, *magicItem;
     boolean standsInTerrain;
@@ -147,12 +147,12 @@ void describeLocation(char *buf, short x, short y) {
     boolean monsterDormant;
     boolean monsterIsPlayer = false;
 
-    char subject[COLS * 3];
-    char verb[COLS * 3];
-    char preposition[COLS * 3];
-    char object[COLS * 3];
+    char subject[COLS * 3] = "";
+    char verb[COLS * 3] = "";
+    char preposition[COLS * 3] = "";
+    char object[COLS * 3] = "";
     char itemLocation[COLS * 3] = "";
-    char adjective[COLS * 3];
+    char adjective[COLS * 3] = "";
 
     assureCosmeticRNG;
 
@@ -300,7 +300,7 @@ void describeLocation(char *buf, short x, short y) {
             subjectMoving = false;
         } else if (monst->status[STATUS_LEVITATING]) {
             strcat(verb, (monsterIsPlayer ? " hovering" : (subjectMoving ? " flying" : " hovering")));
-            strcat(preposition, "over");
+            strcpy(preposition, "over");
             prepositionLocked = true;
         } else if (monsterCanSubmergeNow(monst)) {
             strcat(verb, (subjectMoving ? " gliding" : " drifting"));
@@ -308,7 +308,7 @@ void describeLocation(char *buf, short x, short y) {
             strcat(verb, (subjectMoving ? " swimming" : " struggling"));
         } else if (cellHasTerrainFlag((pos){ x, y }, T_AUTO_DESCENT)) {
             strcat(verb, " suspended in mid-air");
-            strcat(preposition, "over");
+            strcpy(preposition, "over");
             prepositionLocked = true;
             subjectMoving = false;
         } else if (monst->status[STATUS_CONFUSED]) {
@@ -355,9 +355,18 @@ void describeLocation(char *buf, short x, short y) {
                 strcat(itemLocation, standsInTerrain ? " in " : " on ");
                 strcat(itemLocation, tileText(x, y));
             }
-            sprintf(buf, "%s %s %s %s%s.", subject, verb, preposition, object, itemLocation);
-            describedItemName(theItem, object, DCOLS - strlen(buf));
 
+            // This call is only needed for the `strlen()` call just below here
+            sprintf(buf, "%s %s%s %s%s.", subject, verb, preposition, object, itemLocation);
+            describedItemName(theItem, object, DCOLS - strlen(buf));
+            // This `sprintf` call is similar to the one at the end of this function, but that one
+            // adds an extra space; to avoid the extra space in messages like "X is standing  over Y",
+            // we have to use a slightly different version here. A space is added to the end of the
+            // verb (if not already present) a few lines above here, so we shouldn't add a space
+            // after the verb in this `sprintf` call.
+            sprintf(buf, "%s %s%s %s%s.", subject, verb, preposition, object, itemLocation);
+            restoreRNG;
+            return;
         } else {
             if (!prepositionLocked) {
                 strcpy(preposition, subjectMoving ? (standsInTerrain ? "through" : "across")
@@ -384,6 +393,7 @@ void describeLocation(char *buf, short x, short y) {
             strcpy(preposition, standsInTerrain ? (subjectMoving ? "through" : "in")
                    : (subjectMoving ? "across" : "on"));
 
+            // This call is only needed for the `strlen()` call just below here
             sprintf(buf, "%s %s %s %s%s.", subject, verb, preposition, object, itemLocation);
             describedItemName(theItem, subject, DCOLS - strlen(buf));
 
@@ -680,7 +690,7 @@ boolean handleWhipAttacks(creature *attacker, enum directions dir, boolean *abor
         attacker->bookkeepingFlags &= ~MB_SUBMERGED;
         theBolt = boltCatalog[BOLT_WHIP];
         theBolt.theChar = boltChar[dir];
-        zap(originLoc, targetLoc, &theBolt, false, false);
+        zap(originLoc, targetLoc, &theBolt, false);
         return true;
     }
     return false;
@@ -1492,7 +1502,7 @@ short nextStep(short **distanceMap, pos target, const creature *monst, boolean p
     creature *blocker;
     boolean blocked;
 
-    brogueAssert(coordinatesAreInMap(x, y));
+    brogueAssert(coordinatesAreInMap(target.x, target.y));
 
     bestScore = 0;
     bestDir = NO_DIRECTION;
@@ -1780,7 +1790,7 @@ void populateCreatureCostMap(short **costMap, const creature *monst) {
     short i, j, unexploredCellCost;
     creature *currentTenant;
     item *theItem;
-    unsigned long tFlags, cFlags;
+    unsigned long tFlags, tmFlags, cFlags;
 
     unexploredCellCost = 10 + (clamp(rogue.depthLevel, 5, 15) - 5) * 2;
 
@@ -1791,7 +1801,7 @@ void populateCreatureCostMap(short **costMap, const creature *monst) {
                 continue;
             }
 
-            getLocationFlags(i, j, &tFlags, NULL, &cFlags, monst == &player);
+            getLocationFlags(i, j, &tFlags, &tmFlags, &cFlags, monst == &player);
 
             if ((tFlags & T_OBSTRUCTS_PASSABILITY)
                  && (!cellHasTMFlag((pos){ i, j }, TM_IS_SECRET) || (discoveredTerrainFlagsAtLoc((pos){ i, j }) & T_OBSTRUCTS_PASSABILITY) || monst == &player)) {
@@ -1839,7 +1849,10 @@ void populateCreatureCostMap(short **costMap, const creature *monst) {
             }
 
             if ((cFlags & KNOWN_TO_BE_TRAP_FREE)
-                || (monst != &player && monst->creatureState != MONSTER_ALLY)) {
+                || (monst != &player && monst->creatureState != MONSTER_ALLY)
+                || monst->status[STATUS_LEVITATING]) {
+                // Traps can't be triggered while levitating, so there's no reason to prefer
+                // known trap-free cells.
 
                 costMap[i][j] = 10;
             } else {
@@ -1866,6 +1879,16 @@ void populateCreatureCostMap(short **costMap, const creature *monst) {
                     costMap[i][j] += 20;
                 }
 
+                // Steer around shallow water and bog: eels, krakens and bog monsters
+                // can lurk submerged there and strike without warning. This is only a
+                // preference, so a route through the water is still taken when there is
+                // no reasonable way around. Submerged monsters cannot reach a levitating
+                // player, so there is nothing to avoid then.
+                if ((tmFlags & TM_ALLOWS_SUBMERGING)
+                    && !player.status[STATUS_LEVITATING]) {
+                    costMap[i][j] += 20;
+                }
+
                 theItem = itemAtLoc((pos){ i, j });
                 if (theItem && (theItem->flags & ITEM_PLAYER_AVOIDS)) {
                     costMap[i][j] += 10;
@@ -1875,7 +1898,7 @@ void populateCreatureCostMap(short **costMap, const creature *monst) {
     }
 }
 
-enum directions adjacentFightingDir() {
+enum directions adjacentFightingDir(void) {
     if (cellHasTerrainFlag(player.loc, T_OBSTRUCTS_PASSABILITY)) {
         return NO_DIRECTION;
     }
