@@ -1663,6 +1663,11 @@ void travel(pos target, boolean autoConfirm) {
     confirmMessages();
 
     if (D_WORMHOLING) {
+        if (target.x <= 0 || target.x >= DCOLS - 1 || target.y <= 0 || target.y >= DROWS - 1) {
+            // Never put the player on the map's outer edge: pathing and neighbor checks
+            // around the player assume that it has a cell on every side.
+            return;
+        }
         recordMouseClick(mapToWindowX(target.x), mapToWindowY(target.y), true, false);
         pmapAt(player.loc)->flags &= ~HAS_PLAYER;
         refreshDungeonCell(player.loc);

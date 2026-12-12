@@ -624,26 +624,31 @@ void mainInputLoop(void) {
                         pathDestination = getClosestValidLocationOnMap(cursorSnapMap, rogue.cursorLoc.x, rogue.cursorLoc.y);
                     }
 
-                    fillGrid(playerPathingMap, 30000);
-                    playerPathingMap[pathDestination.x][pathDestination.y] = 0;
-                    backupCost = costMap[pathDestination.x][pathDestination.y];
-                    costMap[pathDestination.x][pathDestination.y] = 1;
-                    dijkstraScan(playerPathingMap, costMap, true);
-                    costMap[pathDestination.x][pathDestination.y] = backupCost;
-                    steps = getPlayerPathOnMap(path, playerPathingMap, player.loc);
+                    if (!isPosInMap(pathDestination)) {
+                        // No cell can be reached, so there is no path to show.
+                        steps = 0;
+                    } else {
+                        fillGrid(playerPathingMap, 30000);
+                        playerPathingMap[pathDestination.x][pathDestination.y] = 0;
+                        backupCost = costMap[pathDestination.x][pathDestination.y];
+                        costMap[pathDestination.x][pathDestination.y] = 1;
+                        dijkstraScan(playerPathingMap, costMap, true);
+                        costMap[pathDestination.x][pathDestination.y] = backupCost;
+                        steps = getPlayerPathOnMap(path, playerPathingMap, player.loc);
 
-//                  steps = getPlayerPathOnMap(path, playerPathingMap, pathDestination[0], pathDestination[1]) - 1; // Get new path.
-//                  reversePath(path, steps);   // Flip it around, back-to-front.
+//                      steps = getPlayerPathOnMap(path, playerPathingMap, pathDestination[0], pathDestination[1]) - 1; // Get new path.
+//                      reversePath(path, steps);   // Flip it around, back-to-front.
 
-                    if (steps >= 0) {
-                        path[steps] = pathDestination;
-                    }
-                    steps++;
-//                  if (playerPathingMap[cursor[0]][cursor[1]] != 1
-                    if (playerPathingMap[player.loc.x][player.loc.y] != 1
-                        || !posEq(pathDestination, rogue.cursorLoc)) {
+                        if (steps >= 0) {
+                            path[steps] = pathDestination;
+                        }
+                        steps++;
+//                      if (playerPathingMap[cursor[0]][cursor[1]] != 1
+                        if (playerPathingMap[player.loc.x][player.loc.y] != 1
+                            || !posEq(pathDestination, rogue.cursorLoc)) {
 
-                        hilitePath(path, steps, false);     // Hilite new path.
+                            hilitePath(path, steps, false);     // Hilite new path.
+                        }
                     }
                 }
             }
