@@ -1,5 +1,5 @@
 Brogue seed catalog, seeds 1 to 25, through depth 5.
-Generated with BB 1.1.1-dev.ac31fd1.feature/bullet_brogue_mainline. Dungeons unchanged since BB 1.1.
+Generated with BB 1.2.1. Dungeons unchanged since BB 1.1.
 
 To play one of these seeds, select Play>New Seeded Game from the title screen.
 Seed 1:
@@ -17,11 +17,11 @@ Seed 1:
         A potion of life
         A scroll of enchanting
         A scroll of enchanting
-        A +0 mace <16> (vault 8)
-        +1 splint mail [10]<17> (vault 8)
-        A potion of life (vault 8)
+        A +0 mace <16> (vault 7)
+        +1 splint mail [10]<17> (vault 7)
+        A potion of life (vault 7)
         4 +0 incendiary darts <12>
-        +2 banded mail of multiplicity [9]<15> (vault 5)
+        +2 banded mail of multiplicity [9]<15> (vault 4)
         A scroll of shattering
         A +1 broadsword <19> (vault 1)
         484 gold pieces (3 piles)
@@ -45,8 +45,8 @@ Seed 1:
         A scroll of enchanting
         +2 banded mail of mutuality [9]<15>
         2104 gold pieces (8 piles)
-        A door key (stone guardian) (opens vault 5)
-        A resurrection altar (vault 5)
+        A door key (stone guardian) (opens vault 3)
+        A resurrection altar (vault 3)
     Depth 3:
         A potion of confusion
         A potion of levitation
@@ -88,11 +88,11 @@ Seed 1:
         A lumenstone from depth 4
         A lumenstone from depth 4
         A potion of fire immunity
-        A door key (opens vault 7)
-        A scroll of protect armor (vault 7)
-        A scroll of protect weapon (vault 7)
-        A scroll of teleportation (vault 7)
-        A scroll of negation (vault 7)
+        A door key (opens vault 5)
+        A scroll of protect armor (vault 5)
+        A scroll of protect weapon (vault 5)
+        A scroll of teleportation (vault 5)
+        A scroll of negation (vault 5)
         A cage key (stone guardian)
         A shackled dar priestess
         A shackled tentacle horror [reflective]
@@ -132,18 +132,18 @@ Seed 2:
         A potion of life
         A scroll of enchanting
         A scroll of enchanting
-        A +0 war hammer <20> (vault 15)
-        14 +0 javelins <15> (vault 15)
-        A +0 rapier <15> (vault 15)
-        A potion of life (vault 15)
-        A staff of lightning [5/5] (vault 12)
-        A staff of firebolt [2/2] (vault 12)
-        A staff of conjuration [2/2] (vault 12)
-        A staff of tunneling [3/3] (vault 12)
-        A staff of obstruction [4/4] (vault 12)
+        A +0 war hammer <20> (vault 12)
+        14 +0 javelins <15> (vault 12)
+        A +0 rapier <15> (vault 12)
+        A potion of life (vault 12)
+        A staff of lightning [5/5] (vault 9)
+        A staff of firebolt [2/2] (vault 9)
+        A staff of conjuration [2/2] (vault 9)
+        A staff of tunneling [3/3] (vault 9)
+        A staff of obstruction [4/4] (vault 9)
         A cage key
-        A door key (opens vault 7)
-        +2 scale mail of fireborne immunity [6]<12> (vault 7)
+        A door key (opens vault 4)
+        +2 scale mail of fireborne immunity [6]<12> (vault 4)
         +0 leather armor [3]<10> (vault 3)
         +0 splint mail [9]<17> (vault 3)
         A +0 war axe <19> (vault 3)
@@ -151,7 +151,7 @@ Seed 2:
         A +2 flail <17> (vault 1)
         303 gold pieces (2 piles)
         A potion of paralysis (goblin mystic)
-        A door key (monkey) (opens vault 12)
+        A door key (monkey) (opens vault 9)
         A potion of fire immunity (goblin mystic)
         A scroll of negation (goblin warlord)
         A caged ogre
@@ -209,15 +209,15 @@ Seed 2:
         A lumenstone from depth 4
         A lumenstone from depth 4
         A lumenstone from depth 4
-        A door key (vault 7) (opens vault 5)
-        A staff of obstruction [3/3] (vault 7)
-        A +0 whip <14> (vault 7)
-        A door key (vault 9) (opens vault 7)
-        A +2 teleportation charm (ready) (vault 9)
-        A +2 war axe <19> (vault 9)
+        A door key (vault 6) (opens vault 4)
+        A staff of obstruction [3/3] (vault 6)
+        A +0 whip <14> (vault 6)
+        A door key (vault 8) (opens vault 6)
+        A +2 teleportation charm (ready) (vault 8)
+        A +2 war axe <19> (vault 8)
         A potion of levitation
-        A door key (opens vault 9)
-        A +3 spear of slowing <13> (vault 5)
+        A door key (opens vault 8)
+        A +3 spear of slowing <13> (vault 4)
         A door key (opens vault 1)
         A potion of invisibility (vault 1)
         A potion of darkness (vault 1)
@@ -229,7 +229,7 @@ Seed 2:
         A shackled tentacle horror
         A shackled dar priestess
         A shackled dar battlemage [infested]
-        A commutation altar (vault 12)
+        A commutation altar (vault 11)
     Depth 5:
         A lumenstone from depth 5
         A lumenstone from depth 5
@@ -289,20 +289,20 @@ Seed 3:
         A potion of life
         A scroll of enchanting
         A scroll of enchanting
-        A door key (opens vault 8)
+        A door key (opens vault 7)
         A staff of tunneling [3/3] (vault 1)
         A staff of blinking [2/2] (vault 1)
         A staff of firebolt [3/3] (vault 1)
         A staff of conjuration [3/3] (vault 1)
         A staff of lightning [5/5] (vault 1)
-        A door key (vault 4) (opens vault 1)
-        A staff of poison [2/2] (vault 4)
-        A +0 dagger <12> (vault 4)
-        A door key (opens vault 4)
+        A door key (vault 3) (opens vault 1)
+        A staff of poison [2/2] (vault 3)
+        A +0 dagger <12> (vault 3)
+        A door key (opens vault 3)
         2354 gold pieces (8 piles)
         A shackled ogre
         A shackled ogre
-        A commutation altar (vault 8)
+        A commutation altar (vault 7)
     Depth 3:
         A potion of hallucination
         A scroll of protect armor
@@ -707,7 +707,7 @@ Seed 6:
         A +1 telepathy charm (ready) (vault 4)
         A staff of entrancement [2/2] (vault 4)
         +0 plate armor [11]<19> (vault 4)
-        A door key (opens vault 5)
+        A door key (opens vault 4)
         A scroll of enchanting (vault 2)
         3624 gold pieces (10 piles)
         A shackled ogre
@@ -882,15 +882,15 @@ Seed 8:
         A potion of life
         A scroll of enchanting
         A scroll of enchanting
-        +2 banded mail [9]<15> (vault 12)
-        A +0 flail <17> (vault 12)
-        A scroll of enchanting (vault 12)
+        +2 banded mail [9]<15> (vault 11)
+        A +0 flail <17> (vault 11)
+        A scroll of enchanting (vault 11)
         A scroll of shattering
-        +3 scale mail of absorption [7]<12> (vault 10)
-        A +1 ring of clairvoyance (vault 7)
-        A +2 ring of stealth (vault 7)
-        A +1 ring of regeneration (vault 7)
-        A door key (opens vault 7)
+        +3 scale mail of absorption [7]<12> (vault 9)
+        A +1 ring of clairvoyance (vault 6)
+        A +2 ring of stealth (vault 6)
+        A +1 ring of regeneration (vault 6)
+        A door key (opens vault 6)
         A staff of poison [2/2] (vault 3)
         A +1 invisibility charm (ready) (vault 3)
         A staff of tunneling [3/3] (vault 3)
@@ -919,14 +919,14 @@ Seed 8:
         A scroll of enchanting
         +3 leather armor of mutuality [6]<10>
         +3 chain mail of jelly immunity [8]<13>
-        A door key (opens vault 5)
-        A scroll of discord (vault 5)
-        A scroll of negation (vault 5)
-        A scroll of recharging (vault 5)
-        A scroll of shattering (vault 5)
-        A scroll of protect armor (vault 5)
-        A scroll of identify (vault 5)
-        A potion of life (vault 3)
+        A door key (opens vault 3)
+        A scroll of discord (vault 3)
+        A scroll of negation (vault 3)
+        A scroll of recharging (vault 3)
+        A scroll of shattering (vault 3)
+        A scroll of protect armor (vault 3)
+        A scroll of identify (vault 3)
+        A potion of life (vault 1)
         1984 gold pieces (7 piles)
     Depth 3:
         A potion of invisibility
@@ -998,21 +998,21 @@ Seed 9:
         A potion of life
         A scroll of enchanting
         A scroll of enchanting
-        A +1 fire immunity charm (ready) (vault 13)
-        A +2 ring of regeneration (vault 13)
-        A +1 ring of awareness (vault 13)
-        +0 leather armor [3]<10> (vault 13)
-        A +0 axe <15> (vault 13)
-        A +0 broadsword <19> (vault 13)
-        A wand of negation [4] (vault 13)
+        A +1 fire immunity charm (ready) (vault 12)
+        A +2 ring of regeneration (vault 12)
+        A +1 ring of awareness (vault 12)
+        +0 leather armor [3]<10> (vault 12)
+        A +0 axe <15> (vault 12)
+        A +0 broadsword <19> (vault 12)
+        A wand of negation [4] (vault 12)
         A scroll of shattering
-        A door key (opens vault 9)
-        A +3 war hammer <20> (vault 9)
-        A cage key (vault 6)
-        A staff of obstruction [2/2] (vault 6)
-        A +1 ring of wisdom (vault 6)
-        +0 leather armor [3]<10> (vault 6)
-        A door key (opens vault 6)
+        A door key (opens vault 8)
+        A +3 war hammer <20> (vault 8)
+        A cage key (vault 5)
+        A staff of obstruction [2/2] (vault 5)
+        A +1 ring of wisdom (vault 5)
+        +0 leather armor [3]<10> (vault 5)
+        A door key (opens vault 5)
         A cage key
         A +3 spear of dragon slaying <13> (vault 1)
         737 gold pieces (4 piles)
@@ -1039,7 +1039,7 @@ Seed 9:
         A potion of life
         A scroll of enchanting
         A scroll of enchanting
-        A door key (opens vault 5)
+        A door key (opens vault 4)
         A cage key
         A cage key
         2127 gold pieces (8 piles)
@@ -1050,7 +1050,7 @@ Seed 9:
         A caged ogre
         A caged imp
         A caged salamander
-        A commutation altar (vault 5)
+        A commutation altar (vault 4)
     Depth 3:
         A potion of caustic gas
         A potion of incineration
@@ -1212,9 +1212,9 @@ Seed 10:
         A lumenstone from depth 4
         A lumenstone from depth 4
         A lumenstone from depth 4
-        A door key (opens vault 8)
-        A staff of obstruction [3/3] (vault 8)
-        A staff of lightning [4/4] (vault 8)
+        A door key (opens vault 6)
+        A staff of obstruction [3/3] (vault 6)
+        A staff of lightning [4/4] (vault 6)
         A cage key
         A cage key
         A shackled pixie
@@ -1222,7 +1222,7 @@ Seed 10:
         A caged dar blademaster [toxic]
         A caged dar priestess
         A caged dar blademaster
-        A commutation altar (vault 6)
+        A commutation altar (vault 4)
     Depth 5:
         A lumenstone from depth 5
         A lumenstone from depth 5
@@ -1254,23 +1254,23 @@ Seed 11:
         A potion of life
         A scroll of enchanting
         A scroll of enchanting
-        +0 chain mail [5]<13> (vault 11)
-        A +0 mace <16> (vault 11)
-        A +1 axe <15> (vault 11)
-        A scroll of enchanting (vault 11)
-        A +5 ring of awareness (vault 9)
-        A staff of healing [3/3] (vault 9)
-        A +0 rapier <15> (vault 9)
-        +0 banded mail [7]<15> (vault 9)
-        A +0 mace <16> (vault 9)
-        A wand of polymorphism [2] (vault 9)
-        A +2 ring of light (vault 6)
-        A staff of blinking [2/2] (vault 6)
-        +0 banded mail [7]<15> (vault 6)
-        A +0 mace <16> (vault 6)
-        A +0 war axe <19> (vault 6)
-        A wand of negation [3] (vault 6)
-        A door key (opens vault 6)
+        +0 chain mail [5]<13> (vault 10)
+        A +0 mace <16> (vault 10)
+        A +1 axe <15> (vault 10)
+        A scroll of enchanting (vault 10)
+        A +5 ring of awareness (vault 8)
+        A staff of healing [3/3] (vault 8)
+        A +0 rapier <15> (vault 8)
+        +0 banded mail [7]<15> (vault 8)
+        A +0 mace <16> (vault 8)
+        A wand of polymorphism [2] (vault 8)
+        A +2 ring of light (vault 5)
+        A staff of blinking [2/2] (vault 5)
+        +0 banded mail [7]<15> (vault 5)
+        A +0 mace <16> (vault 5)
+        A +0 war axe <19> (vault 5)
+        A wand of negation [3] (vault 5)
+        A door key (opens vault 5)
         A cage key
         A scroll of shattering
         A +2 sword of multiplicity <14> (vault 1)
@@ -1377,28 +1377,28 @@ Seed 12:
         A potion of life
         A scroll of enchanting
         A scroll of enchanting
-        A +1 rapier of paralysis <15> (vault 19)
-        A +2 telepathy charm (ready) (vault 17)
-        A staff of haste [2/2] (vault 17)
-        +0 banded mail [7]<15> (vault 17)
-        A +0 war hammer <20> (vault 17)
-        A +0 spear <13> (vault 17)
-        A wand of slowness [2] (vault 17)
+        A +1 rapier of paralysis <15> (vault 18)
+        A +2 telepathy charm (ready) (vault 16)
+        A staff of haste [2/2] (vault 16)
+        +0 banded mail [7]<15> (vault 16)
+        A +0 war hammer <20> (vault 16)
+        A +0 spear <13> (vault 16)
+        A wand of slowness [2] (vault 16)
         3 +0 incendiary darts <12>
-        A door key (opens vault 14)
-        +2 scale mail of dampening [6]<12> (vault 14)
+        A door key (opens vault 13)
+        +2 scale mail of dampening [6]<12> (vault 13)
         A potion of incineration
-        A +3 dagger of quietus <12> (vault 12)
+        A +3 dagger of quietus <12> (vault 11)
         A cage key
         A cage key
-        A staff of haste [3/3] (vault 5)
-        A staff of entrancement [2/2] (vault 5)
-        A staff of lightning [2/2] (vault 5)
-        +0 scale mail [4]<12> (vault 5)
-        +1 splint mail [10]<17> (vault 5)
-        +3 chain mail of airborne immunity [8]<13> (vault 5)
-        A wand of polymorphism [2] (vault 5)
-        A door key (opens vault 5)
+        A staff of haste [3/3] (vault 4)
+        A staff of entrancement [2/2] (vault 4)
+        A staff of lightning [2/2] (vault 4)
+        +0 scale mail [4]<12> (vault 4)
+        +1 splint mail [10]<17> (vault 4)
+        +3 chain mail of airborne immunity [8]<13> (vault 4)
+        A wand of polymorphism [2] (vault 4)
+        A door key (opens vault 4)
         A door key (opens vault 1)
         A +2 rapier of waterborne slaying <15> (vault 1)
         346 gold pieces (2 piles)
@@ -1518,21 +1518,21 @@ Seed 13:
         A potion of life
         A scroll of enchanting
         A scroll of enchanting
-        A +3 ring of clairvoyance (vault 8)
-        A staff of firebolt [2/2] (vault 8)
-        A +0 broadsword <19> (vault 8)
-        A +0 flail <17> (vault 8)
-        +0 leather armor [3]<10> (vault 8)
-        A wand of invisibility [3] (vault 8)
-        A door key (opens vault 8)
-        A +1 guardian charm (ready) (vault 5)
-        A +2 haste charm (ready) (vault 5)
-        A +1 health charm (ready) (vault 5)
-        +0 splint mail [9]<17> (vault 5)
-        +0 leather armor [3]<10> (vault 5)
-        A wand of empowerment [1] (vault 5)
-        A wand of slowness [2] (vault 5)
-        A door key (opens vault 5)
+        A +3 ring of clairvoyance (vault 7)
+        A staff of firebolt [2/2] (vault 7)
+        A +0 broadsword <19> (vault 7)
+        A +0 flail <17> (vault 7)
+        +0 leather armor [3]<10> (vault 7)
+        A wand of invisibility [3] (vault 7)
+        A door key (opens vault 7)
+        A +1 guardian charm (ready) (vault 4)
+        A +2 haste charm (ready) (vault 4)
+        A +1 health charm (ready) (vault 4)
+        +0 splint mail [9]<17> (vault 4)
+        +0 leather armor [3]<10> (vault 4)
+        A wand of empowerment [1] (vault 4)
+        A wand of slowness [2] (vault 4)
+        A door key (opens vault 4)
         A door key (opens vault 1)
         1925 gold pieces (7 piles)
         A commutation altar (vault 1)
@@ -1753,17 +1753,17 @@ Seed 15:
         A potion of life
         A scroll of enchanting
         A scroll of enchanting
-        A staff of blinking [3/3] (vault 8)
-        A +3 ring of clairvoyance (vault 8)
-        A +0 rapier <15> (vault 8)
-        +0 scale mail [4]<12> (vault 8)
-        A +0 flail <17> (vault 8)
-        A wand of invisibility [3] (vault 8)
+        A staff of blinking [3/3] (vault 7)
+        A +3 ring of clairvoyance (vault 7)
+        A +0 rapier <15> (vault 7)
+        +0 scale mail [4]<12> (vault 7)
+        A +0 flail <17> (vault 7)
+        A wand of invisibility [3] (vault 7)
         A +2 axe of multiplicity <15> (vault 4)
         A door key (opens vault 1)
         A +2 war hammer <20> (vault 1)
         701 gold pieces (4 piles)
-        A door key (monkey) (vault 8) (opens vault 4)
+        A door key (monkey) (vault 7) (opens vault 4)
     Depth 2:
         A wand of teleportation [2]
         A potion of detect magic
@@ -1781,7 +1781,7 @@ Seed 15:
         A potion of life
         A scroll of enchanting
         A scroll of enchanting
-        A door key (opens vault 11)
+        A door key (opens vault 10)
         A crystal orb
         A door key (opens vault 5)
         A crystal orb
@@ -1790,7 +1790,7 @@ Seed 15:
         An allied mangrove dryad
         An allied phoenix egg
         A commutation altar (vault 5)
-        A commutation altar (vault 11)
+        A commutation altar (vault 10)
     Depth 3:
         A scroll of discord
         A wand of beckoning [2]
@@ -2088,14 +2088,14 @@ Seed 17:
         A scroll of summon monsters (dar battlemage)
         A +2 protection charm (ready) (dar blademaster)
         A staff of protection [3/3] (imp)
-        A door key (imp) (opens vault 8)
+        A door key (imp) (opens vault 7)
         A potion of descent (dragon)
         A shackled tentacle horror
         A shackled troll
         A shackled pixie
         A commutation altar (vault 4)
-        A commutation altar (vault 11)
-        A commutation altar (vault 14)
+        A commutation altar (vault 10)
+        A commutation altar (vault 12)
     Depth 4:
         A lumenstone from depth 4
         A lumenstone from depth 4
@@ -2442,10 +2442,10 @@ Seed 20:
         A scroll of enchanting
         A scroll of enchanting
         A mango
-        A staff of haste [3/3] (vault 9)
-        A staff of blinking [3/3] (vault 9)
-        A door key (opens vault 6)
-        A +1 sword of multiplicity <14> (vault 6)
+        A staff of haste [3/3] (vault 8)
+        A staff of blinking [3/3] (vault 8)
+        A door key (opens vault 5)
+        A +1 sword of multiplicity <14> (vault 5)
         2580 gold pieces (7 piles)
         A scroll of magic mapping (dar priestess)
         A potion of invisibility (dar priestess)
@@ -2908,7 +2908,7 @@ Seed 24:
         A scroll of enchanting
         A potion of fire immunity
         A +1 protection charm (ready)
-        A door key (opens vault 14)
+        A door key (opens vault 12)
         +1 scale mail of reprisal [5]<12>
         A door key (opens vault 7)
         A +1 dagger of multiplicity <12>
@@ -2927,7 +2927,7 @@ Seed 24:
         A caged dar battlemage
         A caged dar blademaster
         A shackled ogre
-        A resurrection altar (vault 14)
+        A resurrection altar (vault 12)
         A resurrection altar (vault 7)
     Depth 3:
         A potion of descent
