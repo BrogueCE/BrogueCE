@@ -3736,6 +3736,7 @@ boolean negate(creature *monst) {
     enum boltType backupBolts[20];
     char buf[DCOLS * 3], monstName[DCOLS];
     boolean negated = false;
+    const boolean applyTileEffects = !(monst->info.flags & (MONST_DIES_IF_NEGATED | MONST_INVULNERABLE));
 
     monsterName(monstName, monst, true);
 
@@ -3761,7 +3762,7 @@ boolean negate(creature *monst) {
         killCreature(monst, false);
         combatMessage(buf, messageColorFromVictim(monst));
         negated = true;
-    } else if (!(monst->info.flags & MONST_INVULNERABLE)) {
+    } else if (applyTileEffects) {
         if (canNegateCreatureStatusEffects(monst)) {
             negated = true;
             negateCreatureStatusEffects(monst);
@@ -3811,13 +3812,17 @@ boolean negate(creature *monst) {
             }
         }
         monst->newPowerCount = monst->totalPowerCount; // Allies can re-learn lost ability slots.
-        applyInstantTileEffectsToCreature(monst); // in case it should immediately die or fall into a chasm
     }
 
     if (negated && monst != &player && !(monst->info.flags & MONST_DIES_IF_NEGATED)) {
         sprintf(buf, "%s is stripped of $HISHER special traits", monstName);
         resolvePronounEscapes(buf, monst);
         combatMessage(buf, messageColorFromVictim(monst));
+    }
+
+    if (applyTileEffects) {
+        // Queue the negation message before terrain effects can produce their own messages.
+        applyInstantTileEffectsToCreature(monst);
     }
 
     return negated;
