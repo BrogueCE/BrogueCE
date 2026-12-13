@@ -812,6 +812,7 @@ enum potionKind {
     POTION_DARKNESS,
     POTION_DESCENT,
     POTION_LICHEN,
+    NUMBER_POTION_KINDS,
 };
 
 enum weaponKind {
@@ -888,7 +889,8 @@ enum wandKind {
     WAND_BECKONING,
     WAND_PLENTY,
     WAND_INVISIBILITY,
-    WAND_EMPOWERMENT
+    WAND_EMPOWERMENT,
+    NUMBER_WAND_KINDS,
 };
 
 enum staffKind {
@@ -966,7 +968,8 @@ enum charmKind {
     CHARM_GUARDIAN,
     CHARM_TELEPORTATION,
     CHARM_RECHARGING,
-    CHARM_NEGATION
+    CHARM_NEGATION,
+    NUMBER_CHARM_KINDS,
 };
 
 enum scrollKind {
@@ -984,6 +987,7 @@ enum scrollKind {
     SCROLL_DISCORD,
     SCROLL_AGGRAVATE_MONSTER,
     SCROLL_SUMMON_MONSTER,
+    NUMBER_SCROLL_KINDS,
 };
 
 typedef struct meteredItem {
@@ -2349,7 +2353,8 @@ enum featTypes {
     FEAT_PALADIN,
     FEAT_TONE,
     FEAT_MIRROR_IMAGE,
-    FEAT_ESOTERIC
+    FEAT_ESOTERIC,
+    NUMBER_FEATS,
 };
 
 enum exitStatus {
@@ -2430,6 +2435,13 @@ enum gameMode {
     GAME_MODE_NORMAL,
     GAME_MODE_WIZARD,
     GAME_MODE_EASY
+};
+
+enum gameEndMode {
+    GAME_END_QUIT,
+    GAME_END_DIED,
+    GAME_END_ASCEND,
+    GAME_END_MASTERY,
 };
 
 // these are basically global variables pertaining to the game state and player's unique variables:
@@ -3542,6 +3554,15 @@ extern "C" {
 
     void loadSettingsFromConfig(void);
     void writeSettingsToConfig(void);
+
+    void clearMorgue(void);
+    void updateMorgueFile(void);
+    void saveMorgueFile(enum gameEndMode endMode, rogueHighScoresEntry *theEntry, int numGems);
+    void recordDamage(const creature *attacker, const creature *defender, int damage);
+    void recordKill(const creature *defender);
+    void recordItemUse(struct item *theItem);
+    void recordItemEquip(struct item *theItem);
+
     
 #if defined __cplusplus
 }
