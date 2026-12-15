@@ -60,27 +60,34 @@ void playerRuns(short direction) {
     updateFlavorText();
 }
 
-enum tileType tileForDisplay(pos loc, enum dungeonLayers layer) {
+enum tileType tileForDisplay(pos loc, enum dungeonLayers layer, enum dungeonLayers layerLimit) {
     const pcell *cell = pmapAt(loc);
     enum tileType tile = cell->layers[layer];
-    if (tile == OBSIDIAN
-        && ((tileCatalog[cell->layers[LIQUID]].mechFlags | tileCatalog[cell->layers[SURFACE]].mechFlags)
-            & TM_ALLOWS_SUBMERGING)) {
-        // A creature can still submerge in the liquid on this tile, so show it to the player.
-        return NOTHING;
+    if (tile == OBSIDIAN) {
+        const boolean visibleLiquid = layerLimit > LIQUID
+            && (tileCatalog[cell->layers[LIQUID]].mechFlags & TM_ALLOWS_SUBMERGING);
+        const boolean visibleSurface = layerLimit > SURFACE
+            && (tileCatalog[cell->layers[SURFACE]].mechFlags & TM_ALLOWS_SUBMERGING);
+        if (visibleLiquid || visibleSurface) {
+            // Show the terrain that a creature can submerge in.
+            return NOTHING;
+        }
     }
     return tile;
 }
 
-static enum dungeonLayers priorityLayer(short x, short y, boolean skipGas, boolean forDisplay) {
-    short bestPriority = 10000;
+static enum dungeonLayers priorityLayer(pos loc, boolean skipGas, boolean forDisplay) {
+    const pcell *cell = pmapAt(loc);
+    int bestPriority = 10000;
     enum dungeonLayers tt, best = 0;
 
     for (tt = 0; tt < NUMBER_TERRAIN_LAYERS; tt++) {
         if (tt == GAS && skipGas) {
             continue;
         }
-        enum tileType tile = forDisplay ? tileForDisplay((pos){ x, y }, tt) : pmap[x][y].layers[tt];
+        enum tileType tile = forDisplay
+            ? tileForDisplay(loc, tt, NUMBER_TERRAIN_LAYERS)
+            : cell->layers[tt];
         if (tile && tileCatalog[tile].drawPriority < bestPriority) {
             bestPriority = tileCatalog[tile].drawPriority;
             best = tt;
@@ -90,11 +97,12 @@ static enum dungeonLayers priorityLayer(short x, short y, boolean skipGas, boole
 }
 
 enum dungeonLayers highestPriorityLayer(short x, short y, boolean skipGas) {
-    return priorityLayer(x, y, skipGas, false);
+    return priorityLayer((pos){ x, y }, skipGas, false);
 }
 
-static const floorTileType *displayedTerrain(short x, short y) {
-    return &tileCatalog[pmap[x][y].layers[priorityLayer(x, y, false, true)]];
+const floorTileType *displayedTerrain(pos loc) {
+    enum dungeonLayers layer = priorityLayer(loc, false, true);
+    return &tileCatalog[pmapAt(loc)->layers[layer]];
 }
 
 enum dungeonLayers layerWithTMFlag(short x, short y, unsigned long flag) {
@@ -121,12 +129,12 @@ enum dungeonLayers layerWithFlag(short x, short y, unsigned long flag) {
 
 // Retrieves a pointer to the flavor text of the highest-priority terrain at the given location
 const char *tileFlavor(short x, short y) {
-    return displayedTerrain(x, y)->flavorText;
+    return displayedTerrain((pos){ x, y })->flavorText;
 }
 
 // Retrieves a pointer to the description text of the highest-priority terrain at the given location
 const char *tileText(short x, short y) {
-    return displayedTerrain(x, y)->description;
+    return displayedTerrain((pos){ x, y })->description;
 }
 
 void describedItemBasedOnParameters(short theCategory, short theKind, short theQuantity, short theOriginDepth, char *buf) {
@@ -190,7 +198,7 @@ void describeLocation(char buf[DCOLS], short x, short y) {
     }
 
     monst = NULL;
-    standsInTerrain = (displayedTerrain(x, y)->mechFlags & TM_STAND_IN_TILE) != 0;
+    standsInTerrain = (displayedTerrain((pos){ x, y })->mechFlags & TM_STAND_IN_TILE) != 0;
     monsterDormant = false;
     if (pmap[x][y].flags & (HAS_MONSTER | HAS_PLAYER)) {
         monst = monsterAtLoc((pos){ x, y });
@@ -2286,7 +2294,7 @@ void storeMemories(const short x, const short y) {
     pmap[x][y].rememberedTerrainFlags = terrainFlags((pos){ x, y });
     pmap[x][y].rememberedTMFlags = terrainMechFlags((pos){ x, y });
     pmap[x][y].rememberedCellFlags = pmap[x][y].flags;
-    pmap[x][y].rememberedTerrain = pmap[x][y].layers[priorityLayer(x, y, false, true)];
+    pmap[x][y].rememberedTerrain = pmap[x][y].layers[priorityLayer((pos){ x, y }, false, true)];
 }
 
 void updateFieldOfViewDisplay(boolean updateDancingTerrain, boolean refreshDisplay) {

@@ -6281,15 +6281,17 @@ static void throwItem(item *theItem, creature *thrower, pos targetLoc, short max
             //  applyInstantTileEffectsToCreature(monst);
             //}
         } else {
-            if (cellHasTerrainFlag((pos){ x, y }, T_OBSTRUCTS_PASSABILITY)) {
+            const pos landing = { x, y };
+            const floorTileType *terrain = displayedTerrain(landing);
+            if (cellHasTerrainFlag(landing, T_OBSTRUCTS_PASSABILITY)) {
                 strcpy(buf2, "against");
-            } else if (tileCatalog[pmap[x][y].layers[highestPriorityLayer(x, y, false)]].mechFlags & TM_STAND_IN_TILE) {
+            } else if (terrain->mechFlags & TM_STAND_IN_TILE) {
                 strcpy(buf2, "into");
             } else {
                 strcpy(buf2, "on");
             }
             sprintf(buf, "the flask shatters and %s liquid splashes harmlessly %s %s.",
-                    potionTable[theItem->kind].flavor, buf2, tileText(x, y));
+                    potionTable[theItem->kind].flavor, buf2, terrain->description);
             message(buf, 0);
             // hallucination is the only malevolent potion that splashes harmlessly when thrown
             if (theItem->kind == POTION_HALLUCINATION) {
