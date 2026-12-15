@@ -740,7 +740,7 @@ boolean dialogChooseFile(char *path, const char *suffix, const char *prompt) {
             buttons[i].flags &= ~(B_WIDE_CLICK_AREA | B_GRADIENT);
             buttons[i].buttonColor = *dialogColor;
             if (KEYBOARD_LABELS) {
-                sprintf(buttons[i].text, "%c) ", 'a' + i);
+                snprintf(buttons[i].text, sizeof(buttons[i].text), "%c) ", 'a' + i);
             } else {
                 buttons[i].text[0] = '\0';
             }
@@ -981,34 +981,34 @@ static void viewGameStats(void) {
     applyColorAverage(&titleColor, &itemMessageColor, 100);
     printString("-- GAME STATS --", (COLS - 17 + 1) / 2, 0, &titleColor, &black, &dbuf);
 
-    sprintf(buf,"%-30s%16s%16s","", "All Time", "Recent");
+    snprintf(buf, sizeof(buf),"%-30s%16s%16s","", "All Time", "Recent");
     printString(buf, offset, i, &itemMessageColor, &black, &dbuf);
 
-    sprintf(buf,"%-30s%s%16i%16i","Games Played", whiteColorEscape, allTimeStats.games, recentStats.games);
+    snprintf(buf, sizeof(buf),"%-30s%s%16i%16i","Games Played", whiteColorEscape, allTimeStats.games, recentStats.games);
     printString(buf, offset, ++i, &itemMessageColor, &black, &dbuf);
     i++;
-    sprintf(buf,"%-30s%s%16i%16i","Won", whiteColorEscape, allTimeStats.won, recentStats.won);
+    snprintf(buf, sizeof(buf),"%-30s%s%16i%16i","Won", whiteColorEscape, allTimeStats.won, recentStats.won);
     printString(buf, offset, ++i, &itemMessageColor, &black, &dbuf);
 
-    sprintf(buf,"%-30s%s%16.1f%16.1f","Win Rate (%)", whiteColorEscape, allTimeStats.winRate, recentStats.winRate);
+    snprintf(buf, sizeof(buf),"%-30s%s%16.1f%16.1f","Win Rate (%)", whiteColorEscape, allTimeStats.winRate, recentStats.winRate);
     printString(buf, offset, ++i, &itemMessageColor, &black, &dbuf);
 
-    sprintf(buf,"%-30s%s%16i%16i","Escaped", whiteColorEscape, allTimeStats.escaped, recentStats.escaped);
+    snprintf(buf, sizeof(buf),"%-30s%s%16i%16i","Escaped", whiteColorEscape, allTimeStats.escaped, recentStats.escaped);
     printString(buf, offset, ++i, &itemMessageColor, &black, &dbuf);
 
-    sprintf(buf,"%-30s%s%16i%16i","Mastered", whiteColorEscape, allTimeStats.mastered, recentStats.mastered);
+    snprintf(buf, sizeof(buf),"%-30s%s%16i%16i","Mastered", whiteColorEscape, allTimeStats.mastered, recentStats.mastered);
     printString(buf, offset, ++i, &itemMessageColor, &black, &dbuf);
     i++;
-    sprintf(buf,"%-30s%s%16i%16i","High Score", whiteColorEscape, allTimeStats.highestScore, recentStats.highestScore);
+    snprintf(buf, sizeof(buf),"%-30s%s%16i%16i","High Score", whiteColorEscape, allTimeStats.highestScore, recentStats.highestScore);
     printString(buf, offset, ++i, &itemMessageColor, &black, &dbuf);
 
-    sprintf(buf,"%-30s%s%16i%16i","Most Gold", whiteColorEscape, allTimeStats.mostGold, recentStats.mostGold);
+    snprintf(buf, sizeof(buf),"%-30s%s%16i%16i","Most Gold", whiteColorEscape, allTimeStats.mostGold, recentStats.mostGold);
     printString(buf, offset, ++i, &itemMessageColor, &black, &dbuf);
 
-    sprintf(buf,"%-30s%s%16i%16i","Most Lumenstones", whiteColorEscape, allTimeStats.mostLumenstones, recentStats.mostLumenstones);
+    snprintf(buf, sizeof(buf),"%-30s%s%16i%16i","Most Lumenstones", whiteColorEscape, allTimeStats.mostLumenstones, recentStats.mostLumenstones);
     printString(buf, offset, ++i, &itemMessageColor, &black, &dbuf);
     i++;
-    sprintf(buf,"%-30s%s%16i%16i","Deepest Level", whiteColorEscape, allTimeStats.deepestLevel, recentStats.deepestLevel);
+    snprintf(buf, sizeof(buf),"%-30s%s%16i%16i","Deepest Level", whiteColorEscape, allTimeStats.deepestLevel, recentStats.deepestLevel);
     printString(buf, offset, ++i, &itemMessageColor, &black, &dbuf);
 
     float allTimeAverageDepth = 0;
@@ -1021,30 +1021,30 @@ static void viewGameStats(void) {
         recentAverageDepth = (float) recentStats.cumulativeLevels / recentStats.games;
     }
 
-    sprintf(buf,"%-30s%s%16.1f%16.1f","Average Depth", whiteColorEscape, allTimeAverageDepth, recentAverageDepth);
+    snprintf(buf, sizeof(buf),"%-30s%s%16.1f%16.1f","Average Depth", whiteColorEscape, allTimeAverageDepth, recentAverageDepth);
     printString(buf, offset, ++i, &itemMessageColor, &black, &dbuf);
 
     char allTimeFewestTurns[20] = "-";
     char recentFewestTurns[20] = "-";
     if (allTimeStats.fewestTurnsWin > 0) {
-        sprintf(allTimeFewestTurns, "%i", allTimeStats.fewestTurnsWin);
+        snprintf(allTimeFewestTurns, sizeof(allTimeFewestTurns), "%i", allTimeStats.fewestTurnsWin);
     }
     if (recentStats.fewestTurnsWin > 0) {
-        sprintf(recentFewestTurns, "%i", recentStats.fewestTurnsWin);
+        snprintf(recentFewestTurns, sizeof(recentFewestTurns), "%i", recentStats.fewestTurnsWin);
     }
-    sprintf(buf,"%-30s%s%16s%16s","Shortest Win (Turns)", whiteColorEscape, allTimeFewestTurns, recentFewestTurns);
+    snprintf(buf, sizeof(buf),"%-30s%s%16s%16s","Shortest Win (Turns)", whiteColorEscape, allTimeFewestTurns, recentFewestTurns);
     printString(buf, offset, ++i, &itemMessageColor, &black, &dbuf);
     i++;
-    sprintf(buf,"%-30s%s%16i%16i","Longest Win Streak", whiteColorEscape, allTimeStats.longestWinStreak, recentStats.longestWinStreak);
+    snprintf(buf, sizeof(buf),"%-30s%s%16i%16i","Longest Win Streak", whiteColorEscape, allTimeStats.longestWinStreak, recentStats.longestWinStreak);
     printString(buf, offset, ++i, &itemMessageColor, &black, &dbuf);
 
-    sprintf(buf,"%-30s%s%16i%16i","Longest Mastery Streak", whiteColorEscape, allTimeStats.longestMasteryStreak, recentStats.longestMasteryStreak);
+    snprintf(buf, sizeof(buf),"%-30s%s%16i%16i","Longest Mastery Streak", whiteColorEscape, allTimeStats.longestMasteryStreak, recentStats.longestMasteryStreak);
     printString(buf, offset, ++i, &itemMessageColor, &black, &dbuf);
     i++;
-    sprintf(buf,"%-30s%s%32i","Current Win Streak", whiteColorEscape, recentStats.currentWinStreak);
+    snprintf(buf, sizeof(buf),"%-30s%s%32i","Current Win Streak", whiteColorEscape, recentStats.currentWinStreak);
     printString(buf, offset, ++i, &itemMessageColor, &black, &dbuf);
 
-    sprintf(buf,"%-30s%s%32i","Current Mastery Streak", whiteColorEscape, recentStats.currentMasteryStreak);
+    snprintf(buf, sizeof(buf),"%-30s%s%32i","Current Mastery Streak", whiteColorEscape, recentStats.currentMasteryStreak);
     printString(buf, offset, ++i, &itemMessageColor, &black, &dbuf);
     i++;
 
@@ -1071,7 +1071,7 @@ static void viewGameStats(void) {
         brogueButton buttons[1];
         initializeButton(&(buttons[0]));
         if (KEYBOARD_LABELS) {
-            sprintf(buttons[0].text,  "  %sR%seset  ", yellowColorEscape, whiteColorEscape);
+            snprintf(buttons[0].text, sizeof(buttons[0].text),  "  %sR%seset  ", yellowColorEscape, whiteColorEscape);
         } else {
             strcpy(buttons[0].text, "  Reset  ");
         }
@@ -1152,7 +1152,7 @@ void mainBrogueJunction(void) {
                         if (previousGameSeed == 0) {
                             seedDefault[0] = '\0';
                         } else {
-                            sprintf(seedDefault, "%llu", (unsigned long long)previousGameSeed);
+                            snprintf(seedDefault, sizeof(seedDefault), "%llu", (unsigned long long)previousGameSeed);
                         }
                         if (getInputTextString(buf, "Generate dungeon with seed number:",
                                                20, // length of "18446744073709551615" (2^64 - 1)

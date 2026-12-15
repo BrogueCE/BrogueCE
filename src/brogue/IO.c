@@ -193,19 +193,19 @@ static short actionMenu(short x, boolean playingBack) {
         if (playingBack) {
 #ifdef ENABLE_PLAYBACK_SWITCH
             if (KEYBOARD_LABELS) {
-                sprintf(buttons[buttonCount].text,  "  %sP: %sPlay from here  ", yellowColorEscape, whiteColorEscape);
+                snprintf(buttons[buttonCount].text, sizeof(buttons[buttonCount].text),  "  %sP: %sPlay from here  ", yellowColorEscape, whiteColorEscape);
             } else {
                 strcpy(buttons[buttonCount].text, "  Play from here  ");
             }
             buttons[buttonCount].hotkey[0] = SWITCH_TO_PLAYING_KEY;
             buttonCount++;
 
-            sprintf(buttons[buttonCount].text, "    %s---", darkGrayColorEscape);
+            snprintf(buttons[buttonCount].text, sizeof(buttons[buttonCount].text), "    %s---", darkGrayColorEscape);
             buttons[buttonCount].flags &= ~B_ENABLED;
             buttonCount++;
 #endif
             if (KEYBOARD_LABELS) {
-                sprintf(buttons[buttonCount].text,  "  %sk: %sFaster playback  ", yellowColorEscape, whiteColorEscape);
+                snprintf(buttons[buttonCount].text, sizeof(buttons[buttonCount].text),  "  %sk: %sFaster playback  ", yellowColorEscape, whiteColorEscape);
             } else {
                 strcpy(buttons[buttonCount].text, "  Faster playback  ");
             }
@@ -214,7 +214,7 @@ static short actionMenu(short x, boolean playingBack) {
             buttons[buttonCount].hotkey[2] = NUMPAD_8;
             buttonCount++;
             if (KEYBOARD_LABELS) {
-                sprintf(buttons[buttonCount].text,  "  %sj: %sSlower playback  ", yellowColorEscape, whiteColorEscape);
+                snprintf(buttons[buttonCount].text, sizeof(buttons[buttonCount].text),  "  %sj: %sSlower playback  ", yellowColorEscape, whiteColorEscape);
             } else {
                 strcpy(buttons[buttonCount].text, "  Slower playback  ");
             }
@@ -222,37 +222,37 @@ static short actionMenu(short x, boolean playingBack) {
             buttons[buttonCount].hotkey[1] = DOWN_ARROW;
             buttons[buttonCount].hotkey[2] = NUMPAD_2;
             buttonCount++;
-            sprintf(buttons[buttonCount].text, "    %s---", darkGrayColorEscape);
+            snprintf(buttons[buttonCount].text, sizeof(buttons[buttonCount].text), "    %s---", darkGrayColorEscape);
             buttons[buttonCount].flags &= ~B_ENABLED;
             buttonCount++;
 
             if (KEYBOARD_LABELS) {
-                sprintf(buttons[buttonCount].text,  "%s0-9: %sFast forward to turn  ", yellowColorEscape, whiteColorEscape);
+                snprintf(buttons[buttonCount].text, sizeof(buttons[buttonCount].text),  "%s0-9: %sFast forward to turn  ", yellowColorEscape, whiteColorEscape);
             } else {
                 strcpy(buttons[buttonCount].text, "  Fast forward to turn  ");
             }
             buttons[buttonCount].hotkey[0] = '0';
             buttonCount++;
             if (KEYBOARD_LABELS) {
-                sprintf(buttons[buttonCount].text,  "  %s<:%s Previous Level  ", yellowColorEscape, whiteColorEscape);
+                snprintf(buttons[buttonCount].text, sizeof(buttons[buttonCount].text),  "  %s<:%s Previous Level  ", yellowColorEscape, whiteColorEscape);
             } else {
                 strcpy(buttons[buttonCount].text, "  Previous Level  ");
             }
             buttons[buttonCount].hotkey[0] = ASCEND_KEY;
             buttonCount++;
             if (KEYBOARD_LABELS) {
-                sprintf(buttons[buttonCount].text,  "  %s>:%s Next Level  ", yellowColorEscape, whiteColorEscape);
+                snprintf(buttons[buttonCount].text, sizeof(buttons[buttonCount].text),  "  %s>:%s Next Level  ", yellowColorEscape, whiteColorEscape);
             } else {
                 strcpy(buttons[buttonCount].text, "  Next Level  ");
             }
             buttons[buttonCount].hotkey[0] = DESCEND_KEY;
             buttonCount++;
-            sprintf(buttons[buttonCount].text, "    %s---", darkGrayColorEscape);
+            snprintf(buttons[buttonCount].text, sizeof(buttons[buttonCount].text), "    %s---", darkGrayColorEscape);
             buttons[buttonCount].flags &= ~B_ENABLED;
             buttonCount++;
         } else {
             if (KEYBOARD_LABELS) {
-                sprintf(buttons[buttonCount].text, "  %sZ: %sRest until better  ",      yellowColorEscape, whiteColorEscape);
+                snprintf(buttons[buttonCount].text, sizeof(buttons[buttonCount].text), "  %sZ: %sRest until better  ",      yellowColorEscape, whiteColorEscape);
             } else {
                 strcpy(buttons[buttonCount].text, "  Rest until better  ");
             }
@@ -260,7 +260,7 @@ static short actionMenu(short x, boolean playingBack) {
             buttonCount++;
 
             if (KEYBOARD_LABELS) {
-                sprintf(buttons[buttonCount].text, "  %sA: %sAutopilot  ",              yellowColorEscape, whiteColorEscape);
+                snprintf(buttons[buttonCount].text, sizeof(buttons[buttonCount].text), "  %sA: %sAutopilot  ",              yellowColorEscape, whiteColorEscape);
             } else {
                 strcpy(buttons[buttonCount].text, "  Autopilot  ");
             }
@@ -268,7 +268,7 @@ static short actionMenu(short x, boolean playingBack) {
             buttonCount++;
 
             if (KEYBOARD_LABELS) {
-                sprintf(buttons[buttonCount].text, "  %sT: %sRe-throw at last monster  ",              yellowColorEscape, whiteColorEscape);
+                snprintf(buttons[buttonCount].text, sizeof(buttons[buttonCount].text), "  %sT: %sRe-throw at last monster  ",              yellowColorEscape, whiteColorEscape);
             } else {
                 strcpy(buttons[buttonCount].text, "  Re-throw at last monster  ");
             }
@@ -277,7 +277,7 @@ static short actionMenu(short x, boolean playingBack) {
 
             if (rogue.mode != GAME_MODE_EASY) {
                 if (KEYBOARD_LABELS) {
-                    sprintf(buttons[buttonCount].text, "  %s&: %sEasy mode  ",              yellowColorEscape, whiteColorEscape);
+                    snprintf(buttons[buttonCount].text, sizeof(buttons[buttonCount].text), "  %s&: %sEasy mode  ",              yellowColorEscape, whiteColorEscape);
                 } else {
                     strcpy(buttons[buttonCount].text, "  Easy mode  ");
                 }
@@ -285,23 +285,23 @@ static short actionMenu(short x, boolean playingBack) {
                 buttonCount++;
             }
 
-            sprintf(buttons[buttonCount].text, "    %s---", darkGrayColorEscape);
+            snprintf(buttons[buttonCount].text, sizeof(buttons[buttonCount].text), "    %s---", darkGrayColorEscape);
             buttons[buttonCount].flags &= ~B_ENABLED;
             buttonCount++;
         }
 
         if (KEYBOARD_LABELS) {
-            sprintf(buttons[buttonCount].text, "  %s\\: %s[%s] Hide color effects  ",   yellowColorEscape, whiteColorEscape, rogue.trueColorMode ? "X" : " ");
+            snprintf(buttons[buttonCount].text, sizeof(buttons[buttonCount].text), "  %s\\: %s[%s] Hide color effects  ",   yellowColorEscape, whiteColorEscape, rogue.trueColorMode ? "X" : " ");
         } else {
-            sprintf(buttons[buttonCount].text, "  [%s] Hide color effects  ",   rogue.trueColorMode ? " " : "X");
+            snprintf(buttons[buttonCount].text, sizeof(buttons[buttonCount].text), "  [%s] Hide color effects  ",   rogue.trueColorMode ? " " : "X");
         }
         buttons[buttonCount].hotkey[0] = TRUE_COLORS_KEY;
         takeActionOurselves[buttonCount] = true;
         buttonCount++;
         if (KEYBOARD_LABELS) {
-            sprintf(buttons[buttonCount].text, "  %s]: %s[%s] Display stealth range  ", yellowColorEscape, whiteColorEscape, rogue.displayStealthRangeMode ? "X" : " ");
+            snprintf(buttons[buttonCount].text, sizeof(buttons[buttonCount].text), "  %s]: %s[%s] Display stealth range  ", yellowColorEscape, whiteColorEscape, rogue.displayStealthRangeMode ? "X" : " ");
         } else {
-            sprintf(buttons[buttonCount].text, "  [%s] Show stealth range  ",   rogue.displayStealthRangeMode ? "X" : " ");
+            snprintf(buttons[buttonCount].text, sizeof(buttons[buttonCount].text), "  [%s] Show stealth range  ",   rogue.displayStealthRangeMode ? "X" : " ");
         }
         buttons[buttonCount].hotkey[0] = STEALTH_RANGE_KEY;
         takeActionOurselves[buttonCount] = true;
@@ -309,28 +309,28 @@ static short actionMenu(short x, boolean playingBack) {
 
         if (hasGraphics) {
             if (KEYBOARD_LABELS) {
-                sprintf(buttons[buttonCount].text, "  %sG: %s[%c] Enable graphics  ", yellowColorEscape, whiteColorEscape, " X~"[graphicsMode]);
+                snprintf(buttons[buttonCount].text, sizeof(buttons[buttonCount].text), "  %sG: %s[%c] Enable graphics  ", yellowColorEscape, whiteColorEscape, " X~"[graphicsMode]);
             } else {
-                sprintf(buttons[buttonCount].text, "  [%c] Enable graphics  ",   " X~"[graphicsMode]);
+                snprintf(buttons[buttonCount].text, sizeof(buttons[buttonCount].text), "  [%c] Enable graphics  ",   " X~"[graphicsMode]);
             }
             buttons[buttonCount].hotkey[0] = GRAPHICS_KEY;
             takeActionOurselves[buttonCount] = true;
             buttonCount++;
         }
 
-        sprintf(buttons[buttonCount].text, "    %s---", darkGrayColorEscape);
+        snprintf(buttons[buttonCount].text, sizeof(buttons[buttonCount].text), "    %s---", darkGrayColorEscape);
         buttons[buttonCount].flags &= ~B_ENABLED;
         buttonCount++;
 
         if (KEYBOARD_LABELS) {
-            sprintf(buttons[buttonCount].text, "  %sF: %sFeats             ",   yellowColorEscape, whiteColorEscape);
+            snprintf(buttons[buttonCount].text, sizeof(buttons[buttonCount].text), "  %sF: %sFeats             ",   yellowColorEscape, whiteColorEscape);
         } else {
             strcpy(buttons[buttonCount].text, "  Feats             ");
         }
         buttons[buttonCount].hotkey[0] = FEATS_KEY;
         buttonCount++;
         if (KEYBOARD_LABELS) {
-            sprintf(buttons[buttonCount].text, "  %sD: %sDiscovered items  ",   yellowColorEscape, whiteColorEscape);
+            snprintf(buttons[buttonCount].text, sizeof(buttons[buttonCount].text), "  %sD: %sDiscovered items  ",   yellowColorEscape, whiteColorEscape);
         } else {
             strcpy(buttons[buttonCount].text, "  Discovered items  ");
         }
@@ -338,7 +338,7 @@ static short actionMenu(short x, boolean playingBack) {
         if (WIZARD_MODE) {
             buttonCount++;
             if (KEYBOARD_LABELS) {
-                sprintf(buttons[buttonCount].text, "  %sC: %sCreate item or monster  ", yellowColorEscape, whiteColorEscape);
+                snprintf(buttons[buttonCount].text, sizeof(buttons[buttonCount].text), "  %sC: %sCreate item or monster  ", yellowColorEscape, whiteColorEscape);
             } else {
                 strcpy(buttons[buttonCount].text, "  Create item or monster  ");
             }
@@ -346,32 +346,32 @@ static short actionMenu(short x, boolean playingBack) {
         }
         buttonCount++;
         if (KEYBOARD_LABELS) {
-            sprintf(buttons[buttonCount].text, "  %s~: %sView dungeon seed  ",  yellowColorEscape, whiteColorEscape);
+            snprintf(buttons[buttonCount].text, sizeof(buttons[buttonCount].text), "  %s~: %sView dungeon seed  ",  yellowColorEscape, whiteColorEscape);
         } else {
             strcpy(buttons[buttonCount].text, "  View dungeon seed  ");
         }
         buttons[buttonCount].hotkey[0] = SEED_KEY;
         buttonCount++;
         if (KEYBOARD_LABELS) { // No help button if we're not in keyboard mode.
-            sprintf(buttons[buttonCount].text, "  %s?: %sHelp  ", yellowColorEscape, whiteColorEscape);
+            snprintf(buttons[buttonCount].text, sizeof(buttons[buttonCount].text), "  %s?: %sHelp  ", yellowColorEscape, whiteColorEscape);
             buttons[buttonCount].hotkey[0] = BROGUE_HELP_KEY;
             buttonCount++;
         }
-        sprintf(buttons[buttonCount].text, "    %s---", darkGrayColorEscape);
+        snprintf(buttons[buttonCount].text, sizeof(buttons[buttonCount].text), "    %s---", darkGrayColorEscape);
         buttons[buttonCount].flags &= ~B_ENABLED;
         buttonCount++;
 
         if (!serverMode) {
             if (playingBack) {
                  if (KEYBOARD_LABELS) {
-                    sprintf(buttons[buttonCount].text, "  %sO: %sOpen saved game  ",        yellowColorEscape, whiteColorEscape);
+                    snprintf(buttons[buttonCount].text, sizeof(buttons[buttonCount].text), "  %sO: %sOpen saved game  ",        yellowColorEscape, whiteColorEscape);
                 } else {
                     strcpy(buttons[buttonCount].text, "  Open saved game  ");
                 }
                 buttons[buttonCount].hotkey[0] = LOAD_SAVED_GAME_KEY;
                 buttonCount++;
                 if (KEYBOARD_LABELS) {
-                    sprintf(buttons[buttonCount].text, "  %sV: %sView saved recording  ",       yellowColorEscape, whiteColorEscape);
+                    snprintf(buttons[buttonCount].text, sizeof(buttons[buttonCount].text), "  %sV: %sView saved recording  ",       yellowColorEscape, whiteColorEscape);
                 } else {
                     strcpy(buttons[buttonCount].text, "  View saved recording  ");
                 }
@@ -379,7 +379,7 @@ static short actionMenu(short x, boolean playingBack) {
                 buttonCount++;
             } else {
                 if (KEYBOARD_LABELS) {
-                    sprintf(buttons[buttonCount].text, "  %sS: %sSave and exit  ",  yellowColorEscape, whiteColorEscape);
+                    snprintf(buttons[buttonCount].text, sizeof(buttons[buttonCount].text), "  %sS: %sSave and exit  ",  yellowColorEscape, whiteColorEscape);
                 } else {
                     strcpy(buttons[buttonCount].text, "  Save and exit  ");
                 }
@@ -388,9 +388,9 @@ static short actionMenu(short x, boolean playingBack) {
             }
         }
         if (KEYBOARD_LABELS) {
-            sprintf(buttons[buttonCount].text, "  %sQ: %sQuit %s  ",    yellowColorEscape, whiteColorEscape, (playingBack ? "to title screen" : "and abandon game"));
+            snprintf(buttons[buttonCount].text, sizeof(buttons[buttonCount].text), "  %sQ: %sQuit %s  ",    yellowColorEscape, whiteColorEscape, (playingBack ? "to title screen" : "and abandon game"));
         } else {
-            sprintf(buttons[buttonCount].text, "  Quit %s  ",   (playingBack ? "to title screen" : "and abandon game"));
+            snprintf(buttons[buttonCount].text, sizeof(buttons[buttonCount].text), "  Quit %s  ",   (playingBack ? "to title screen" : "and abandon game"));
         }
         buttons[buttonCount].hotkey[0] = QUIT_KEY;
         buttonCount++;
@@ -461,7 +461,7 @@ static void initializeMenuButtons(buttonState *state, brogueButton buttons[5]) {
 
     if (rogue.playbackMode) {
         if (KEYBOARD_LABELS) {
-            sprintf(buttons[buttonCount].text,  " Unpause (%sspace%s) ", goldTextEscape, whiteTextEscape);
+            snprintf(buttons[buttonCount].text, sizeof(buttons[buttonCount].text),  " Unpause (%sspace%s) ", goldTextEscape, whiteTextEscape);
         } else {
             strcpy(buttons[buttonCount].text,   "     Unpause     ");
         }
@@ -469,7 +469,7 @@ static void initializeMenuButtons(buttonState *state, brogueButton buttons[5]) {
         buttonCount++;
 
         if (KEYBOARD_LABELS) {
-            sprintf(buttons[buttonCount].text,  "Omniscience (%stab%s)", goldTextEscape, whiteTextEscape);
+            snprintf(buttons[buttonCount].text, sizeof(buttons[buttonCount].text),  "Omniscience (%stab%s)", goldTextEscape, whiteTextEscape);
         } else {
             strcpy(buttons[buttonCount].text,   "   Omniscience   ");
         }
@@ -477,7 +477,7 @@ static void initializeMenuButtons(buttonState *state, brogueButton buttons[5]) {
         buttonCount++;
 
         if (KEYBOARD_LABELS) {
-            sprintf(buttons[buttonCount].text,  " Next Turn (%sl%s) ", goldTextEscape, whiteTextEscape);
+            snprintf(buttons[buttonCount].text, sizeof(buttons[buttonCount].text),  " Next Turn (%sl%s) ", goldTextEscape, whiteTextEscape);
         } else {
             strcpy(buttons[buttonCount].text,   "   Next Turn   ");
         }
@@ -488,13 +488,13 @@ static void initializeMenuButtons(buttonState *state, brogueButton buttons[5]) {
         strcpy(buttons[buttonCount].text,       "  Menu  ");
         buttonCount++;
     } else {
-        sprintf(buttons[buttonCount].text,  "   E%sx%splore   ", goldTextEscape, whiteTextEscape);
+        snprintf(buttons[buttonCount].text, sizeof(buttons[buttonCount].text),  "   E%sx%splore   ", goldTextEscape, whiteTextEscape);
         buttons[buttonCount].hotkey[0] = EXPLORE_KEY;
         buttons[buttonCount].hotkey[1] = 'X';
         buttonCount++;
 
         if (KEYBOARD_LABELS) {
-            sprintf(buttons[buttonCount].text,  "   Rest (%sz%s)   ", goldTextEscape, whiteTextEscape);
+            snprintf(buttons[buttonCount].text, sizeof(buttons[buttonCount].text),  "   Rest (%sz%s)   ", goldTextEscape, whiteTextEscape);
         } else {
             strcpy(buttons[buttonCount].text,   "     Rest     ");
         }
@@ -502,7 +502,7 @@ static void initializeMenuButtons(buttonState *state, brogueButton buttons[5]) {
         buttonCount++;
 
         if (KEYBOARD_LABELS) {
-            sprintf(buttons[buttonCount].text,  "  Search (%ss%s)  ", goldTextEscape, whiteTextEscape);
+            snprintf(buttons[buttonCount].text, sizeof(buttons[buttonCount].text),  "  Search (%ss%s)  ", goldTextEscape, whiteTextEscape);
         } else {
             strcpy(buttons[buttonCount].text,   "    Search    ");
         }
@@ -513,7 +513,7 @@ static void initializeMenuButtons(buttonState *state, brogueButton buttons[5]) {
         buttonCount++;
     }
 
-    sprintf(buttons[4].text,    "   %sI%snventory   ", goldTextEscape, whiteTextEscape);
+    snprintf(buttons[4].text, sizeof(buttons[4].text),    "   %sI%snventory   ", goldTextEscape, whiteTextEscape);
     buttons[4].hotkey[0] = INVENTORY_KEY;
     buttons[4].hotkey[1] = 'I';
 
@@ -2948,14 +2948,14 @@ boolean confirm(char *prompt, boolean alsoDuringPlayback) {
     encodeMessageColor(yellowColorEscape, 0, KEYBOARD_LABELS ? &yellow : &white);
 
     initializeButton(&(buttons[0]));
-    sprintf(buttons[0].text, "     %sY%ses     ", yellowColorEscape, whiteColorEscape);
+    snprintf(buttons[0].text, sizeof(buttons[0].text), "     %sY%ses     ", yellowColorEscape, whiteColorEscape);
     buttons[0].hotkey[0] = 'y';
     buttons[0].hotkey[1] = 'Y';
     buttons[0].hotkey[2] = RETURN_KEY;
     buttons[0].flags |= (B_WIDE_CLICK_AREA | B_KEYPRESS_HIGHLIGHT);
 
     initializeButton(&(buttons[1]));
-    sprintf(buttons[1].text, "     %sN%so      ", yellowColorEscape, whiteColorEscape);
+    snprintf(buttons[1].text, sizeof(buttons[1].text), "     %sN%so      ", yellowColorEscape, whiteColorEscape);
     buttons[1].hotkey[0] = 'n';
     buttons[1].hotkey[1] = 'N';
     buttons[1].hotkey[2] = ACKNOWLEDGE_KEY;
@@ -3752,7 +3752,7 @@ void refreshSideBar(short focusX, short focusY, boolean focusedEntityMustGoFirst
     if (rogue.playbackMode) {
         printString("   -- PLAYBACK --   ", 0, printY++, &white, &black, 0);
         if (rogue.howManyTurns > 0) {
-            sprintf(buf, "Turn %li/%li", rogue.playerTurnNumber, rogue.howManyTurns);
+            snprintf(buf, sizeof(buf), "Turn %li/%li", rogue.playerTurnNumber, rogue.howManyTurns);
             printProgressBar(0, printY++, buf, rogue.playerTurnNumber, rogue.howManyTurns, &darkPurple, false);
         }
         if (rogue.playbackOOS) {
@@ -3904,7 +3904,7 @@ void refreshSideBar(short focusX, short focusY, boolean focusedEntityMustGoFirst
         for (i=printY; i< ROWS - 1; i++) {
             printString("                    ", 0, i, &white, &black, 0);
         }
-        sprintf(buf, "  -- Depth: %i --%s   ", rogue.depthLevel, (rogue.depthLevel < 10 ? " " : ""));
+        snprintf(buf, sizeof(buf), "  -- Depth: %i --%s   ", rogue.depthLevel, (rogue.depthLevel < 10 ? " " : ""));
         printString(buf, 0, ROWS - 1, &white, &black, 0);
     } else if (!focusedEntityMustGoFirst) {
         // Failed to get the focusMonst printed on the screen. Try again, this time with the focus first.
@@ -4178,7 +4178,7 @@ static void printDiscoveries(short category, short count, unsigned short itemCha
             && theTable[i].frequency > 0
             && totalFrequency > 0) {
 
-            sprintf(buf2, " (%i%%)", theTable[i].frequency * 100 / totalFrequency);
+            snprintf(buf2, sizeof(buf2), " (%i%%)", theTable[i].frequency * 100 / totalFrequency);
             strcat(buf, buf2);
         }
 
@@ -4216,14 +4216,14 @@ void displayFeatsScreen(void) {
             strcpy(featColorEscape, failedColorEscape);
             strcpy(featStatusChar,"-");
         }
-        sprintf(buf, "%*s %s%s %s", FEAT_NAME_LENGTH, featTable[i].name, featColorEscape, featStatusChar, featTable[i].description);
+        snprintf(buf, sizeof(buf), "%*s %s%s %s", FEAT_NAME_LENGTH, featTable[i].name, featColorEscape, featStatusChar, featTable[i].description);
         printString(buf, mapToWindowX(0), y + i + 1, &itemMessageColor, &black, &dbuf);
     }
 
     // Legend
     strcpy(buf,"-- LEGEND --");
     printString(buf, mapToWindowX((DCOLS - FEAT_NAME_LENGTH - strLenWithoutEscapes(buf)) / 2), ROWS-5, &gray, &black, &dbuf);
-    sprintf(buf, "%sFailed(-)  %sAchieved(+)  ", failedColorEscape, achievedColorEscape);
+    snprintf(buf, sizeof(buf), "%sFailed(-)  %sAchieved(+)  ", failedColorEscape, achievedColorEscape);
     printString(buf, mapToWindowX((DCOLS - FEAT_NAME_LENGTH - strLenWithoutEscapes(buf)) / 2), ROWS-4, &white, &black, &dbuf);
 
     strcpy(buf,KEYBOARD_LABELS ? "-- press any key to continue --" : "-- touch anywhere to continue --");
@@ -4315,11 +4315,11 @@ void printHighScores(boolean hiliteMostRecent) {
         }
 
         // rank
-        sprintf(buf, "%s%i)", (i + 1 < 10 ? " " : ""), i + 1);
+        snprintf(buf, sizeof(buf), "%s%i)", (i + 1 < 10 ? " " : ""), i + 1);
         printString(buf, leftOffset, i + 2, &scoreColor, &black, 0);
 
         // score
-        sprintf(buf, "%li", list[i].score);
+        snprintf(buf, sizeof(buf), "%li", list[i].score);
         printString(buf, leftOffset + 5, i + 2, &scoreColor, &black, 0);
 
         // date
@@ -4568,7 +4568,7 @@ short printMonsterInfo(const creature *monst, short y, boolean dim, boolean high
             }
         }
 
-        sprintf(buf, ": %s", monstName);
+        snprintf(buf, sizeof(buf), ": %s", monstName);
         printString(buf, monst->carriedItem?2:1, y++, (dim ? &gray : &white), &black, 0);
     }
 
@@ -4578,7 +4578,7 @@ short printMonsterInfo(const creature *monst, short y, boolean dim, boolean high
         && (!player.status[STATUS_HALLUCINATING] || rogue.playbackOmniscience)) {
 
         strcpy(buf, "                    ");
-        sprintf(buf2, "xxxx(%s)", mutationCatalog[monst->mutationIndex].title);
+        snprintf(buf2, sizeof(buf2), "xxxx(%s)", mutationCatalog[monst->mutationIndex].title);
         tempColor = *mutationCatalog[monst->mutationIndex].textColor;
         if (dim) {
             applyColorAverage(&tempColor, &black, 50);
@@ -4607,7 +4607,7 @@ short printMonsterInfo(const creature *monst, short y, boolean dim, boolean high
             strcpy(buf, "Dead");
         } else if (percent != 0) {
             strcpy(buf, "       Health       ");
-            sprintf(buf2, "(%s%i%%)", percent > 0 ? "+" : "", percent);
+            snprintf(buf2, sizeof(buf2), "(%s%i%%)", percent > 0 ? "+" : "", percent);
             strcpy(&(buf[20 - strlen(buf2)]), buf2);
         } else {
             strcpy(buf, "Health");
@@ -4634,7 +4634,7 @@ short printMonsterInfo(const creature *monst, short y, boolean dim, boolean high
 
         for (i=0; i<NUMBER_OF_STATUS_EFFECTS; i++) {
             if (i == STATUS_WEAKENED && monst->status[i] > 0) {
-                sprintf(buf, "%s%i", statusEffectCatalog[STATUS_WEAKENED].name, monst->weaknessAmount);
+                snprintf(buf, sizeof(buf), "%s%i", statusEffectCatalog[STATUS_WEAKENED].name, monst->weaknessAmount);
                 printProgressBar(0, y++, buf, monst->status[i], monst->maxStatus[i], &redBar, dim);
             } else if (i == STATUS_LEVITATING && monst->status[i] > 0) {
                 printProgressBar(0, y++, (monst == &player ? "Levitating" : "Flying"), monst->status[i], monst->maxStatus[i], &redBar, dim);
@@ -4650,7 +4650,7 @@ short printMonsterInfo(const creature *monst, short y, boolean dim, boolean high
                 if (monst->poisonAmount == 1) {
                     printProgressBar(0, y++, buf, monst->status[i], monst->maxStatus[i], &redBar, dim);
                 } else {
-                    sprintf(buf2, "%s (x%i)",
+                    snprintf(buf2, sizeof(buf2), "%s (x%i)",
                             buf,
                             monst->poisonAmount);
                     printProgressBar(0, y++, buf2, monst->status[i], monst->maxStatus[i], &redBar, dim);
@@ -4679,13 +4679,13 @@ short printMonsterInfo(const creature *monst, short y, boolean dim, boolean high
 
             if (!rogue.armor || rogue.armor->flags & ITEM_IDENTIFIED || rogue.playbackOmniscience) {
 
-                sprintf(buf, "Str: %s%i%s  Armor: %i",
+                snprintf(buf, sizeof(buf), "Str: %s%i%s  Armor: %i",
                         tempColorEscape,
                         rogue.strength - player.weaknessAmount,
                         grayColorEscape,
                         (int) displayedArmorValue());
             } else {
-                sprintf(buf, "Str: %s%i%s  Armor: %i?",
+                snprintf(buf, sizeof(buf), "Str: %s%i%s  Armor: %i?",
                         tempColorEscape,
                         rogue.strength - player.weaknessAmount,
                         grayColorEscape,
@@ -4696,7 +4696,7 @@ short printMonsterInfo(const creature *monst, short y, boolean dim, boolean high
             printString(buf, (20 - strLenWithoutEscapes(buf)) / 2, y++, (dim ? &darkGray : &gray), &black, 0);
         }
         if (y < ROWS - 1 && rogue.gold) {
-            sprintf(buf, "Gold: %li", rogue.gold);
+            snprintf(buf, sizeof(buf), "Gold: %li", rogue.gold);
             buf[20] = '\0';
             printString("                    ", 0, y, &white, &black, 0);
             printString(buf, (20 - strLenWithoutEscapes(buf)) / 2, y++, (dim ? &darkGray : &gray), &black, 0);
@@ -4713,7 +4713,7 @@ short printMonsterInfo(const creature *monst, short y, boolean dim, boolean high
             }
             encodeMessageColor(tempColorEscape, 0, &tempColor);
             encodeMessageColor(grayColorEscape, 0, (dim ? &darkGray : &gray));
-            sprintf(buf, "%sStealth range: %i%s",
+            snprintf(buf, sizeof(buf), "%sStealth range: %i%s",
                     tempColorEscape,
                     rogue.stealthRange,
                     grayColorEscape);
@@ -5065,37 +5065,37 @@ unsigned long printCarriedItemDetails(item *theItem,
         encodeMessageColor(whiteColorEscape, 0, &white);
 
         if (theItem->category & (FOOD | SCROLL | POTION | WAND | STAFF | CHARM)) {
-            sprintf(buttons[b].text, "   %sa%spply   ", goldColorEscape, whiteColorEscape);
+            snprintf(buttons[b].text, sizeof(buttons[b].text), "   %sa%spply   ", goldColorEscape, whiteColorEscape);
             buttons[b].hotkey[0] = APPLY_KEY;
             b++;
         }
         if (theItem->category & (ARMOR | WEAPON | RING)) {
             if (theItem->flags & ITEM_EQUIPPED) {
-                sprintf(buttons[b].text, "  %sr%semove   ", goldColorEscape, whiteColorEscape);
+                snprintf(buttons[b].text, sizeof(buttons[b].text), "  %sr%semove   ", goldColorEscape, whiteColorEscape);
                 buttons[b].hotkey[0] = UNEQUIP_KEY;
                 b++;
             } else {
-                sprintf(buttons[b].text, "   %se%squip   ", goldColorEscape, whiteColorEscape);
+                snprintf(buttons[b].text, sizeof(buttons[b].text), "   %se%squip   ", goldColorEscape, whiteColorEscape);
                 buttons[b].hotkey[0] = EQUIP_KEY;
                 b++;
             }
         }
-        sprintf(buttons[b].text, "   %sd%srop    ", goldColorEscape, whiteColorEscape);
+        snprintf(buttons[b].text, sizeof(buttons[b].text), "   %sd%srop    ", goldColorEscape, whiteColorEscape);
         buttons[b].hotkey[0] = DROP_KEY;
         b++;
 
-        sprintf(buttons[b].text, "   %st%shrow   ", goldColorEscape, whiteColorEscape);
+        snprintf(buttons[b].text, sizeof(buttons[b].text), "   %st%shrow   ", goldColorEscape, whiteColorEscape);
         buttons[b].hotkey[0] = THROW_KEY;
         b++;
 
         if (itemCanBeCalled(theItem)) {
-            sprintf(buttons[b].text, "   %sc%sall    ", goldColorEscape, whiteColorEscape);
+            snprintf(buttons[b].text, sizeof(buttons[b].text), "   %sc%sall    ", goldColorEscape, whiteColorEscape);
             buttons[b].hotkey[0] = CALL_KEY;
             b++;
         }
 
         if (KEYBOARD_LABELS) {
-            sprintf(buttons[b].text, "  %sR%selabel  ", goldColorEscape, whiteColorEscape);
+            snprintf(buttons[b].text, sizeof(buttons[b].text), "  %sR%selabel  ", goldColorEscape, whiteColorEscape);
             buttons[b].hotkey[0] = RELABEL_KEY;
             b++;
         }

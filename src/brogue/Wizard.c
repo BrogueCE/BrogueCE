@@ -189,7 +189,7 @@ static short dialogCreateItemChooseKind(enum itemCategory category) {
         initializeCreateItemButton(&(buttons[i]), buttonText);
     }
 
-    sprintf(title,"Create %s:",itemCategoryNames[unflag(category)]);
+    snprintf(title, sizeof(title),"Create %s:",itemCategoryNames[unflag(category)]);
     return dialogSelectEntryFromList(buttons, i, title);
 }
 
@@ -231,14 +231,14 @@ static void dialogCreateItemChooseEnchantmentLevel(item *theItem) {
         }
     }
 
-    sprintf(prompt, "How many enchants (%d to %d) [default %d]?", minVal, maxVal, defaultVal);
+    snprintf(prompt, sizeof(prompt), "How many enchants (%d to %d) [default %d]?", minVal, maxVal, defaultVal);
     getInputTextString(inputBuf, prompt, maxInputLength, "", "", TEXT_INPUT_NORMAL, true);
 
     // Validate the input
     int enchants;
     if (strlen(inputBuf)                      // we need some input
         && sscanf(inputBuf, "%d", &enchants)  // try to convert to number
-        && sprintf(buf, "%d", enchants)       // convert back to string
+        && snprintf(buf, sizeof(buf), "%d", enchants)       // convert back to string
         && strcmp(buf, inputBuf) == 0) {       // compare (0 if equal)
         // handle out of range input
         if (enchants > maxVal) {
@@ -330,9 +330,9 @@ static void dialogCreateMonster(void) {
 
     for (i=0; i < CREATABLE_MONSTER_KINDS; i+=MONSTERS_PER_PAGE) {
         if (i + MONSTERS_PER_PAGE < CREATABLE_MONSTER_KINDS) {
-            sprintf(monsterRangeText,"%s - %s",monsterKinds[i].monsterName, monsterKinds[i + MONSTERS_PER_PAGE-1].monsterName);
+            snprintf(monsterRangeText, sizeof(monsterRangeText),"%s - %s",monsterKinds[i].monsterName, monsterKinds[i + MONSTERS_PER_PAGE-1].monsterName);
         } else {
-            sprintf(monsterRangeText,"%s - %s",monsterKinds[i].monsterName, monsterKinds[CREATABLE_MONSTER_KINDS-1].monsterName);
+            snprintf(monsterRangeText, sizeof(monsterRangeText),"%s - %s",monsterKinds[i].monsterName, monsterKinds[CREATABLE_MONSTER_KINDS-1].monsterName);
         }
         initializeCreateItemButton(&(buttons[buttonCount]), monsterRangeText);
         buttonCount++;
@@ -370,9 +370,9 @@ static void dialogCreateMonster(void) {
     initializeMonster(theMonster, false);
     
     if (theMonster->info.displayChar == G_TURRET) {
-        sprintf(theMessage, "Create %s where? Choose a visible wall.", theMonster->info.monsterName);
+        snprintf(theMessage, sizeof(theMessage), "Create %s where? Choose a visible wall.", theMonster->info.monsterName);
     } else {
-        sprintf(theMessage, "Create %s where? Choose a visible unobstructed location.", theMonster->info.monsterName);
+        snprintf(theMessage, sizeof(theMessage), "Create %s where? Choose a visible unobstructed location.", theMonster->info.monsterName);
     }
     temporaryMessage(theMessage, REFRESH_SIDEBAR);
 
@@ -391,7 +391,7 @@ static void dialogCreateMonster(void) {
         }
 
         if (!locationIsValid) {
-            sprintf(theMessage, "Invalid location. %s", KEYBOARD_LABELS ? "-- Press space or click to continue --" : "-- Touch anywhere to continue --");
+            snprintf(theMessage, sizeof(theMessage), "Invalid location. %s", KEYBOARD_LABELS ? "-- Press space or click to continue --" : "-- Touch anywhere to continue --");
             temporaryMessage(theMessage, REQUIRE_ACKNOWLEDGMENT);
             killCreature(theMonster, true);
             removeDeadMonsters();
@@ -416,15 +416,15 @@ static void dialogCreateMonster(void) {
             || theMonster->info.monsterID == MK_PHOENIX_EGG
             || theMonster->info.monsterID == MK_PHYLACTERY
                 ) {
-            sprintf(theMessage, "Make the %s your ally?", theMonster->info.monsterName);
+            snprintf(theMessage, sizeof(theMessage), "Make the %s your ally?", theMonster->info.monsterName);
             if (confirm(theMessage, false)) {
                 becomeAllyWith(theMonster);
-                sprintf(theMessage, "Allied %s created.", theMonster->info.monsterName);
+                snprintf(theMessage, sizeof(theMessage), "Allied %s created.", theMonster->info.monsterName);
             } else {
-                sprintf(theMessage, "%s created.", theMonster->info.monsterName);
+                snprintf(theMessage, sizeof(theMessage), "%s created.", theMonster->info.monsterName);
             }
         } else {
-            sprintf(theMessage, "%s created.", theMonster->info.monsterName);
+            snprintf(theMessage, sizeof(theMessage), "%s created.", theMonster->info.monsterName);
         }
         message(theMessage, 0);
     } else {  // no location chosen
@@ -477,7 +477,7 @@ static void dialogCreateItem(void) {
 
     if (Fl(selectedCategory) == GOLD) {
         rogue.gold += theItem->quantity;
-        sprintf(message, "you found %i pieces of gold.%s", theItem->quantity, rogue.featRecord[FEAT_TONE] ? ".. and strike a tone of disappointment." : "");
+        snprintf(message, sizeof(message), "you found %i pieces of gold.%s", theItem->quantity, rogue.featRecord[FEAT_TONE] ? ".. and strike a tone of disappointment." : "");
         rogue.featRecord[FEAT_TONE] = false;
         messageWithColor(message, &itemMessageColor, 0);
         deleteItem(theItem);
@@ -501,7 +501,7 @@ static void dialogCreateItem(void) {
     theItem = addItemToPack(theItem);
     itemName(theItem, theItemName, true, true, NULL);
 
-    sprintf(message,"you now have %s (%c).", theItemName, theItem->inventoryLetter);
+    snprintf(message, sizeof(message),"you now have %s (%c).", theItemName, theItem->inventoryLetter);
     messageWithColor(message, &itemMessageColor, 0);
 }
 

@@ -43,8 +43,9 @@ static void printSeedCatalogCsvLine(uint64_t seed, short depth, short quantity, 
 }
 
 static void getMonsterDetailedName(creature *theMonster, char *theMonsterName) {
+    const size_t sizeofTheMonsterName = DCOLS;
     if (theMonster->mutationIndex >= 0) {
-        sprintf(theMonsterName, "%s [%s]", theMonster->info.monsterName, mutationCatalog[theMonster->mutationIndex].title);
+        snprintf(theMonsterName, sizeofTheMonsterName, "%s [%s]", theMonster->info.monsterName, mutationCatalog[theMonster->mutationIndex].title);
     } else {
         strcpy(theMonsterName, theMonster->info.monsterName);
     }
@@ -60,9 +61,9 @@ static void printSeedCatalogItem(item *theItem, creature *theMonster, boolean is
         itemRunicName(theItem, runicName);
         if (theItem->category & (ARMOR | CHARM | RING | STAFF | WAND | WEAPON)) {   //enchantable items
             if (theItem->category == WAND) {
-                sprintf(enchantment, "%i", theItem->charges);
+                snprintf(enchantment, sizeof(enchantment), "%i", theItem->charges);
             } else {
-                sprintf(enchantment, "%i", theItem->enchant1);
+                snprintf(enchantment, sizeof(enchantment), "%i", theItem->enchant1);
             }
         }
     } else {
@@ -71,7 +72,7 @@ static void printSeedCatalogItem(item *theItem, creature *theMonster, boolean is
 
     if (theMonster != NULL) {   //carried by monster
         if (isCsvFormat) {
-            sprintf(carriedByMonsterName, "%s", theMonster->info.monsterName);
+            snprintf(carriedByMonsterName, sizeof(carriedByMonsterName), "%s", theMonster->info.monsterName);
             strcpy(mutationName, theMonster->mutationIndex >= 0 ? mutationCatalog[theMonster->mutationIndex].title : "");
         } else {
             getMonsterDetailedName(theMonster, carriedByMonsterName);
@@ -88,13 +89,13 @@ static void printSeedCatalogItem(item *theItem, creature *theMonster, boolean is
             && pmapAt(theItem->loc)->layers[0] != AMULET_SWITCH
             && pmapAt(theItem->loc)->layers[0] != FLOOR) {
 
-            sprintf(vaultNumber, isCsvFormat ? "%i" : " (vault %i)", pmapAt(theItem->loc)->machineNumber);
+            snprintf(vaultNumber, sizeof(vaultNumber), isCsvFormat ? "%i" : " (vault %i)", pmapAt(theItem->loc)->machineNumber);
         }
     }
 
     // opensVaultNumber
     if (theItem->category == KEY && theItem->kind == KEY_DOOR) {
-        sprintf(opensVaultNumber, isCsvFormat ? "%i" : " (opens vault %i)",
+        snprintf(opensVaultNumber, sizeof(opensVaultNumber), isCsvFormat ? "%i" : " (opens vault %i)",
                 pmapAt(theItem->keyLoc[0].loc)->machineNumber - 1);
     }
 
@@ -180,7 +181,7 @@ static void printSeedCatalogFloorGold(int gold, short piles, boolean isCsvFormat
         if (piles == 1) {
             strcpy(kindName, "gold pieces");
         } else if (piles > 1) {
-            sprintf(kindName, "gold pieces (%i piles)", piles);
+            snprintf(kindName, sizeof(kindName), "gold pieces (%i piles)", piles);
         }
         printSeedCatalogCsvLine(rogue.seed, rogue.depthLevel, gold, "gold", kindName, NO_ENCHANTMENT_STRING,
                                 NO_RUNIC_STRING, NO_VAULT_STRING, NO_OPENS_VAULT_STRING, NO_CARRIED_BY_MONSTER_STRING,
@@ -222,7 +223,7 @@ static void printSeedCatalogAltars(boolean isCsvFormat) {
     for (j = 0; j < DROWS; j++) {
         for (i = 0; i < DCOLS; i++) {
             if (pmap[i][j].layers[0] == RESURRECTION_ALTAR) {
-                sprintf(vaultNumber, "%i", pmap[i][j].machineNumber);
+                snprintf(vaultNumber, sizeof(vaultNumber), "%i", pmap[i][j].machineNumber);
                 if (isCsvFormat) {
                     printSeedCatalogCsvLine(rogue.seed, rogue.depthLevel, 1, "altar", "resurrection altar",
                             NO_ENCHANTMENT_STRING, NO_RUNIC_STRING, vaultNumber, NO_OPENS_VAULT_STRING,
@@ -239,7 +240,7 @@ static void printSeedCatalogAltars(boolean isCsvFormat) {
     }
     for (i = 0; i < 50; i++) {
         if (c_altars[i]) {
-            sprintf(vaultNumber, "%i", i);
+            snprintf(vaultNumber, sizeof(vaultNumber), "%i", i);
             if (isCsvFormat) {
                 printSeedCatalogCsvLine(rogue.seed, rogue.depthLevel, 1, "altar", "commutation altar",
                                         NO_ENCHANTMENT_STRING, NO_RUNIC_STRING, vaultNumber, NO_OPENS_VAULT_STRING,
@@ -269,7 +270,7 @@ int printSeedCatalog(uint64_t startingSeed, uint64_t numberOfSeedsToScan, unsign
         return 1;
     }
 
-    sprintf(message, "Brogue seed catalog, seeds %llu to %llu, through depth %u.\n"
+    snprintf(message, sizeof(message), "Brogue seed catalog, seeds %llu to %llu, through depth %u.\n"
                      "Generated with %s. Dungeons unchanged since %s.\n\n"
                      "To play one of these seeds, select Play>New Seeded Game from the title screen.\n",
             (unsigned long long) startingSeed, (unsigned long long) startingSeed + numberOfSeedsToScan - 1, scanThroughDepth, gameConst->versionString,

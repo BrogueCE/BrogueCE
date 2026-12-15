@@ -359,7 +359,7 @@ static void optimizeTiles(void) {
 
             // show what we are doing
             char title[100];
-            sprintf(title, "Brogue - Optimizing tile %d / %d ...\n", row * TILE_COLS + column + 1, TILE_ROWS * TILE_COLS);
+            snprintf(title, sizeof(title), "Brogue - Optimizing tile %d / %d ...\n", row * TILE_COLS + column + 1, TILE_ROWS * TILE_COLS);
             SDL_SetWindowTitle(window, title);
             SDL_Surface *winSurface = SDL_GetWindowSurface(window);
             if (!winSurface) sdlfatal(__FILE__, __LINE__);
@@ -445,7 +445,7 @@ static void optimizeTiles(void) {
 /// Loads the PNG and analyses it.
 void initTiles(void) {
     char filename[BROGUE_FILENAME_MAX];
-    sprintf(filename, "%s/assets/tiles.png", dataDirectory);
+    snprintf(filename, sizeof(filename), "%s/assets/tiles.png", dataDirectory);
 
     // are we running Brogue from the correct folder to begin with?
     if (!fileExists(filename)) {
@@ -469,7 +469,7 @@ void initTiles(void) {
     }
 
     // load shifts
-    sprintf(filename, "%s/assets/tiles.bin", dataDirectory);
+    snprintf(filename, sizeof(filename), "%s/assets/tiles.bin", dataDirectory);
     FILE *file = fopen(filename, "rb");
     if (file) {
         fread(tileShifts, 1, sizeof(tileShifts), file);
@@ -760,7 +760,7 @@ void resizeWindow(int width, int height) {
 
         // set its icon
         char filename[BROGUE_FILENAME_MAX];
-        sprintf(filename, "%s/assets/icon.png", dataDirectory);
+        snprintf(filename, sizeof(filename), "%s/assets/icon.png", dataDirectory);
         SDL_Surface *icon = IMG_Load(filename);
         if (!icon) imgfatal(__FILE__, __LINE__);
         SDL_SetWindowIcon(Win, icon);

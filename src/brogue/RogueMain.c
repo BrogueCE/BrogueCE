@@ -161,7 +161,7 @@ static void welcome(void) {
     encodeMessageColor(buf, strlen(buf), &itemMessageColor);
     strcat(buf, "Amulet of Yendor");
     encodeMessageColor(buf, strlen(buf), &white);
-    sprintf(buf2, " from the %i%s floor and escape with it!", gameConst->amuletLevel, getOrdinalSuffix(gameConst->amuletLevel));
+    snprintf(buf2, sizeof(buf2), " from the %i%s floor and escape with it!", gameConst->amuletLevel, getOrdinalSuffix(gameConst->amuletLevel));
     strcat(buf, buf2);
     message(buf, 0);
     if (KEYBOARD_LABELS) {
@@ -904,7 +904,7 @@ void startLevel(short oldLevelNumber, short stairDirection) {
         
         // the message pane wraps so we don't need to limit the description
         describedItemName(theItem, itemDescription, COLS * 3);
-        sprintf(msg, "Below you lies %s.", itemDescription);
+        snprintf(msg, sizeof(msg), "Below you lies %s.", itemDescription);
         messageWithColor(msg, &itemMessageColor, 0);
     }
 
@@ -1159,9 +1159,9 @@ void gameOver(char *killedBy, boolean useCustomPhrasing) {
     }
 
     if (useCustomPhrasing) {
-        sprintf(buf, "%s on depth %i", killedBy, rogue.depthLevel);
+        snprintf(buf, sizeof(buf), "%s on depth %i", killedBy, rogue.depthLevel);
     } else {
-        sprintf(buf, "Killed by a%s %s on depth %i", (isVowelish(killedBy) ? "n" : ""), killedBy,
+        snprintf(buf, sizeof(buf), "Killed by a%s %s on depth %i", (isVowelish(killedBy) ? "n" : ""), killedBy,
                 rogue.depthLevel);
     }
 
@@ -1180,7 +1180,7 @@ void gameOver(char *killedBy, boolean useCustomPhrasing) {
     }
     strcpy(highScoreText, buf);
     if (theEntry.score > 0) {
-        sprintf(buf2, (numGems > 0) ? " with treasure worth %li gold" : " with %li gold", theEntry.score);
+        snprintf(buf2, sizeof(buf2), (numGems > 0) ? " with treasure worth %li gold" : " with %li gold", theEntry.score);
         strcat(buf, buf2);
     }
     if (numberOfMatchingPackItems(AMULET, 0, 0, false) > 0) {
@@ -1199,7 +1199,7 @@ void gameOver(char *killedBy, boolean useCustomPhrasing) {
             if (rogue.featRecord[i]
                 && !featTable[i].initialValue) {
 
-                sprintf(buf, "%s: %s", featTable[i].name, featTable[i].description);
+                snprintf(buf, sizeof(buf), "%s: %s", featTable[i].name, featTable[i].description);
                 printString(buf, (COLS - strLenWithoutEscapes(buf)) / 2, y, &advancementMessageColor, &black, 0);
                 y++;
             }
@@ -1293,7 +1293,7 @@ void victory(boolean superVictory) {
 
     plotCharToBuffer(G_GOLD, mapToWindow((pos){ 2, 1 }), &yellow, &black, &dbuf);
     printString("Gold", mapToWindowX(4), mapToWindowY(1), &white, &black, &dbuf);
-    sprintf(buf, "%li", rogue.gold);
+    snprintf(buf, sizeof(buf), "%li", rogue.gold);
     printString(buf, mapToWindowX(60), mapToWindowY(1), &itemMessageColor, &black, &dbuf);
     totalValue += rogue.gold;
 
@@ -1304,7 +1304,7 @@ void victory(boolean superVictory) {
         if (theItem->category == AMULET && superVictory) {
             plotCharToBuffer(G_AMULET, (windowpos){ mapToWindowX(2), min(ROWS-1, i + 1) }, &yellow, &black, &dbuf);
             printString("The Birthright of Yendor", mapToWindowX(4), min(ROWS-1, i + 1), &itemMessageColor, &black, &dbuf);
-            sprintf(buf, "%li", max(0, itemValue(theItem) * 2));
+            snprintf(buf, sizeof(buf), "%li", max(0, itemValue(theItem) * 2));
             printString(buf, mapToWindowX(60), min(ROWS-1, i + 1), &itemMessageColor, &black, &dbuf);
             totalValue += max(0, itemValue(theItem) * 2);
             i++;
@@ -1317,7 +1317,7 @@ void victory(boolean superVictory) {
             printString(buf, mapToWindowX(4), min(ROWS-1, i + 1), &white, &black, &dbuf);
 
             if (itemValue(theItem) > 0) {
-                sprintf(buf, "%li", max(0, itemValue(theItem)));
+                snprintf(buf, sizeof(buf), "%li", max(0, itemValue(theItem)));
                 printString(buf, mapToWindowX(60), min(ROWS-1, i + 1), &itemMessageColor, &black, &dbuf);
             }
 
@@ -1327,7 +1327,7 @@ void victory(boolean superVictory) {
     }
     i++;
     printString("TOTAL:", mapToWindowX(2), min(ROWS-1, i + 1), &lightBlue, &black, &dbuf);
-    sprintf(buf, "%li", totalValue);
+    snprintf(buf, sizeof(buf), "%li", totalValue);
     printString(buf, mapToWindowX(60), min(ROWS-1, i + 1), &lightBlue, &black, &dbuf);
 
     funkyFade(&dbuf, &white, 0, 120, COLS/2, ROWS/2, true);
@@ -1344,7 +1344,7 @@ void victory(boolean superVictory) {
     i++;
     for (j = 0; i < ROWS && j < gameConst->numberFeats; j++) {
         if (rogue.featRecord[j]) {
-            sprintf(buf, "%s: %s", featTable[j].name, featTable[j].description);
+            snprintf(buf, sizeof(buf), "%s: %s", featTable[j].name, featTable[j].description);
             printString(buf, mapToWindowX(2), i, &advancementMessageColor, &black, NULL);
             i++;
         }
@@ -1352,11 +1352,11 @@ void victory(boolean superVictory) {
 
     strcpy(victoryVerb, superVictory ? "Mastered" : "Escaped");
     if (gemCount == 0) {
-        sprintf(theEntry.description, "%s the Dungeons of Doom!", victoryVerb);
+        snprintf(theEntry.description, sizeof(theEntry.description), "%s the Dungeons of Doom!", victoryVerb);
     } else if (gemCount == 1) {
-        sprintf(theEntry.description, "%s the Dungeons of Doom with a lumenstone!", victoryVerb);
+        snprintf(theEntry.description, sizeof(theEntry.description), "%s the Dungeons of Doom with a lumenstone!", victoryVerb);
     } else {
-        sprintf(theEntry.description, "%s the Dungeons of Doom with %i lumenstones!", victoryVerb, gemCount);
+        snprintf(theEntry.description, sizeof(theEntry.description), "%s the Dungeons of Doom with %i lumenstones!", victoryVerb, gemCount);
     }
 
     theEntry.score = totalValue;

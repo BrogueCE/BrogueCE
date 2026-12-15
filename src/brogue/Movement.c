@@ -154,13 +154,15 @@ void describeLocation(char buf[DCOLS], short x, short y) {
     char itemLocation[COLS * 3] = "";
     char adjective[COLS * 3] = "";
 
+    size_t sizeofBuf = DCOLS;
+
     assureCosmeticRNG;
 
     theItem = itemAtLoc((pos){ x, y });
     // describe the player's location when there is no item there
     if ((x == player.loc.x) && (y == player.loc.y) && !theItem) {
         if (player.status[STATUS_LEVITATING]) {
-            sprintf(buf, "you are hovering above %s.", tileText(x, y));
+            snprintf(buf, sizeofBuf, "you are hovering above %s.", tileText(x, y));
         } else {
             strcpy(buf, tileFlavor(x, y));
         }
@@ -204,7 +206,7 @@ void describeLocation(char buf[DCOLS], short x, short y) {
                 strcpy(object, "mysterious magic");
                 break;
         }
-        sprintf(buf, "you can detect the aura of %s here.", object);
+        snprintf(buf, sizeofBuf, "you can detect the aura of %s here.", object);
         restoreRNG;
         return;
     }
@@ -233,7 +235,7 @@ void describeLocation(char buf[DCOLS], short x, short y) {
             strcpy(preposition, "");
         }
 
-        sprintf(buf, "you can sense a %s psychic emanation %s%s.", adjective, preposition, object);
+        snprintf(buf, sizeofBuf, "you can sense a %s psychic emanation %s%s.", adjective, preposition, object);
         restoreRNG;
         return;
     }
@@ -255,11 +257,11 @@ void describeLocation(char buf[DCOLS], short x, short y) {
             } else {
                 strcpy(object, tileCatalog[pmap[x][y].rememberedTerrain].description);
             }
-            sprintf(buf, "you remember seeing %s here.", object);
+            snprintf(buf, sizeofBuf, "you remember seeing %s here.", object);
             restoreRNG;
             return;
         } else if (pmap[x][y].flags & MAGIC_MAPPED) { // magic mapped
-            sprintf(buf, "you expect %s to be here.", tileCatalog[pmap[x][y].rememberedTerrain].description);
+            snprintf(buf, sizeofBuf, "you expect %s to be here.", tileCatalog[pmap[x][y].rememberedTerrain].description);
             restoreRNG;
             return;
         }
@@ -274,7 +276,7 @@ void describeLocation(char buf[DCOLS], short x, short y) {
         strcpy(verb, monsterIsPlayer ? "are" : "is");
 
         if (pmap[x][y].layers[GAS] && monst->status[STATUS_INVISIBLE] && !monsterIsPlayer) { // phantoms in gas
-            sprintf(buf, "you can perceive the faint outline of %s in %s.", subject, tileCatalog[pmap[x][y].layers[GAS]].description);
+            snprintf(buf, sizeofBuf, "you can perceive the faint outline of %s in %s.", subject, tileCatalog[pmap[x][y].layers[GAS]].description);
             restoreRNG;
             return;
         }
@@ -357,14 +359,14 @@ void describeLocation(char buf[DCOLS], short x, short y) {
             }
 
             // This call is only needed for the `strlen()` call just below here
-            sprintf(buf, "%s %s%s %s%s.", subject, verb, preposition, object, itemLocation);
+            snprintf(buf, sizeofBuf, "%s %s%s %s%s.", subject, verb, preposition, object, itemLocation);
             describedItemName(theItem, object, DCOLS - strlen(buf));
             // This `sprintf` call is similar to the one at the end of this function, but that one
             // adds an extra space; to avoid the extra space in messages like "X is standing  over Y",
             // we have to use a slightly different version here. A space is added to the end of the
             // verb (if not already present) a few lines above here, so we shouldn't add a space
             // after the verb in this `sprintf` call.
-            sprintf(buf, "%s %s%s %s%s.", subject, verb, preposition, object, itemLocation);
+            snprintf(buf, sizeofBuf, "%s %s%s %s%s.", subject, verb, preposition, object, itemLocation);
             restoreRNG;
             return;
         } else {
@@ -394,17 +396,17 @@ void describeLocation(char buf[DCOLS], short x, short y) {
                    : (subjectMoving ? "across" : "on"));
 
             // This call is only needed for the `strlen()` call just below here
-            sprintf(buf, "%s %s %s %s%s.", subject, verb, preposition, object, itemLocation);
+            snprintf(buf, sizeofBuf, "%s %s %s %s%s.", subject, verb, preposition, object, itemLocation);
             describedItemName(theItem, subject, DCOLS - strlen(buf));
 
         } else { // no item
-            sprintf(buf, "you %s %s.", (playerCanDirectlySee(x, y) ? "see" : "sense"), object);
+            snprintf(buf, sizeofBuf, "you %s %s.", (playerCanDirectlySee(x, y) ? "see" : "sense"), object);
             restoreRNG;
             return;
         }
     }
 
-    sprintf(buf, "%s %s %s %s%s.", subject, verb, preposition, object, itemLocation);
+    snprintf(buf, sizeofBuf, "%s %s %s %s%s.", subject, verb, preposition, object, itemLocation);
     restoreRNG;
 }
 
@@ -425,7 +427,7 @@ void useKeyAt(item *theItem, short x, short y) {
         if (tileCatalog[pmap[x][y].layers[layer]].mechFlags & TM_PROMOTES_WITH_KEY) {
             if (tileCatalog[pmap[x][y].layers[layer]].description[0] == 'a'
                 && tileCatalog[pmap[x][y].layers[layer]].description[1] == ' ') {
-                sprintf(terrainName, "the %s", &(tileCatalog[pmap[x][y].layers[layer]].description[2]));
+                snprintf(terrainName, sizeof(terrainName), "the %s", &(tileCatalog[pmap[x][y].layers[layer]].description[2]));
             } else {
                 strcpy(terrainName, tileCatalog[pmap[x][y].layers[layer]].description);
             }
@@ -450,7 +452,7 @@ void useKeyAt(item *theItem, short x, short y) {
     if (disposable) {
         if (removeItemFromChain(theItem, packItems)) {
             itemName(theItem, buf2, true, false, NULL);
-            sprintf(buf, "you use your %s %s %s.",
+            snprintf(buf, sizeof(buf), "you use your %s %s %s.",
                     buf2,
                     preposition,
                     terrainName);
@@ -500,7 +502,7 @@ void vomit(const creature *monst) {
         && !rogue.automationActive) {
 
         monsterName(monstName, monst, true);
-        sprintf(buf, "%s vomit%s profusely", monstName, (monst == &player ? "" : "s"));
+        snprintf(buf, sizeof(buf), "%s vomit%s profusely", monstName, (monst == &player ? "" : "s"));
         combatMessage(buf, NULL);
     }
 }
@@ -541,7 +543,7 @@ void freeCaptive(creature *monst) {
 
     becomeAllyWith(monst);
     monsterName(monstName, monst, false);
-    sprintf(buf, "you free the grateful %s and gain a faithful ally.", monstName);
+    snprintf(buf, sizeof(buf), "you free the grateful %s and gain a faithful ally.", monstName);
     message(buf, 0);
 }
 
@@ -582,7 +584,7 @@ static boolean abortAttackAgainstAcidicTarget(creature *hitList[8]) {
 
                 monsterName(monstName, hitList[i], true);
                 itemName(rogue.weapon, weaponName, false, false, NULL);
-                sprintf(buf, "Degrade your %s by attacking %s?", weaponName, monstName);
+                snprintf(buf, sizeof(buf), "Degrade your %s by attacking %s?", weaponName, monstName);
                 if (confirm(buf, false)) {
                     return false; // Fire when ready!
                 } else {
@@ -607,7 +609,7 @@ static boolean abortAttackAgainstDiscordantAlly(creature *hitList[8]) {
 
             char monstName[COLS], buf[COLS*3];
             monsterName(monstName, hitList[i], true);
-            sprintf(buf, "Are you sure you want to attack %s?", monstName);
+            snprintf(buf, sizeof(buf), "Are you sure you want to attack %s?", monstName);
             if (confirm(buf, false)) {
                 return false; // Don't abort. Attack the ally.
             } else {
@@ -963,7 +965,7 @@ boolean playerMoves(short direction) {
 
             if (defender->bookkeepingFlags & MB_CAPTIVE) {
                 monsterName(monstName, defender, false);
-                sprintf(buf, "Free the captive %s?", monstName);
+                snprintf(buf, sizeof(buf), "Free the captive %s?", monstName);
                 if (committed || confirm(buf, false)) {
                     committed = true;
                     if (cellHasTMFlag((pos){ newX, newY }, TM_PROMOTES_WITH_KEY) && keyInPackFor((pos){ newX, newY })) {
@@ -1038,13 +1040,13 @@ boolean playerMoves(short direction) {
                     monsterName(monstName, tempMonst, true);
                     if (committed || !canSeeMonster(tempMonst)) {
                         committed = true;
-                        sprintf(buf, "you struggle but %s is holding your legs!", monstName);
+                        snprintf(buf, sizeof(buf), "you struggle but %s is holding your legs!", monstName);
                         moveEntrancedMonsters(direction);
                         message(buf, 0);
                         playerTurnEnded();
                         return true;
                     } else {
-                        sprintf(buf, "you cannot move; %s is holding your legs!", monstName);
+                        snprintf(buf, sizeof(buf), "you cannot move; %s is holding your legs!", monstName);
                         message(buf, 0);
                         cancelKeystroke();
                         return false;
@@ -2292,7 +2294,7 @@ void updateFieldOfViewDisplay(boolean updateDancingTerrain, boolean refreshDispl
                         theItem = itemAtLoc((pos){ i, j });
                         if (theItem && (theItem->category & KEY)) {
                             itemName(theItem, name, false, true, NULL);
-                            sprintf(buf, "you see %s.", name);
+                            snprintf(buf, sizeof(buf), "you see %s.", name);
                             messageWithColor(buf, &itemMessageColor, 0);
                         }
                     }
@@ -2300,7 +2302,7 @@ void updateFieldOfViewDisplay(boolean updateDancingTerrain, boolean refreshDispl
                         && cellHasTMFlag((pos){ i, j }, TM_INTERRUPT_EXPLORATION_WHEN_SEEN)) {
 
                         strcpy(name, tileCatalog[pmap[i][j].layers[layerWithTMFlag(i, j, TM_INTERRUPT_EXPLORATION_WHEN_SEEN)]].description);
-                        sprintf(buf, "you see %s.", name);
+                        snprintf(buf, sizeof(buf), "you see %s.", name);
                         messageWithColor(buf, &backgroundMessageColor, 0);
                     }
                 }

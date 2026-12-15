@@ -807,7 +807,7 @@ static void promptToAdvanceToLocation(short keystroke) {
             if (rogue.playbackOOS && destinationFrame > rogue.playerTurnNumber) {
                 flashTemporaryAlert(" Out of sync ", 3000);
             } else if (destinationFrame == rogue.playerTurnNumber) {
-                sprintf(buf, " Already at turn %li ", destinationFrame);
+                snprintf(buf, sizeof(buf), " Already at turn %li ", destinationFrame);
                 flashTemporaryAlert(buf, 1000);
             } else {
                 seek(min(destinationFrame, rogue.howManyTurns), RECORDING_SEEK_MODE_TURN);
@@ -1116,12 +1116,13 @@ boolean executePlaybackInput(rogueEvent *recordingInput) {
 void getAvailableFilePath(char *returnPath, const char *defaultPath, const char *suffix) {
     char fullPath[BROGUE_FILENAME_MAX];
     short fileNameIterator = 2;
+    const size_t sizeofReturnPath = BROGUE_FILENAME_MAX;
 
     strcpy(returnPath, defaultPath);
-    sprintf(fullPath, "%s%s", returnPath, suffix);
+    snprintf(fullPath, sizeof(fullPath), "%s%s", returnPath, suffix);
     while (fileExists(fullPath)) {
-        sprintf(returnPath, "%s (%i)", defaultPath, fileNameIterator);
-        sprintf(fullPath, "%s%s", returnPath, suffix);
+        snprintf(returnPath, sizeofReturnPath, "%s (%i)", defaultPath, fileNameIterator);
+        snprintf(fullPath, sizeof(fullPath), "%s%s", returnPath, suffix);
         fileNameIterator++;
     }
 }
@@ -1136,30 +1137,31 @@ boolean characterForbiddenInFilename(const char theChar) {
 
 static void getDefaultFilePath(char *defaultPath, boolean gameOver) {
     char seed[21];
+    const size_t sizeofDefaultPath = BROGUE_FILENAME_MAX;
 
     // 32-bit numbers are printed in full
     // 64-bit numbers longer than 11 digits are shortened to e.g "184...51615"
-    sprintf(seed, "%llu", (unsigned long long)rogue.seed);
+    snprintf(seed, sizeof(seed), "%llu", (unsigned long long)rogue.seed);
     if (strlen(seed) > 11) sprintf(seed+3, "...%05lu", (unsigned long)(rogue.seed % 100000));
 
     if (serverMode) {
         // With WebBrogue, filenames must fit into 30 bytes, including extension and terminal \0.
         // It is enough for the seed and the optional file counter. The longest filename will be:
         // "#184...51615 (999).broguesave" (30 bytes)
-        sprintf(defaultPath, "#%s", seed);
+        snprintf(defaultPath, sizeofDefaultPath, "#%s", seed);
         return;
     }
 
     if (!gameOver) {
-        sprintf(defaultPath, "Saved %s #%s at depth %d", gameConst->versionString, seed, rogue.depthLevel);
+        snprintf(defaultPath, sizeofDefaultPath, "Saved %s #%s at depth %d", gameConst->versionString, seed, rogue.depthLevel);
     } else if (rogue.quit) {
-        sprintf(defaultPath, "%s #%s Quit at depth %d", gameConst->versionString, seed, rogue.depthLevel);
+        snprintf(defaultPath, sizeofDefaultPath, "%s #%s Quit at depth %d", gameConst->versionString, seed, rogue.depthLevel);
     } else if (player.bookkeepingFlags & MB_IS_DYING) {
-        sprintf(defaultPath, "%s #%s Died at depth %d", gameConst->versionString, seed, rogue.depthLevel);
+        snprintf(defaultPath, sizeofDefaultPath, "%s #%s Died at depth %d", gameConst->versionString, seed, rogue.depthLevel);
     } else if (rogue.depthLevel > 26) {
-        sprintf(defaultPath, "%s #%s Mastered the dungeons", gameConst->versionString, seed);
+        snprintf(defaultPath, sizeofDefaultPath, "%s #%s Mastered the dungeons", gameConst->versionString, seed);
     } else {
-        sprintf(defaultPath, "%s #%s Escaped the dungeons", gameConst->versionString, seed);
+        snprintf(defaultPath, sizeofDefaultPath, "%s #%s Escaped the dungeons", gameConst->versionString, seed);
     }
     if (rogue.mode == GAME_MODE_WIZARD) {
         strcat(defaultPath, " (wizard)");
@@ -1378,6 +1380,7 @@ boolean loadSavedGame(void) {
 static void describeKeystroke(unsigned char key, char *description) {
     short i;
     long c;
+    const size_t sizeofDescription = DCOLS;
     const long keyList[51] = {UP_KEY, DOWN_KEY, LEFT_KEY, RIGHT_KEY, UP_ARROW, LEFT_ARROW,
         DOWN_ARROW, RIGHT_ARROW, UPLEFT_KEY, UPRIGHT_KEY, DOWNLEFT_KEY, DOWNRIGHT_KEY,
         DESCEND_KEY, ASCEND_KEY, REST_KEY, AUTO_REST_KEY, SEARCH_KEY, INVENTORY_KEY,
@@ -1401,9 +1404,9 @@ static void describeKeystroke(unsigned char key, char *description) {
     c = uncompressKeystroke(key);
     for (i=0; i < 50 && keyList[i] != c; i++);
     if (key >= 32 && key <= 126) {
-        sprintf(description, "Key: %c\t(%s)", key, descList[i]);
+        snprintf(description, sizeofDescription, "Key: %c\t(%s)", key, descList[i]);
     } else {
-        sprintf(description, "Key: %i\t(%s)", key, descList[i]);
+        snprintf(description, sizeofDescription, "Key: %i\t(%s)", key, descList[i]);
     }
 }
 
@@ -1493,14 +1496,14 @@ void parseFile(void) {
                 case MOUSE_ENTERED_CELL:
                     x = (short) recallChar();
                     y = (short) recallChar();
-                    sprintf(description, "Mouse click: (%i, %i)", x, y);
+                    snprintf(description, sizeof(description), "Mouse click: (%i, %i)", x, y);
                     appendModifierKeyDescription(description);
                     break;
                 case RNG_CHECK:
-                    sprintf(description, "\tRNG check: %i", (short) recallChar());
+                    snprintf(description, sizeof(description), "\tRNG check: %i", (short) recallChar());
                     break;
                 default:
-                    sprintf(description, "UNKNOWN EVENT TYPE: %i", (short) c);
+                    snprintf(description, sizeof(description), "UNKNOWN EVENT TYPE: %i", (short) c);
                     break;
             }
             fprintf(descriptionFile, "\nEvent %li, loc %li, length %li:%s\t%s", i, startLoc, recordingLocation - startLoc, (i < 10 ? " " : ""), description);
