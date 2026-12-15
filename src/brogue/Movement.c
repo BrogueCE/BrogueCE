@@ -60,7 +60,19 @@ void playerRuns(short direction) {
     updateFlavorText();
 }
 
-enum dungeonLayers highestPriorityLayer(short x, short y, boolean skipGas) {
+enum tileType tileForDisplay(pos loc, enum dungeonLayers layer) {
+    const pcell *cell = pmapAt(loc);
+    enum tileType tile = cell->layers[layer];
+    if (tile == OBSIDIAN
+        && ((tileCatalog[cell->layers[LIQUID]].mechFlags | tileCatalog[cell->layers[SURFACE]].mechFlags)
+            & TM_ALLOWS_SUBMERGING)) {
+        // A creature can still submerge in the liquid on this tile, so show it to the player.
+        return NOTHING;
+    }
+    return tile;
+}
+
+static enum dungeonLayers priorityLayer(short x, short y, boolean skipGas, boolean forDisplay) {
     short bestPriority = 10000;
     enum dungeonLayers tt, best = 0;
 
@@ -68,12 +80,21 @@ enum dungeonLayers highestPriorityLayer(short x, short y, boolean skipGas) {
         if (tt == GAS && skipGas) {
             continue;
         }
-        if (pmap[x][y].layers[tt] && tileCatalog[pmap[x][y].layers[tt]].drawPriority < bestPriority) {
-            bestPriority = tileCatalog[pmap[x][y].layers[tt]].drawPriority;
+        enum tileType tile = forDisplay ? tileForDisplay((pos){ x, y }, tt) : pmap[x][y].layers[tt];
+        if (tile && tileCatalog[tile].drawPriority < bestPriority) {
+            bestPriority = tileCatalog[tile].drawPriority;
             best = tt;
         }
     }
     return best;
+}
+
+enum dungeonLayers highestPriorityLayer(short x, short y, boolean skipGas) {
+    return priorityLayer(x, y, skipGas, false);
+}
+
+static const floorTileType *displayedTerrain(short x, short y) {
+    return &tileCatalog[pmap[x][y].layers[priorityLayer(x, y, false, true)]];
 }
 
 enum dungeonLayers layerWithTMFlag(short x, short y, unsigned long flag) {
@@ -100,12 +121,12 @@ enum dungeonLayers layerWithFlag(short x, short y, unsigned long flag) {
 
 // Retrieves a pointer to the flavor text of the highest-priority terrain at the given location
 const char *tileFlavor(short x, short y) {
-    return tileCatalog[pmap[x][y].layers[highestPriorityLayer(x, y, false)]].flavorText;
+    return displayedTerrain(x, y)->flavorText;
 }
 
 // Retrieves a pointer to the description text of the highest-priority terrain at the given location
 const char *tileText(short x, short y) {
-    return tileCatalog[pmap[x][y].layers[highestPriorityLayer(x, y, false)]].description;
+    return displayedTerrain(x, y)->description;
 }
 
 void describedItemBasedOnParameters(short theCategory, short theKind, short theQuantity, short theOriginDepth, char *buf) {
@@ -169,7 +190,7 @@ void describeLocation(char buf[DCOLS], short x, short y) {
     }
 
     monst = NULL;
-    standsInTerrain = ((tileCatalog[pmap[x][y].layers[highestPriorityLayer(x, y, false)]].mechFlags & TM_STAND_IN_TILE) ? true : false);
+    standsInTerrain = (displayedTerrain(x, y)->mechFlags & TM_STAND_IN_TILE) != 0;
     monsterDormant = false;
     if (pmap[x][y].flags & (HAS_MONSTER | HAS_PLAYER)) {
         monst = monsterAtLoc((pos){ x, y });
@@ -2265,7 +2286,7 @@ void storeMemories(const short x, const short y) {
     pmap[x][y].rememberedTerrainFlags = terrainFlags((pos){ x, y });
     pmap[x][y].rememberedTMFlags = terrainMechFlags((pos){ x, y });
     pmap[x][y].rememberedCellFlags = pmap[x][y].flags;
-    pmap[x][y].rememberedTerrain = pmap[x][y].layers[highestPriorityLayer(x, y, false)];
+    pmap[x][y].rememberedTerrain = pmap[x][y].layers[priorityLayer(x, y, false, true)];
 }
 
 void updateFieldOfViewDisplay(boolean updateDancingTerrain, boolean refreshDisplay) {

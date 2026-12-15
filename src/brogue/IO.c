@@ -1155,8 +1155,8 @@ void getCellAppearance(pos loc, enum displayGlyph *returnChar, color *returnFore
 
         for (layer = 0; layer < maxLayer; layer++) {
             // Gas shows up as a color average, not directly.
-            if (pmapAt(loc)->layers[layer] && layer != GAS) {
-                tile = pmapAt(loc)->layers[layer];
+            tile = tileForDisplay(loc, layer);
+            if (tile && layer != GAS) {
                 if (rogue.playbackOmniscience && (tileCatalog[tile].mechFlags & TM_IS_SECRET)) {
                     tile = dungeonFeatureCatalog[tileCatalog[tile].discoverType].tile;
                 }
