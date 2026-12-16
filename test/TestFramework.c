@@ -2071,7 +2071,7 @@ void startPlaybackWithRecordedChecks(unsigned int turns) {
     }
 
     // Recording pass, from a fresh generator state.
-    locationInRecordingBuffer = 0;
+    recordingBufferIdx = 0;
     recordingLocation = 0;
     seedRandomGenerator(rogue.seed);
     for (unsigned int i = 0; i < turns; i++) {
@@ -2082,8 +2082,8 @@ void startPlaybackWithRecordedChecks(unsigned int turns) {
     // with the recorded keystrokes, which the replay never reads) and write
     // them back as one contiguous run for the replay to start on.
     unsigned int checkCount = 0;
-    unsigned char *buffer = inputRecordBuffer;
-    unsigned short bufferLength = locationInRecordingBuffer;
+    unsigned char *buffer = recordingBuffer;
+    unsigned short bufferLength = recordingBufferIdx;
     for (unsigned short p = 0; p + 1 < bufferLength; p++) {
         if (buffer[p] == RNG_CHECK) {
             buffer[checkCount * 2] = RNG_CHECK;
@@ -2098,11 +2098,11 @@ void startPlaybackWithRecordedChecks(unsigned int turns) {
     }
     // Rewind so the replay reads the checks back from the start; the file
     // length (not the position) records how much is there.
-    locationInRecordingBuffer = 0;
+    recordingBufferIdx = 0;
     recordingLocation = 0;
     seedRandomGenerator(rogue.seed);
 
-    lengthOfPlaybackFile = 100000; // so recallChar() never hits end-of-recording
+    saveFileLength = 100000; // so recallChar() never hits end-of-recording
     // Room beyond `turns` so an over-large advance is not clamped down to
     // the expected answer by the recording's length.
     rogue.howManyTurns = rogue.playerTurnNumber + 2 * turns;
@@ -2703,7 +2703,7 @@ void playerZapsAt( item *theItem, creature *monst ) {
     if (theItem->category != STAFF && theItem->category != WAND) return;
 
     bolt theBolt = boltCatalog[tableForItemCategory(theItem->category)[theItem->kind].power];
-    zap(player.loc, monst->loc, &theBolt, false, false);
+    zap(player.loc, monst->loc, &theBolt, false);
 }
 
 void playerZapsStaffAt( item *theItem, creature *monst ) {
@@ -2711,7 +2711,7 @@ void playerZapsStaffAt( item *theItem, creature *monst ) {
 
     bolt theBolt = boltCatalog[tableForItemCategory(theItem->category)[theItem->kind].power];
     theBolt.magnitude = theItem->enchant1;
-    zap(player.loc, monst->loc, &theBolt, false, false);
+    zap(player.loc, monst->loc, &theBolt, false);
 }
 
 

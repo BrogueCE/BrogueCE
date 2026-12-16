@@ -108,7 +108,7 @@ static void cursed_ring_death_setup(void) {
     equip(ring);
 }
 
-static boolean cursed_ring_death_step() {
+static boolean cursed_ring_death_step(void) {
     moveRight(); // Attack monster
     if (isPlayerDead()) return false;
     return true;
