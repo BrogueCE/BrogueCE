@@ -584,7 +584,7 @@ unsigned long terrainFlags(pos p) {
 
 int tileDisplayPriority(enum tileType tile, enum dungeonLayers layer) {
     if (layer == DUNGEON) {
-        if (tile == OBSIDIAN) {
+        if (tile == OBSIDIAN || tile == STONE_BRIDGE) {
             return tileCatalog[FLOOR].drawPriority;
         }
         if (tile == PIPE_GLOWING || tile == PIPE_INERT) {

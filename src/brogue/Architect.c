@@ -2890,6 +2890,13 @@ static boolean buildABridge(void) {
     return false;
 }
 
+static void embedStoneBridge(pcell *cell) {
+    if (cell->layers[DUNGEON] == FLOOR && cell->layers[LIQUID] == STONE_BRIDGE) {
+        cell->layers[DUNGEON] = STONE_BRIDGE;
+        cell->layers[LIQUID] = NOTHING;
+    }
+}
+
 // This is the master function for digging out a dungeon level.
 // Finishing touches -- items, monsters, staircases, etc. -- are handled elsewhere.
 void digDungeon(void) {
@@ -3002,6 +3009,8 @@ void digDungeon(void) {
                     cell->layers[DUNGEON] = OBSIDIAN;
                 }
             }
+            // Catwalks occupy the liquid layer until level placement is complete.
+            embedStoneBridge(cell);
         }
     }
 
@@ -3484,6 +3493,12 @@ boolean spawnDungeonFeature(short x, short y, dungeonFeature *feat, boolean refr
                 }
             }
         }
+    }
+
+    if (succeeded && refreshCell && feat->tile == STONE_BRIDGE && blockingMap[x][y]) {
+        // The bridge has already replaced the chasm. Preserve any fixture in its ground layer.
+        embedStoneBridge(&pmap[x][y]);
+        refreshDungeonCell((pos){ x, y });
     }
 
     if (succeeded) {
