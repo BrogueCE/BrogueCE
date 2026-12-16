@@ -582,6 +582,11 @@ unsigned long terrainFlags(pos p) {
     );
 }
 
+int tileDisplayPriority(enum tileType tile, enum dungeonLayers layer) {
+    // Give obsidian the visual priority of ground while preserving terrain placement priority.
+    return tileCatalog[tile == OBSIDIAN && layer == DUNGEON ? FLOOR : tile].drawPriority;
+}
+
 unsigned long terrainMechFlags(pos loc) {
     return (
         tileCatalog[pmapAt(loc)->layers[DUNGEON]].mechFlags
@@ -741,7 +746,7 @@ dungeonFeature dungeonFeatureCatalog[NUMBER_DUNGEON_FEATURES] = {
     {PLAIN_FIRE,                SURFACE,    100,    37,     0},
     {EMBERS,                    SURFACE,    0,      0,      0},
     {EMBERS,                    SURFACE,    100,    94,     0},
-    {OBSIDIAN,                  SURFACE,    0,      0,      DFF_CLEAR_LOWER_PRIORITY_TERRAIN},
+    {OBSIDIAN,                  DUNGEON,    0,      0,      0},
     {ITEM_FIRE,                 SURFACE,    0,      0,      0,  "", FALLEN_TORCH_FLASH_LIGHT},
     {CREATURE_FIRE,             SURFACE,    0,      0,      0,  "", FALLEN_TORCH_FLASH_LIGHT},
 
@@ -827,7 +832,7 @@ dungeonFeature dungeonFeatureCatalog[NUMBER_DUNGEON_FEATURES] = {
     // retracting lava pool:
     {LAVA_RETRACTABLE,          LIQUID,     100,    100,    0,  "", 0, 0,  0,  LAVA},
     {LAVA_RETRACTING,           LIQUID,     0,      0,      0,  "hissing fills the air as the lava begins to cool."},
-    {OBSIDIAN,                  SURFACE,    0,      0,      0,  "", 0,  0,  0,      0,          DF_STEAM_ACCUMULATION},
+    {OBSIDIAN,                  DUNGEON,    0,      0,      0,  "", 0,  0,  0,      0,          DF_STEAM_ACCUMULATION},
 
     // hidden poison vent machine:
     {MACHINE_POISON_GAS_VENT_DORMANT,DUNGEON,0,     0,      0,  "you notice an inactive gas vent hidden in a crevice of the floor.", GENERIC_FLASH_LIGHT},

@@ -2986,6 +2986,20 @@ void digDungeon(void) {
     // Now finish any exposed granite with walls and revert any unexposed walls to granite
     finishWalls(true);
 
+    // Keep brimstone shores in the liquid layer while lakes, machines and bridges claim their cells.
+    // Once those placements are finished, only exposed plain floor gets the obsidian ground.
+    for (int x = 0; x < DCOLS; x++) {
+        for (int y = 0; y < DROWS; y++) {
+            pcell *cell = &pmap[x][y];
+            if (cell->layers[LIQUID] == OBSIDIAN) {
+                cell->layers[LIQUID] = NOTHING;
+                if (cell->layers[DUNGEON] == FLOOR) {
+                    cell->layers[DUNGEON] = OBSIDIAN;
+                }
+            }
+        }
+    }
+
     if (D_INSPECT_LEVELGEN) {
         dumpLevelToScreen();
         temporaryMessage("Finishing touches added. Level has been generated.", REQUIRE_ACKNOWLEDGMENT);
@@ -3237,6 +3251,8 @@ boolean fillSpawnMap(enum dungeonLayers layer,
                 spawnMap[i][j]
                     // and the new cell doesn't already contain the fill terrain,
                 && pmap[i][j].layers[layer] != surfaceTileType
+                    // Fused ground can only replace plain floor.
+                && !(surfaceTileType == OBSIDIAN && pmap[i][j].layers[DUNGEON] != FLOOR)
                     // and the terrain in the layer to be overwritten has a higher priority number (unless superpriority),
                 && (superpriority || tileCatalog[pmap[i][j].layers[layer]].drawPriority >= tileCatalog[surfaceTileType].drawPriority)
                     // and we won't be painting into the surface layer when that cell forbids it,

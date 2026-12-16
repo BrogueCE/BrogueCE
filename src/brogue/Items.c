@@ -6980,11 +6980,11 @@ static void magicMapCell(short x, short y) {
     pmap[x][y].flags |= MAGIC_MAPPED;
     pmap[x][y].rememberedTerrainFlags = tileCatalog[pmap[x][y].layers[DUNGEON]].flags | tileCatalog[pmap[x][y].layers[LIQUID]].flags;
     pmap[x][y].rememberedTMFlags = tileCatalog[pmap[x][y].layers[DUNGEON]].mechFlags | tileCatalog[pmap[x][y].layers[LIQUID]].mechFlags;
-    if (pmap[x][y].layers[LIQUID] && tileCatalog[pmap[x][y].layers[LIQUID]].drawPriority < tileCatalog[pmap[x][y].layers[DUNGEON]].drawPriority) {
-        pmap[x][y].rememberedTerrain = pmap[x][y].layers[LIQUID];
-    } else {
-        pmap[x][y].rememberedTerrain = pmap[x][y].layers[DUNGEON];
-    }
+    enum tileType ground = pmap[x][y].layers[DUNGEON];
+    enum tileType liquid = pmap[x][y].layers[LIQUID];
+    pmap[x][y].rememberedTerrain = liquid
+        && tileDisplayPriority(liquid, LIQUID) < tileDisplayPriority(ground, DUNGEON)
+        ? liquid : ground;
 }
 
 static boolean uncurse( item *theItem ) {

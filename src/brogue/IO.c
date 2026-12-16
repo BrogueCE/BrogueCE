@@ -1161,23 +1161,24 @@ void getCellAppearance(pos loc, enum displayGlyph *returnChar, color *returnFore
                     tile = dungeonFeatureCatalog[tileCatalog[tile].discoverType].tile;
                 }
 
-                if (tileCatalog[tile].drawPriority < bestFCPriority
+                int priority = tileDisplayPriority(tile, layer);
+                if (priority < bestFCPriority
                     && tileCatalog[tile].foreColor) {
 
                     cellForeColor = *(tileCatalog[tile].foreColor);
-                    bestFCPriority = tileCatalog[tile].drawPriority;
+                    bestFCPriority = priority;
                 }
-                if (tileCatalog[tile].drawPriority < bestBCPriority
+                if (priority < bestBCPriority
                     && tileCatalog[tile].backColor) {
 
                     cellBackColor = *(tileCatalog[tile].backColor);
-                    bestBCPriority = tileCatalog[tile].drawPriority;
+                    bestBCPriority = priority;
                 }
-                if (tileCatalog[tile].drawPriority < bestCharPriority
+                if (priority < bestCharPriority
                     && tileCatalog[tile].displayChar) {
 
                     cellChar = tileCatalog[tile].displayChar;
-                    bestCharPriority = tileCatalog[tile].drawPriority;
+                    bestCharPriority = priority;
                     needDistinctness = (tileCatalog[tile].mechFlags & TM_VISUALLY_DISTINCT) ? true : false;
                 }
             }

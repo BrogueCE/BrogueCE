@@ -63,13 +63,13 @@ void playerRuns(short direction) {
 enum tileType tileForDisplay(pos loc, enum dungeonLayers layer, enum dungeonLayers layerLimit) {
     const pcell *cell = pmapAt(loc);
     enum tileType tile = cell->layers[layer];
-    if (tile == OBSIDIAN) {
+    if (tile == OBSIDIAN && layer != DUNGEON) {
         const boolean visibleLiquid = layerLimit > LIQUID
             && (tileCatalog[cell->layers[LIQUID]].mechFlags & TM_ALLOWS_SUBMERGING);
         const boolean visibleSurface = layerLimit > SURFACE
             && (tileCatalog[cell->layers[SURFACE]].mechFlags & TM_ALLOWS_SUBMERGING);
         if (visibleLiquid || visibleSurface) {
-            // Show the terrain that a creature can submerge in.
+            // Handle cells using the earlier obsidian placements.
             return NOTHING;
         }
     }
@@ -88,8 +88,9 @@ static enum dungeonLayers priorityLayer(pos loc, boolean skipGas, boolean forDis
         enum tileType tile = forDisplay
             ? tileForDisplay(loc, tt, NUMBER_TERRAIN_LAYERS)
             : cell->layers[tt];
-        if (tile && tileCatalog[tile].drawPriority < bestPriority) {
-            bestPriority = tileCatalog[tile].drawPriority;
+        int priority = forDisplay ? tileDisplayPriority(tile, tt) : tileCatalog[tile].drawPriority;
+        if (tile && priority < bestPriority) {
+            bestPriority = priority;
             best = tt;
         }
     }

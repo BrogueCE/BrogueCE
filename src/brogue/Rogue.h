@@ -3067,6 +3067,7 @@ extern "C" {
     boolean randomMatchingLocation(pos *loc, short dungeonType, short liquidType, short terrainType);
     enum dungeonLayers highestPriorityLayer(short x, short y, boolean skipGas);
     enum tileType tileForDisplay(pos loc, enum dungeonLayers layer, enum dungeonLayers layerLimit);
+    int tileDisplayPriority(enum tileType tile, enum dungeonLayers layer);
     const floorTileType *displayedTerrain(pos loc);
     enum dungeonLayers layerWithTMFlag(short x, short y, unsigned long flag);
     enum dungeonLayers layerWithFlag(short x, short y, unsigned long flag);
