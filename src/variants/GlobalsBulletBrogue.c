@@ -324,7 +324,7 @@ const blueprint blueprintCatalog_BulletBrogue[] = {
         {0,         MACHINE_TRIGGER_FLOOR,DUNGEON,{0,0},    1,          0,          -1,         0,              0,              0,          0,          (MF_EVERYWHERE)}}},
     {"Throwing tutorial -- toss an item onto the pressure plate to retract the portcullis",
     {1, 1},            {70, 70},   10,      3,          0,                  (BP_VESTIBULE), {
-        {DF_MEDIUM_HOLE, MACHINE_PRESSURE_PLATE, LIQUID, {1,1}, 1,      0,          0,          0,              1,              0,          0,          (MF_TREAT_AS_BLOCKING | MF_NOT_IN_HALLWAY)},
+        {DF_MEDIUM_HOLE, MACHINE_PRESSURE_PLATE, DUNGEON, {1,1}, 1,     0,          0,          0,              1,              0,          0,          (MF_TREAT_AS_BLOCKING | MF_NOT_IN_HALLWAY)},
         {0,         PORTCULLIS_CLOSED,DUNGEON,  {1,1},      1,          0,          0,          0,              3,              0,          0,          (MF_IMPREGNABLE | MF_PERMIT_BLOCKING | MF_BUILD_AT_ORIGIN | MF_ALTERNATIVE)},
         {0,         WORM_TUNNEL_OUTER_WALL,DUNGEON,{1,1},   1,          0,          -1,         0,              1,              0,          0,          (MF_BUILD_AT_ORIGIN | MF_PERMIT_BLOCKING | MF_IMPREGNABLE | MF_ALTERNATIVE)}}},
     {"Pit traps -- area outside entrance is full of pit traps",
@@ -363,7 +363,7 @@ const blueprint blueprintCatalog_BulletBrogue[] = {
     {"Throwing tutorial -- toss an item onto the pressure plate to retract the cage and reveal the key",
     {1, 1},            {70, 80},   15,      2,          0,                  (BP_ADOPT_ITEM), {
         {0,         ALTAR_CAGE_RETRACTABLE,DUNGEON,{1,1},   1,          0,          -1,         0,              3,              0,          0,          (MF_ADOPT_ITEM | MF_IMPREGNABLE | MF_NOT_IN_HALLWAY)},
-        {DF_MEDIUM_HOLE, MACHINE_PRESSURE_PLATE, LIQUID, {1,1}, 1,      0,          0,          0,              1,              0,          0,          (MF_TREAT_AS_BLOCKING | MF_NOT_IN_HALLWAY)}}},
+        {DF_MEDIUM_HOLE, MACHINE_PRESSURE_PLATE, DUNGEON, {1,1}, 1,     0,          0,          0,              1,              0,          0,          (MF_TREAT_AS_BLOCKING | MF_NOT_IN_HALLWAY)}}},
     {"Rat trap -- getting the key triggers paralysis vents nearby and also causes rats to burst out of the walls",
     {1,1},             {30, 70},   15,      3,          0,                  (BP_ADOPT_ITEM | BP_ROOM),  {
         {0,         ALTAR_SWITCH,DUNGEON,       {1,1},      1,          0,          -1,         0,              1,              0,          0,          (MF_ADOPT_ITEM | MF_FAR_FROM_ORIGIN | MF_TREAT_AS_BLOCKING | MF_NOT_IN_HALLWAY)},

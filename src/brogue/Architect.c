@@ -1455,11 +1455,15 @@ boolean buildAMachine(enum machineTypes bp,
                         terrainSucceeded = !levelIsDisconnectedWithBlockingMap(p->blockingMap, false);
                     }
                     if (terrainSucceeded) {
-                        pmap[featX][featY].layers[feature->layer] = feature->terrain;
+                        pcell *cell = &pmap[featX][featY];
+                        cell->layers[feature->layer] = feature->terrain;
                         // The altar takes the place of both the embedded pipes and their carpet.
-                        if (feature->terrain == COMMUTATION_ALTAR
-                            && pmap[featX][featY].layers[SURFACE] == CARPET) {
-                            pmap[featX][featY].layers[SURFACE] = NOTHING;
+                        if (feature->terrain == COMMUTATION_ALTAR && cell->layers[SURFACE] == CARPET) {
+                            cell->layers[SURFACE] = NOTHING;
+                        }
+                        // The throwing tutorial creates a pit field before installing its plate.
+                        if (feature->terrain == MACHINE_PRESSURE_PLATE && cell->layers[LIQUID] == TRAP_DOOR) {
+                            cell->layers[LIQUID] = NOTHING;
                         }
                     }
                 }
