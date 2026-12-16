@@ -10,7 +10,7 @@ set -euo pipefail
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 SRC_DIR="$REPO_ROOT/src/brogue"
 BLOCK_SIZE=16            # number of consecutive code lines to cite
-REPO_URL="https://github.com/tmewett/BrogueCE/blob/104a20fedbe7d9360d2dfc8ff665571694212ad8/src/brogue"
+REPO_URL="https://github.com/tmewett/BrogueCE/blob/v1.16/src/brogue"
 # ───────────────────────────────────────────────────────────────
 
 lines=0

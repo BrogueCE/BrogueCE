@@ -7,10 +7,10 @@ or modules — and cites the source lines where that behavior is implemented.
 ## Reference format
 
 References are pinned to a specific commit so they cannot go stale. All links point at commit
-`104a20fedbe7d9360d2dfc8ff665571694212ad8` (`master` at the time of writing):
+tag `v1.16`:
 
 ```
-https://github.com/tmewett/BrogueCE/blob/104a20fedbe7d9360d2dfc8ff665571694212ad8/src/brogue/<file>#L<start>-L<end>
+https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/<file>#L<start>-L<end>
 ```
 
 Only files under `src/brogue/` are cited.
