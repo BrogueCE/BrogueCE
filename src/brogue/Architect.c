@@ -1456,6 +1456,11 @@ boolean buildAMachine(enum machineTypes bp,
                     }
                     if (terrainSucceeded) {
                         pmap[featX][featY].layers[feature->layer] = feature->terrain;
+                        // The altar takes the place of both the embedded pipes and their carpet.
+                        if (feature->terrain == COMMUTATION_ALTAR
+                            && pmap[featX][featY].layers[SURFACE] == CARPET) {
+                            pmap[featX][featY].layers[SURFACE] = NOTHING;
+                        }
                     }
                 }
 
@@ -3242,6 +3247,9 @@ boolean fillSpawnMap(enum dungeonLayers layer,
     creature *monst;
     item *theItem;
     boolean accomplishedSomething;
+    const boolean embedsPipes = layer == DUNGEON
+        && (surfaceTileType == PIPE_GLOWING || surfaceTileType == PIPE_INERT);
+    const boolean replacesPlainFloor = embedsPipes || (layer == DUNGEON && surfaceTileType == OBSIDIAN);
 
     accomplishedSomething = false;
 
@@ -3251,8 +3259,10 @@ boolean fillSpawnMap(enum dungeonLayers layer,
                 spawnMap[i][j]
                     // and the new cell doesn't already contain the fill terrain,
                 && pmap[i][j].layers[layer] != surfaceTileType
-                    // Fused ground can only replace plain floor.
-                && !(surfaceTileType == OBSIDIAN && pmap[i][j].layers[DUNGEON] != FLOOR)
+                    // Embedded floor features must leave other ground and fixtures intact.
+                && (!replacesPlainFloor || pmap[i][j].layers[DUNGEON] == FLOOR
+                    || (embedsPipes && pmap[i][j].layers[DUNGEON] == CARPET
+                        && pmap[i][j].layers[SURFACE] == NOTHING))
                     // and the terrain in the layer to be overwritten has a higher priority number (unless superpriority),
                 && (superpriority || tileCatalog[pmap[i][j].layers[layer]].drawPriority >= tileCatalog[surfaceTileType].drawPriority)
                     // and we won't be painting into the surface layer when that cell forbids it,
@@ -3277,6 +3287,9 @@ boolean fillSpawnMap(enum dungeonLayers layer,
                     rogue.staleLoopMap = true;
                 }
 
+                if (embedsPipes && pmap[i][j].layers[DUNGEON] == CARPET) {
+                    pmap[i][j].layers[SURFACE] = CARPET;
+                }
                 pmap[i][j].layers[layer] = surfaceTileType; // Place the terrain!
                 accomplishedSomething = true;
 

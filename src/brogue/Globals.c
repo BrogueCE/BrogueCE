@@ -583,8 +583,16 @@ unsigned long terrainFlags(pos p) {
 }
 
 int tileDisplayPriority(enum tileType tile, enum dungeonLayers layer) {
-    // Give obsidian the visual priority of ground while preserving terrain placement priority.
-    return tileCatalog[tile == OBSIDIAN && layer == DUNGEON ? FLOOR : tile].drawPriority;
+    if (layer == DUNGEON) {
+        if (tile == OBSIDIAN) {
+            return tileCatalog[FLOOR].drawPriority;
+        }
+        if (tile == PIPE_GLOWING || tile == PIPE_INERT) {
+            // The pipes show through room carpeting. Water and other overlays can cover them.
+            return tileCatalog[CARPET].drawPriority - 1;
+        }
+    }
+    return tileCatalog[tile].drawPriority;
 }
 
 unsigned long terrainMechFlags(pos loc) {
@@ -779,8 +787,8 @@ dungeonFeature dungeonFeatureCatalog[NUMBER_DUNGEON_FEATURES] = {
 
     // commutation altars
     {COMMUTATION_ALTAR_INERT,   DUNGEON,    0,      0,      0,  "the items on the two altars flash with a brilliant light!", SCROLL_ENCHANTMENT_LIGHT},
-    {PIPE_GLOWING,              SURFACE,    90,     60,     0},
-    {PIPE_INERT,                SURFACE,    0,      0,      0,  "", SCROLL_ENCHANTMENT_LIGHT},
+    {PIPE_GLOWING,              DUNGEON,    90,     60,     0},
+    {PIPE_INERT,                DUNGEON,    0,      0,      0,  "", SCROLL_ENCHANTMENT_LIGHT},
 
     // resurrection altars
     {RESURRECTION_ALTAR_INERT,  DUNGEON,    0,      0,      DFF_RESURRECT_ALLY, "An old friend emerges from a bloom of sacred light!", EMPOWERMENT_LIGHT},
