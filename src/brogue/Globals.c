@@ -582,6 +582,29 @@ unsigned long terrainFlags(pos p) {
     );
 }
 
+int tileDisplayPriority(enum tileType tile, enum dungeonLayers layer) {
+    if (layer == DUNGEON) {
+        if (tile == OBSIDIAN || tile == STONE_BRIDGE) {
+            return tileCatalog[FLOOR].drawPriority;
+        }
+        if (tile == PIPE_GLOWING || tile == PIPE_INERT) {
+            // The pipes show through room carpeting. Water and other overlays can cover them.
+            return tileCatalog[CARPET].drawPriority - 1;
+        }
+    }
+    return tileCatalog[tile].drawPriority;
+}
+
+int tileGlyphPriority(enum tileType tile, enum dungeonLayers layer, enum tileType liquid) {
+    const int priority = tileDisplayPriority(tile, layer);
+    if (layer == SURFACE && tile == ANCIENT_SPIRIT_GRASS
+        && (tileCatalog[liquid].flags & T_IS_DEEP_WATER)) {
+        // Show the grass above the water's glyph while keeping its background and terrain text.
+        return min(priority, tileDisplayPriority(liquid, LIQUID) - 1);
+    }
+    return priority;
+}
+
 unsigned long terrainMechFlags(pos loc) {
     return (
         tileCatalog[pmapAt(loc)->layers[DUNGEON]].mechFlags
@@ -741,7 +764,7 @@ dungeonFeature dungeonFeatureCatalog[NUMBER_DUNGEON_FEATURES] = {
     {PLAIN_FIRE,                SURFACE,    100,    37,     0},
     {EMBERS,                    SURFACE,    0,      0,      0},
     {EMBERS,                    SURFACE,    100,    94,     0},
-    {OBSIDIAN,                  SURFACE,    0,      0,      DFF_CLEAR_LOWER_PRIORITY_TERRAIN},
+    {OBSIDIAN,                  DUNGEON,    0,      0,      0},
     {ITEM_FIRE,                 SURFACE,    0,      0,      0,  "", FALLEN_TORCH_FLASH_LIGHT},
     {CREATURE_FIRE,             SURFACE,    0,      0,      0,  "", FALLEN_TORCH_FLASH_LIGHT},
 
@@ -774,8 +797,8 @@ dungeonFeature dungeonFeatureCatalog[NUMBER_DUNGEON_FEATURES] = {
 
     // commutation altars
     {COMMUTATION_ALTAR_INERT,   DUNGEON,    0,      0,      0,  "the items on the two altars flash with a brilliant light!", SCROLL_ENCHANTMENT_LIGHT},
-    {PIPE_GLOWING,              SURFACE,    90,     60,     0},
-    {PIPE_INERT,                SURFACE,    0,      0,      0,  "", SCROLL_ENCHANTMENT_LIGHT},
+    {PIPE_GLOWING,              DUNGEON,    90,     60,     0},
+    {PIPE_INERT,                DUNGEON,    0,      0,      0,  "", SCROLL_ENCHANTMENT_LIGHT},
 
     // resurrection altars
     {RESURRECTION_ALTAR_INERT,  DUNGEON,    0,      0,      DFF_RESURRECT_ALLY, "An old friend emerges from a bloom of sacred light!", EMPOWERMENT_LIGHT},
@@ -827,7 +850,7 @@ dungeonFeature dungeonFeatureCatalog[NUMBER_DUNGEON_FEATURES] = {
     // retracting lava pool:
     {LAVA_RETRACTABLE,          LIQUID,     100,    100,    0,  "", 0, 0,  0,  LAVA},
     {LAVA_RETRACTING,           LIQUID,     0,      0,      0,  "hissing fills the air as the lava begins to cool."},
-    {OBSIDIAN,                  SURFACE,    0,      0,      0,  "", 0,  0,  0,      0,          DF_STEAM_ACCUMULATION},
+    {OBSIDIAN,                  DUNGEON,    0,      0,      0,  "", 0,  0,  0,      0,          DF_STEAM_ACCUMULATION},
 
     // hidden poison vent machine:
     {MACHINE_POISON_GAS_VENT_DORMANT,DUNGEON,0,     0,      0,  "you notice an inactive gas vent hidden in a crevice of the floor.", GENERIC_FLASH_LIGHT},
