@@ -1162,6 +1162,13 @@ void getCellAppearance(pos loc, enum displayGlyph *returnChar, color *returnFore
                 }
 
                 int priority = tileDisplayPriority(tile, layer);
+                const enum tileType liquid = pmapAt(loc)->layers[LIQUID];
+                const boolean grassOverDeepWater = layer == SURFACE && tile == ANCIENT_SPIRIT_GRASS
+                    && (tileCatalog[liquid].flags & T_IS_DEEP_WATER);
+                if (grassOverDeepWater) {
+                    // Show dryad grass above the water's glyph and keep the water's background.
+                    priority = min(priority, tileDisplayPriority(liquid, LIQUID) - 1);
+                }
                 if (priority < bestFCPriority
                     && tileCatalog[tile].foreColor) {
 
@@ -1179,7 +1186,7 @@ void getCellAppearance(pos loc, enum displayGlyph *returnChar, color *returnFore
 
                     cellChar = tileCatalog[tile].displayChar;
                     bestCharPriority = priority;
-                    needDistinctness = (tileCatalog[tile].mechFlags & TM_VISUALLY_DISTINCT) ? true : false;
+                    needDistinctness = grassOverDeepWater || (tileCatalog[tile].mechFlags & TM_VISUALLY_DISTINCT);
                 }
             }
         }
