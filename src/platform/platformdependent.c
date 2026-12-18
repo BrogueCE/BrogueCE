@@ -649,7 +649,7 @@ static fileEntry *addfile(struct filelist *list, const char *name) {
     }
 
     // add the new file and copy the name into the buffer
-    list->files[list->nfiles].path = ((char *) NULL) + list->nextname; // don't look at them until they are transferred out
+    list->files[list->nfiles].path = (char *)(uintptr_t)list->nextname; // don't look at them until they are transferred out
     list->files[list->nfiles].date = (struct tm) {0}; // associate a dummy date (1899-12-31) to avoid random data, it will be correctly populated when using listFiles()
 
     strncpy(list->names + list->nextname, name, len + 1);
@@ -682,7 +682,7 @@ static fileEntry *commitFilelist(struct filelist *list, char **namebuffer) {
     }
     */
     for (i=0; i < list->nfiles; i++) {
-        list->files[i].path = list->names + (list->files[i].path - (char *) NULL);
+        list->files[i].path = list->names + (uintptr_t)list->files[i].path;
     }
     *namebuffer = list->names;
 
@@ -690,38 +690,41 @@ static fileEntry *commitFilelist(struct filelist *list, char **namebuffer) {
 }
 
 fileEntry *listFiles(short *fileCount, char **namebuffer) {
-    struct filelist *list = newFilelist();
-    if (list == NULL) {
+    // windows: FindFirstFile/FindNextFile
+    DIR *dp = opendir("./");
+    if (dp == NULL) {
         *fileCount = 0;
+        *namebuffer = NULL;
         return NULL;
     }
 
-    // windows: FindFirstFile/FindNextFile
-    DIR *dp= opendir ("./");
+    struct filelist *list = newFilelist();
+    if (list == NULL) {
+        closedir(dp);
+        *fileCount = 0;
+        *namebuffer = NULL;
+        return NULL;
+    }
 
-    if (dp != NULL) {
-        struct dirent *ep;
-        struct stat statbuf;
-        struct tm *timeinfo;
+    struct dirent *ep;
+    struct stat statbuf;
+    struct tm *timeinfo;
 
-        while ((ep = readdir(dp))) {
-            // get statistics about the file (0 on success)
-            if (!stat(ep->d_name, &statbuf)) {
-                fileEntry *file = addfile(list, ep->d_name);
-                if (file != NULL) {
-                    // add the modification date to the file entry
-                    timeinfo = localtime(&statbuf.st_mtime);
+    while ((ep = readdir(dp))) {
+        // get statistics about the file (0 on success)
+        if (!stat(ep->d_name, &statbuf)) {
+            fileEntry *file = addfile(list, ep->d_name);
+            if (file != NULL) {
+                // add the modification date to the file entry
+                timeinfo = localtime(&statbuf.st_mtime);
+                if (timeinfo != NULL) {
                     file->date = *timeinfo;
                 }
             }
         }
+    }
 
-        closedir (dp);
-    }
-    else {
-        *fileCount = 0;
-        return NULL;
-    }
+    closedir(dp);
 
     fileEntry *files = commitFilelist(list, namebuffer);
 
