@@ -1189,7 +1189,7 @@ boolean exposeTileToElectricity(short x, short y) {
 
 boolean exposeTileToFire(short x, short y, boolean alwaysIgnite) {
     enum dungeonLayers layer;
-    short ignitionChance = 0, explosiveNeighborCount = 0;
+    int ignitionChance = 0;
     short newX, newY;
     enum directions dir;
     boolean fireIgnited = false, explosivePromotion = false;
@@ -1202,16 +1202,17 @@ boolean exposeTileToFire(short x, short y, boolean alwaysIgnite) {
 
     const pcell *cell = &pmap[x][y];
     const boolean wet = cellHasTMFlag((pos){ x, y }, TM_EXTINGUISHES_FIRE);
-    const boolean combustibleGas = tileCatalog[cell->layers[GAS]].flags & T_IS_FLAMMABLE;
+    // Steam and combustible gas share a slot. Give any fuel already in it the first reaction.
+    const boolean deferSteam = wet && cell->volume > 0
+        && (tileCatalog[cell->layers[GAS]].flags & T_IS_FLAMMABLE) != 0;
     enum tileType reactingTiles[NUMBER_TERRAIN_LAYERS] = { NOTHING };
     for (layer=0; layer < NUMBER_TERRAIN_LAYERS; layer++) {
         enum tileType tile = cell->layers[layer];
         const floorTileType *terrain = &tileCatalog[tile];
         // Water stops ordinary fire from consuming wet fuel. Deep water itself can react with steam.
-        // Give combustible gas the gas layer so that steam cannot replace it before it ignites.
         boolean steams = (terrain->mechFlags & TM_EXTINGUISHES_FIRE)
-            && terrain->fireType == DF_STEAM_ACCUMULATION && !combustibleGas;
-        if ((terrain->flags & T_IS_FLAMMABLE)
+            && terrain->fireType == DF_STEAM_ACCUMULATION && !deferSteam;
+        if ((terrain->flags & T_IS_FLAMMABLE) && (!wet || layer != GAS || cell->volume > 0)
             && (alwaysIgnite || !wet || layer == GAS || steams)) {
             reactingTiles[layer] = tile;
             ignitionChance = max(ignitionChance, terrain->chanceToIgnite);
@@ -1222,8 +1223,9 @@ boolean exposeTileToFire(short x, short y, boolean alwaysIgnite) {
         fireIgnited = true;
 
         // Count explosive neighbors.
-        if (cellHasTMFlag((pos){ x, y }, TM_EXPLOSIVE_PROMOTE)) {
-            for (dir = 0, explosiveNeighborCount = 0; dir < DIRECTION_COUNT; dir++) {
+        if ((!wet || cell->volume > 0) && cellHasTMFlag((pos){ x, y }, TM_EXPLOSIVE_PROMOTE)) {
+            int explosiveNeighborCount = 0;
+            for (dir = 0; dir < DIRECTION_COUNT; dir++) {
                 newX = x + nbDirs[dir][0];
                 newY = y + nbDirs[dir][1];
                 if (coordinatesAreInMap(newX, newY)
@@ -1243,7 +1245,8 @@ boolean exposeTileToFire(short x, short y, boolean alwaysIgnite) {
             boolean reacts = wet && !alwaysIgnite
                 ? reactingTiles[layer] != NOTHING && reactingTiles[layer] == tile
                 : (tileCatalog[tile].flags & T_IS_FLAMMABLE) != 0;
-            if (reacts) {
+            if (reacts && !(wet && layer == GAS && cell->volume == 0)
+                && !(deferSteam && tileCatalog[tile].fireType == DF_STEAM_ACCUMULATION)) {
                 // pmap[x][y].layers[GAS] is not cleared here, which is a bug.
                 // We preserve the layer anyways because this results in nicer gas burning behavior.
                 if (layer == GAS) {
