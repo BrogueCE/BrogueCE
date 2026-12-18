@@ -596,320 +596,329 @@ unsigned long terrainMechFlags(pos loc) {
 // Intercepts and slopes are in units of 0.01.
 // This cannot be const, since messageDisplayed is set
 dungeonFeature dungeonFeatureCatalog[NUMBER_DUNGEON_FEATURES] = {
-    // tileType                 layer       start   decr    fl  txt  flare   fCol fRad  propTerrain subseqDF
+//                                           tileType                 layer       start   decr    fl  txt  flare   fCol fRad  propTerrain subseqDF
     {0}, // nothing
-    {GRANITE,                   DUNGEON,    80,     70,     DFF_CLEAR_OTHER_TERRAIN},
-    {CRYSTAL_WALL,              DUNGEON,    200,    50,     DFF_CLEAR_OTHER_TERRAIN},
-    {LUMINESCENT_FUNGUS,        SURFACE,    60,     8,      DFF_BLOCKED_BY_OTHER_LAYERS},
-    {GRASS,                     SURFACE,    75,     5,      DFF_BLOCKED_BY_OTHER_LAYERS},
-    {DEAD_GRASS,                SURFACE,    75,     5,      DFF_BLOCKED_BY_OTHER_LAYERS,    "", 0,  0,  0,      0,          DF_DEAD_FOLIAGE},
-    {BONES,                     SURFACE,    75,     23,     0},
-    {RUBBLE,                    SURFACE,    45,     23,     0},
-    {FOLIAGE,                   SURFACE,    100,    33,     (DFF_BLOCKED_BY_OTHER_LAYERS)},
-    {FUNGUS_FOREST,             SURFACE,    100,    45,     (DFF_BLOCKED_BY_OTHER_LAYERS)},
-    {DEAD_FOLIAGE,              SURFACE,    50,     30,     (DFF_BLOCKED_BY_OTHER_LAYERS)},
+/* DF_GRANITE_COLUMN                    */ {GRANITE,                   DUNGEON,    80,     70,     DFF_CLEAR_OTHER_TERRAIN},
+/* DF_CRYSTAL_WALL                      */ {CRYSTAL_WALL,              DUNGEON,    200,    50,     DFF_CLEAR_OTHER_TERRAIN},
+/* DF_LUMINESCENT_FUNGUS                */ {LUMINESCENT_FUNGUS,        SURFACE,    60,     8,      DFF_BLOCKED_BY_OTHER_LAYERS},
+/* DF_GRASS                             */ {GRASS,                     SURFACE,    75,     5,      DFF_BLOCKED_BY_OTHER_LAYERS},
+/* DF_DEAD_GRASS                        */ {DEAD_GRASS,                SURFACE,    75,     5,      DFF_BLOCKED_BY_OTHER_LAYERS,    "", 0,  0,  0,      0,          DF_DEAD_FOLIAGE},
+/* DF_BONES                             */ {BONES,                     SURFACE,    75,     23,     0},
+/* DF_RUBBLE                            */ {RUBBLE,                    SURFACE,    45,     23,     0},
+/* DF_FOLIAGE                           */ {FOLIAGE,                   SURFACE,    100,    33,     (DFF_BLOCKED_BY_OTHER_LAYERS)},
+/* DF_FUNGUS_FOREST                     */ {FUNGUS_FOREST,             SURFACE,    100,    45,     (DFF_BLOCKED_BY_OTHER_LAYERS)},
+/* DF_DEAD_FOLIAGE                      */ {DEAD_FOLIAGE,              SURFACE,    50,     30,     (DFF_BLOCKED_BY_OTHER_LAYERS)},
 
     // misc. liquids
-    {SUNLIGHT_POOL,             LIQUID,     65,     6,      0},
-    {DARKNESS_PATCH,            LIQUID,     65,     11,     0},
+/* DF_SUNLIGHT                          */ {SUNLIGHT_POOL,             LIQUID,     65,     6,      0},
+/* DF_DARKNESS                          */ {DARKNESS_PATCH,            LIQUID,     65,     11,     0},
 
     // Dungeon features spawned during gameplay:
 
     // revealed secrets
-    {DOOR,                      DUNGEON,    0,      0,      0, "", GENERIC_FLASH_LIGHT},
-    {GAS_TRAP_POISON,           DUNGEON,    0,      0,      0, "", GENERIC_FLASH_LIGHT},
-    {GAS_TRAP_PARALYSIS,        DUNGEON,    0,      0,      0, "", GENERIC_FLASH_LIGHT},
-    {CHASM_EDGE,                LIQUID,     100,    100,    0, "", GENERIC_FLASH_LIGHT},
-    {TRAP_DOOR,                 LIQUID,     0,      0,      DFF_CLEAR_OTHER_TERRAIN, "", GENERIC_FLASH_LIGHT, 0, 0, 0, DF_SHOW_TRAPDOOR_HALO},
-    {GAS_TRAP_CONFUSION,        DUNGEON,    0,      0,      0, "", GENERIC_FLASH_LIGHT},
-    {FLAMETHROWER,              DUNGEON,    0,      0,      0, "", GENERIC_FLASH_LIGHT},
-    {FLOOD_TRAP,                DUNGEON,    0,      0,      0, "", GENERIC_FLASH_LIGHT},
-    {NET_TRAP,                  DUNGEON,    0,      0,      0, "", GENERIC_FLASH_LIGHT},
-    {ALARM_TRAP,                DUNGEON,    0,      0,      0, "", GENERIC_FLASH_LIGHT},
+/* DF_SHOW_DOOR                         */ {DOOR,                      DUNGEON,    0,      0,      0, "", GENERIC_FLASH_LIGHT},
+/* DF_SHOW_POISON_GAS_TRAP              */ {GAS_TRAP_POISON,           DUNGEON,    0,      0,      0, "", GENERIC_FLASH_LIGHT},
+/* DF_SHOW_PARALYSIS_GAS_TRAP           */ {GAS_TRAP_PARALYSIS,        DUNGEON,    0,      0,      0, "", GENERIC_FLASH_LIGHT},
+/* DF_SHOW_TRAPDOOR_HALO                */ {CHASM_EDGE,                LIQUID,     100,    100,    0, "", GENERIC_FLASH_LIGHT},
+/* DF_SHOW_TRAPDOOR                     */ {TRAP_DOOR,                 LIQUID,     0,      0,      DFF_CLEAR_OTHER_TERRAIN, "", GENERIC_FLASH_LIGHT, 0, 0, 0, DF_SHOW_TRAPDOOR_HALO},
+/* DF_SHOW_CONFUSION_GAS_TRAP           */ {GAS_TRAP_CONFUSION,        DUNGEON,    0,      0,      0, "", GENERIC_FLASH_LIGHT},
+/* DF_SHOW_FLAMETHROWER_TRAP            */ {FLAMETHROWER,              DUNGEON,    0,      0,      0, "", GENERIC_FLASH_LIGHT},
+/* DF_SHOW_FLOOD_TRAP                   */ {FLOOD_TRAP,                DUNGEON,    0,      0,      0, "", GENERIC_FLASH_LIGHT},
+/* DF_SHOW_NET_TRAP                     */ {NET_TRAP,                  DUNGEON,    0,      0,      0, "", GENERIC_FLASH_LIGHT},
+/* DF_SHOW_ALARM_TRAP                   */ {ALARM_TRAP,                DUNGEON,    0,      0,      0, "", GENERIC_FLASH_LIGHT},
 
     // bloods
     // Start probability is actually a percentage for bloods.
     // Base probability is 15 + (damage * 2/3), and then take the given percentage of that.
     // If it's a gas, we multiply the base by an additional 100.
     // Thus to get a starting gas volume of a poison potion (1000), with a hit for 10 damage, use a starting probability of 48.
-    {RED_BLOOD,                 SURFACE,    100,    25,     0},
-    {GREEN_BLOOD,               SURFACE,    100,    25,     0},
-    {PURPLE_BLOOD,              SURFACE,    100,    25,     0},
-    {WORM_BLOOD,                SURFACE,    100,    25,     0},
-    {ACID_SPLATTER,             SURFACE,    200,    25,     0},
-    {ASH,                       SURFACE,    50,     25,     0},
-    {EMBERS,                    SURFACE,    125,    25,     0},
-    {ECTOPLASM,                 SURFACE,    110,    25,     0},
-    {RUBBLE,                    SURFACE,    33,     25,     0},
-    {ROT_GAS,                   GAS,        12,     0,      0},
+/* DF_RED_BLOOD                         */ {RED_BLOOD,                 SURFACE,    100,    25,     0},
+/* DF_GREEN_BLOOD                       */ {GREEN_BLOOD,               SURFACE,    100,    25,     0},
+/* DF_PURPLE_BLOOD                      */ {PURPLE_BLOOD,              SURFACE,    100,    25,     0},
+/* DF_WORM_BLOOD                        */ {WORM_BLOOD,                SURFACE,    100,    25,     0},
+/* DF_ACID_BLOOD                        */ {ACID_SPLATTER,             SURFACE,    200,    25,     0},
+/* DF_ASH_BLOOD                         */ {ASH,                       SURFACE,    50,     25,     0},
+/* DF_EMBER_BLOOD                       */ {EMBERS,                    SURFACE,    125,    25,     0},
+/* DF_ECTOPLASM_BLOOD                   */ {ECTOPLASM,                 SURFACE,    110,    25,     0},
+/* DF_RUBBLE_BLOOD                      */ {RUBBLE,                    SURFACE,    33,     25,     0},
+/* DF_ROT_GAS_BLOOD                     */ {ROT_GAS,                   GAS,        12,     0,      0},
 
     // monster effects
-    {VOMIT,                     SURFACE,    30,     10,     0},
-    {POISON_GAS,                GAS,        2000,   0,      0},
-    {GAS_EXPLOSION,             SURFACE,    350,    100,    0,  "", EXPLOSION_FLARE_LIGHT},
-    {RED_BLOOD,                 SURFACE,    150,    30,     0},
-    {FLAMEDANCER_FIRE,          SURFACE,    200,    75,     0},
+//                                           tileType                 layer       start   decr    fl  txt  flare   fCol fRad  propTerrain subseqDF
+/* DF_VOMIT                             */ {VOMIT,                     SURFACE,    30,     10,     0},
+/* DF_BLOAT_DEATH                       */ {POISON_GAS,                GAS,        2000,   0,      0},
+/* DF_BLOAT_EXPLOSION                   */ {GAS_EXPLOSION,             SURFACE,    350,    100,    0,  "", EXPLOSION_FLARE_LIGHT},
+/* DF_BLOOD_EXPLOSION                   */ {RED_BLOOD,                 SURFACE,    150,    30,     0},
+/* DF_FLAMEDANCER_CORONA                */ {FLAMEDANCER_FIRE,          SURFACE,    200,    75,     0},
 
     // mutation effects
-    {GAS_EXPLOSION,             SURFACE,    350,    100,    0,  "The corpse detonates with terrifying force!", EXPLOSION_FLARE_LIGHT},
-    {LICHEN,                    SURFACE,    70,     60,     0,  "Poisonous spores burst from the corpse!"},
+/* DF_MUTATION_EXPLOSION                */ {GAS_EXPLOSION,             SURFACE,    350,    100,    0,  "The corpse detonates with terrifying force!", EXPLOSION_FLARE_LIGHT},
+/* DF_MUTATION_LICHEN                   */ {LICHEN,                    SURFACE,    70,     60,     0,  "Poisonous spores burst from the corpse!"},
 
     // misc
-    {NOTHING,                   GAS,        0,      0,      DFF_EVACUATE_CREATURES_FIRST},
-    {ROT_GAS,                   GAS,        15,     0,      0},
-    {STEAM,                     GAS,        325,    0,      0},
-    {STEAM,                     GAS,        15,     0,      0},
-    {METHANE_GAS,               GAS,        2,      0,      0},
-    {EMBERS,                    SURFACE,    0,      0,      0},
-    {URINE,                     SURFACE,    65,     25,     0},
-    {UNICORN_POOP,              SURFACE,    65,     40,     0},
-    {PUDDLE,                    SURFACE,    13,     25,     0},
-    {ASH,                       SURFACE,    0,      0,      0},
-    {ECTOPLASM,                 SURFACE,    0,      0,      0},
-    {FORCEFIELD,                SURFACE,    100,    50,     0},
-    {FORCEFIELD_MELT,           SURFACE,    0,      0,      0},
-    {SACRED_GLYPH,              SURFACE,    100,    100,    0,  "", EMPOWERMENT_LIGHT},
-    {LICHEN,                    SURFACE,    2,      100,    (DFF_BLOCKED_BY_OTHER_LAYERS)}, // Lichen won't spread through lava.
-    {RUBBLE,                    SURFACE,    45,     23,     (DFF_ACTIVATE_DORMANT_MONSTER)},
-    {RUBBLE,                    SURFACE,    0,      0,      (DFF_ACTIVATE_DORMANT_MONSTER)},
+//                                           tileType                 layer       start   decr    fl  txt  flare   fCol fRad  propTerrain subseqDF
+/* DF_REPEL_CREATURES                   */ {NOTHING,                   GAS,        0,      0,      DFF_EVACUATE_CREATURES_FIRST},
+/* DF_ROT_GAS_PUFF                      */ {ROT_GAS,                   GAS,        15,     0,      0},
+/* DF_STEAM_PUFF                        */ {STEAM,                     GAS,        325,    0,      0},
+/* DF_STEAM_ACCUMULATION                */ {STEAM,                     GAS,        15,     0,      0},
+/* DF_METHANE_GAS_PUFF                  */ {METHANE_GAS,               GAS,        2,      0,      0},
+/* DF_SALAMANDER_FLAME                  */ {EMBERS,                    SURFACE,    0,      0,      0},
+/* DF_URINE                             */ {URINE,                     SURFACE,    65,     25,     0},
+/* DF_UNICORN_POOP                      */ {UNICORN_POOP,              SURFACE,    65,     40,     0},
+/* DF_PUDDLE                            */ {PUDDLE,                    SURFACE,    13,     25,     0},
+/* DF_ASH                               */ {ASH,                       SURFACE,    0,      0,      0},
+/* DF_ECTOPLASM_DROPLET                 */ {ECTOPLASM,                 SURFACE,    0,      0,      0},
+/* DF_FORCEFIELD                        */ {FORCEFIELD,                SURFACE,    100,    50,     0},
+/* DF_FORCEFIELD_MELT                   */ {FORCEFIELD_MELT,           SURFACE,    0,      0,      0},
+/* DF_SACRED_GLYPHS                     */ {SACRED_GLYPH,              SURFACE,    100,    100,    0,  "", EMPOWERMENT_LIGHT},
+/* DF_LICHEN_GROW                       */ {LICHEN,                    SURFACE,    2,      100,    (DFF_BLOCKED_BY_OTHER_LAYERS)}, // Lichen won't spread through lava.
+/* DF_TUNNELIZE                         */ {RUBBLE,                    SURFACE,    45,     23,     (DFF_ACTIVATE_DORMANT_MONSTER)},
+/* DF_SHATTERING_SPELL                  */ {RUBBLE,                    SURFACE,    0,      0,      (DFF_ACTIVATE_DORMANT_MONSTER)},
 
-    {SPIDERWEB,                 SURFACE,    15,     12,     0},
-    {SPIDERWEB,                 SURFACE,    100,    39,     0},
+/* DF_WEB_SMALL                         */ {SPIDERWEB,                 SURFACE,    15,     12,     0},
+/* DF_WEB_LARGE                         */ {SPIDERWEB,                 SURFACE,    100,    39,     0},
 
-    {ANCIENT_SPIRIT_VINES,      SURFACE,    75,     70,     0},
-    {ANCIENT_SPIRIT_GRASS,      SURFACE,    50,     47,     0},
+/* DF_ANCIENT_SPIRIT_VINES              */ {ANCIENT_SPIRIT_VINES,      SURFACE,    75,     70,     0},
+/* DF_ANCIENT_SPIRIT_GRASS              */ {ANCIENT_SPIRIT_GRASS,      SURFACE,    50,     47,     0},
 
     // foliage
-    {TRAMPLED_FOLIAGE,          SURFACE,    0,      0,      0},
-    {DEAD_GRASS,                SURFACE,    75,     75,     0},
-    {FOLIAGE,                   SURFACE,    0,      0,      (DFF_BLOCKED_BY_OTHER_LAYERS)},
-    {TRAMPLED_FUNGUS_FOREST,    SURFACE,    0,      0,      0},
-    {FUNGUS_FOREST,             SURFACE,    0,      0,      (DFF_BLOCKED_BY_OTHER_LAYERS)},
+/* DF_TRAMPLED_FOLIAGE                  */ {TRAMPLED_FOLIAGE,          SURFACE,    0,      0,      0},
+/* DF_SMALL_DEAD_GRASS                  */ {DEAD_GRASS,                SURFACE,    75,     75,     0},
+/* DF_FOLIAGE_REGROW                    */ {FOLIAGE,                   SURFACE,    0,      0,      (DFF_BLOCKED_BY_OTHER_LAYERS)},
+/* DF_TRAMPLED_FUNGUS_FOREST            */ {TRAMPLED_FUNGUS_FOREST,    SURFACE,    0,      0,      0},
+/* DF_FUNGUS_FOREST_REGROW              */ {FUNGUS_FOREST,             SURFACE,    0,      0,      (DFF_BLOCKED_BY_OTHER_LAYERS)},
 
     // brimstone
-    {ACTIVE_BRIMSTONE,          LIQUID,     0,      0,      0},
-    {INERT_BRIMSTONE,           LIQUID,     0,      0,      0,  "", 0,  0,  0,      0,          DF_BRIMSTONE_FIRE},
+//                                           tileType                 layer       start   decr    fl  txt  flare   fCol fRad  propTerrain subseqDF
+/* DF_ACTIVE_BRIMSTONE                  */ {ACTIVE_BRIMSTONE,          LIQUID,     0,      0,      0},
+/* DF_INERT_BRIMSTONE                   */ {INERT_BRIMSTONE,           LIQUID,     0,      0,      0,  "", 0,  0,  0,      0,          DF_BRIMSTONE_FIRE},
 
     // bloodwort
-    {BLOODFLOWER_POD,           SURFACE,    60,     60,     DFF_EVACUATE_CREATURES_FIRST},
-    {BLOODFLOWER_POD,           SURFACE,    10,     10,     DFF_EVACUATE_CREATURES_FIRST},
-    {HEALING_CLOUD,             GAS,        350,    0,      0},
+/* DF_BLOODFLOWER_PODS_GROW_INITIAL     */ {BLOODFLOWER_POD,           SURFACE,    60,     60,     DFF_EVACUATE_CREATURES_FIRST},
+/* DF_BLOODFLOWER_PODS_GROW             */ {BLOODFLOWER_POD,           SURFACE,    10,     10,     DFF_EVACUATE_CREATURES_FIRST},
+/* DF_BLOODFLOWER_POD_BURST             */ {HEALING_CLOUD,             GAS,        350,    0,      0},
 
     // dewars
-    {POISON_GAS,                GAS,        20000,  0,      0, "the dewar shatters and pressurized caustic gas explodes outward!", 0, &poisonGasColor, 4, 0, DF_DEWAR_GLASS},
-    {CONFUSION_GAS,             GAS,        20000,  0,      0, "the dewar shatters and pressurized confusion gas explodes outward!", 0, &confusionGasColor, 4, 0, DF_DEWAR_GLASS},
-    {PARALYSIS_GAS,             GAS,        20000,  0,      0, "the dewar shatters and pressurized paralytic gas explodes outward!", 0, &pink, 4, 0, DF_DEWAR_GLASS},
-    {METHANE_GAS,               GAS,        20000,  0,      0, "the dewar shatters and pressurized methane gas explodes outward!", 0, &methaneColor, 4, 0, DF_DEWAR_GLASS},
-    {BROKEN_GLASS,              SURFACE,    100,    70,     0},
-    {CARPET,                    DUNGEON,    120,    20,     0},
+/* DF_DEWAR_CAUSTIC                     */ {POISON_GAS,                GAS,        20000,  0,      0, "the dewar shatters and pressurized caustic gas explodes outward!", 0, &poisonGasColor, 4, 0, DF_DEWAR_GLASS},
+/* DF_DEWAR_CONFUSION                   */ {CONFUSION_GAS,             GAS,        20000,  0,      0, "the dewar shatters and pressurized confusion gas explodes outward!", 0, &confusionGasColor, 4, 0, DF_DEWAR_GLASS},
+/* DF_DEWAR_PARALYSIS                   */ {PARALYSIS_GAS,             GAS,        20000,  0,      0, "the dewar shatters and pressurized paralytic gas explodes outward!", 0, &pink, 4, 0, DF_DEWAR_GLASS},
+/* DF_DEWAR_METHANE                     */ {METHANE_GAS,               GAS,        20000,  0,      0, "the dewar shatters and pressurized methane gas explodes outward!", 0, &methaneColor, 4, 0, DF_DEWAR_GLASS},
+/* DF_DEWAR_GLASS                       */ {BROKEN_GLASS,              SURFACE,    100,    70,     0},
+/* DF_CARPET_AREA                       */ {CARPET,                    DUNGEON,    120,    20,     0},
 
     // algae
-    {DEEP_WATER_ALGAE_WELL,     DUNGEON,    0,      0,      DFF_SUPERPRIORITY},
-    {DEEP_WATER_ALGAE_1,        LIQUID,     50,     100,    0,  "", 0,  0,   0,     DEEP_WATER, DF_ALGAE_2},
-    {DEEP_WATER_ALGAE_2,        LIQUID,     0,      0,      0},
-    {DEEP_WATER,                LIQUID,     0,      0,      DFF_SUPERPRIORITY},
+/* DF_BUILD_ALGAE_WELL                  */ {DEEP_WATER_ALGAE_WELL,     DUNGEON,    0,      0,      DFF_SUPERPRIORITY},
+/* DF_ALGAE_1                           */ {DEEP_WATER_ALGAE_1,        LIQUID,     50,     100,    0,  "", 0,  0,   0,     DEEP_WATER, DF_ALGAE_2},
+/* DF_ALGAE_2                           */ {DEEP_WATER_ALGAE_2,        LIQUID,     0,      0,      0},
+/* DF_ALGAE_REVERT                      */ {DEEP_WATER,                LIQUID,     0,      0,      DFF_SUPERPRIORITY},
 
     // doors, item cages, altars, glyphs, guardians -- reusable machine components
-    {OPEN_DOOR,                 DUNGEON,    0,      0,      0},
-    {DOOR,                      DUNGEON,    0,      0,      0},
-    {OPEN_IRON_DOOR_INERT,      DUNGEON,    0,      0,      0,  "", GENERIC_FLASH_LIGHT},
-    {ALTAR_CAGE_OPEN,           DUNGEON,    0,      0,      0,  "the cages lift off of the altars as you approach.", GENERIC_FLASH_LIGHT},
-    {ALTAR_CAGE_CLOSED,         DUNGEON,    0,      0,      (DFF_EVACUATE_CREATURES_FIRST), "the cages lower to cover the altars.", GENERIC_FLASH_LIGHT},
-    {ALTAR_INERT,               DUNGEON,    0,      0,      0},
-    {FLOOR_FLOODABLE,           DUNGEON,    0,      0,      0,  "the altar retracts into the ground with a grinding sound.", GENERIC_FLASH_LIGHT},
-    {PORTAL_LIGHT,              SURFACE,    0,      0,      (DFF_EVACUATE_CREATURES_FIRST | DFF_ACTIVATE_DORMANT_MONSTER), "the archway flashes, and you catch a glimpse of another world!"},
-    {MACHINE_GLYPH_INACTIVE,    DUNGEON,    0,      0,      0},
-    {MACHINE_GLYPH,             DUNGEON,    0,      0,      0},
-    {GUARDIAN_GLOW,             SURFACE,    0,      0,      0,  ""},
-    {GUARDIAN_GLOW,             SURFACE,    0,      0,      0,  "the glyph beneath you glows, and the guardians take a step!"},
-    {GUARDIAN_GLOW,             SURFACE,    0,      0,      0,  "the mirrored totem flashes, reflecting the red glow of the glyph beneath you."},
-    {MACHINE_GLYPH,             DUNGEON,    200,    95,     DFF_BLOCKED_BY_OTHER_LAYERS},
-    {WALL_LEVER,                DUNGEON,    0,      0,      0,  "you notice a lever hidden behind a loose stone in the wall.", GENERIC_FLASH_LIGHT},
-    {WALL_LEVER_PULLED,         DUNGEON,    0,      0,      0},
-    {WALL_LEVER_HIDDEN,         DUNGEON,    0,      0,      0},
+//                                           tileType                 layer       start   decr    fl  txt  flare   fCol fRad  propTerrain subseqDF
+/* DF_OPEN_DOOR                         */ {OPEN_DOOR,                 DUNGEON,    0,      0,      0},
+/* DF_CLOSED_DOOR                       */ {DOOR,                      DUNGEON,    0,      0,      0},
+/* DF_OPEN_IRON_DOOR_INERT              */ {OPEN_IRON_DOOR_INERT,      DUNGEON,    0,      0,      0,  "", GENERIC_FLASH_LIGHT},
+/* DF_ITEM_CAGE_OPEN                    */ {ALTAR_CAGE_OPEN,           DUNGEON,    0,      0,      0,  "the cages lift off of the altars as you approach.", GENERIC_FLASH_LIGHT},
+/* DF_ITEM_CAGE_CLOSE                   */ {ALTAR_CAGE_CLOSED,         DUNGEON,    0,      0,      (DFF_EVACUATE_CREATURES_FIRST), "the cages lower to cover the altars.", GENERIC_FLASH_LIGHT},
+/* DF_ALTAR_INERT                       */ {ALTAR_INERT,               DUNGEON,    0,      0,      0},
+/* DF_ALTAR_RETRACT                     */ {FLOOR_FLOODABLE,           DUNGEON,    0,      0,      0,  "the altar retracts into the ground with a grinding sound.", GENERIC_FLASH_LIGHT},
+/* DF_PORTAL_ACTIVATE                   */ {PORTAL_LIGHT,              SURFACE,    0,      0,      (DFF_EVACUATE_CREATURES_FIRST | DFF_ACTIVATE_DORMANT_MONSTER), "the archway flashes, and you catch a glimpse of another world!"},
+/* DF_INACTIVE_GLYPH                    */ {MACHINE_GLYPH_INACTIVE,    DUNGEON,    0,      0,      0},
+/* DF_ACTIVE_GLYPH                      */ {MACHINE_GLYPH,             DUNGEON,    0,      0,      0},
+/* DF_SILENT_GLYPH_GLOW                 */ {GUARDIAN_GLOW,             SURFACE,    0,      0,      0,  ""},
+/* DF_GUARDIAN_STEP                     */ {GUARDIAN_GLOW,             SURFACE,    0,      0,      0,  "the glyph beneath you glows, and the guardians take a step!"},
+/* DF_MIRROR_TOTEM_STEP                 */ {GUARDIAN_GLOW,             SURFACE,    0,      0,      0,  "the mirrored totem flashes, reflecting the red glow of the glyph beneath you."},
+/* DF_GLYPH_CIRCLE                      */ {MACHINE_GLYPH,             DUNGEON,    200,    95,     DFF_BLOCKED_BY_OTHER_LAYERS},
+/* DF_REVEAL_LEVER                      */ {WALL_LEVER,                DUNGEON,    0,      0,      0,  "you notice a lever hidden behind a loose stone in the wall.", GENERIC_FLASH_LIGHT},
+/* DF_PULL_LEVER                        */ {WALL_LEVER_PULLED,         DUNGEON,    0,      0,      0},
+/* DF_CREATE_LEVER                      */ {WALL_LEVER_HIDDEN,         DUNGEON,    0,      0,      0},
 
-    {BRIDGE_FALLING,            LIQUID,     200,    100,    0, "", 0, 0, 0, BRIDGE},
-    {CHASM,                     LIQUID,     0,      0,      0, "", GENERIC_FLASH_LIGHT, 0, 0, 0, DF_BRIDGE_FALL_PREP},
+/* DF_BRIDGE_FALL_PREP                  */ {BRIDGE_FALLING,            LIQUID,     200,    100,    0, "", 0, 0, 0, BRIDGE},
+/* DF_BRIDGE_FALL                       */ {CHASM,                     LIQUID,     0,      0,      0, "", GENERIC_FLASH_LIGHT, 0, 0, 0, DF_BRIDGE_FALL_PREP},
 
     // fire
-    {PLAIN_FIRE,                SURFACE,    0,      0,      0},
-    {GAS_FIRE,                  SURFACE,    0,      0,      0},
-    {GAS_EXPLOSION,             SURFACE,    60,     17,     0},
-    {DART_EXPLOSION,            SURFACE,    0,      0,      0},
-    {BRIMSTONE_FIRE,            SURFACE,    0,      0,      0},
-    {0,                         0,          0,      0,      0,  "the rope bridge snaps from the heat and plunges into the chasm!", FALLEN_TORCH_FLASH_LIGHT,    0,  0,      0,      DF_BRIDGE_FALL},
-    {PLAIN_FIRE,                SURFACE,    100,    37,     0},
-    {EMBERS,                    SURFACE,    0,      0,      0},
-    {EMBERS,                    SURFACE,    100,    94,     0},
-    {OBSIDIAN,                  SURFACE,    0,      0,      DFF_CLEAR_LOWER_PRIORITY_TERRAIN},
-    {ITEM_FIRE,                 SURFACE,    0,      0,      0,  "", FALLEN_TORCH_FLASH_LIGHT},
-    {CREATURE_FIRE,             SURFACE,    0,      0,      0,  "", FALLEN_TORCH_FLASH_LIGHT},
+//                                           tileType                 layer       start   decr    fl  txt  flare   fCol fRad  propTerrain subseqDF
+/* DF_PLAIN_FIRE                        */ {PLAIN_FIRE,                SURFACE,    0,      0,      0},
+/* DF_GAS_FIRE                          */ {GAS_FIRE,                  SURFACE,    0,      0,      0},
+/* DF_EXPLOSION_FIRE                    */ {GAS_EXPLOSION,             SURFACE,    60,     17,     0},
+/* DF_DART_EXPLOSION                    */ {DART_EXPLOSION,            SURFACE,    0,      0,      0},
+/* DF_BRIMSTONE_FIRE                    */ {BRIMSTONE_FIRE,            SURFACE,    0,      0,      0},
+/* DF_BRIDGE_FIRE                       */ {0,                         0,          0,      0,      0,  "the rope bridge snaps from the heat and plunges into the chasm!", FALLEN_TORCH_FLASH_LIGHT,    0,  0,      0,      DF_BRIDGE_FALL},
+/* DF_FLAMETHROWER                      */ {PLAIN_FIRE,                SURFACE,    100,    37,     0},
+/* DF_EMBERS                            */ {EMBERS,                    SURFACE,    0,      0,      0},
+/* DF_EMBERS_PATCH                      */ {EMBERS,                    SURFACE,    100,    94,     0},
+/* DF_OBSIDIAN                          */ {OBSIDIAN,                  SURFACE,    0,      0,      DFF_CLEAR_LOWER_PRIORITY_TERRAIN},
+/* DF_ITEM_FIRE                         */ {ITEM_FIRE,                 SURFACE,    0,      0,      0,  "", FALLEN_TORCH_FLASH_LIGHT},
+/* DF_CREATURE_FIRE                     */ {CREATURE_FIRE,             SURFACE,    0,      0,      0,  "", FALLEN_TORCH_FLASH_LIGHT},
 
-    {FLOOD_WATER_SHALLOW,       SURFACE,    225,    37,     0,  "", 0,  0,  0,      0,          DF_FLOOD_2},
-    {FLOOD_WATER_DEEP,          SURFACE,    175,    37,     0,  "the area is flooded as water rises through imperceptible holes in the ground."},
-    {FLOOD_WATER_SHALLOW,       SURFACE,    10,     25,     0},
-    {HOLE,                      SURFACE,    200,    100,    0},
-    {HOLE_EDGE,                 SURFACE,    0,      0,      0},
+/* DF_FLOOD                             */ {FLOOD_WATER_SHALLOW,       SURFACE,    225,    37,     0,  "", 0,  0,  0,      0,          DF_FLOOD_2},
+/* DF_FLOOD_2                           */ {FLOOD_WATER_DEEP,          SURFACE,    175,    37,     0,  "the area is flooded as water rises through imperceptible holes in the ground."},
+/* DF_FLOOD_DRAIN                       */ {FLOOD_WATER_SHALLOW,       SURFACE,    10,     25,     0},
+/* DF_HOLE_2                            */ {HOLE,                      SURFACE,    200,    100,    0},
+/* DF_HOLE_DRAIN                        */ {HOLE_EDGE,                 SURFACE,    0,      0,      0},
 
     // gas trap effects
-    {POISON_GAS,                GAS,        1000,   0,      0,  "a cloud of caustic gas sprays upward from the floor!"},
-    {CONFUSION_GAS,             GAS,        300,    0,      0,  "a sparkling cloud of confusion gas sprays upward from the floor!"},
-    {NETTING,                   SURFACE,    300,    90,     0,  "a net falls from the ceiling!"},
-    {0,                         0,          0,      0,      DFF_AGGRAVATES_MONSTERS, "a piercing shriek echoes through the nearby rooms!", 0, 0, DCOLS/2},
-    {METHANE_GAS,               GAS,        10000,  0,      0}, // debugging toy
+/* DF_POISON_GAS_CLOUD                  */ {POISON_GAS,                GAS,        1000,   0,      0,  "a cloud of caustic gas sprays upward from the floor!"},
+/* DF_CONFUSION_GAS_TRAP_CLOUD          */ {CONFUSION_GAS,             GAS,        300,    0,      0,  "a sparkling cloud of confusion gas sprays upward from the floor!"},
+/* DF_NET                               */ {NETTING,                   SURFACE,    300,    90,     0,  "a net falls from the ceiling!"},
+/* DF_AGGRAVATE_TRAP                    */ {0,                         0,          0,      0,      DFF_AGGRAVATES_MONSTERS, "a piercing shriek echoes through the nearby rooms!", 0, 0, DCOLS/2},
+/* DF_METHANE_GAS_ARMAGEDDON            */ {METHANE_GAS,               GAS,        10000,  0,      0}, // debugging toy
 
     // potions
-    {POISON_GAS,                GAS,        1000,   0,      0,  "", 0,  &poisonGasColor,4},
-    {PARALYSIS_GAS,             GAS,        1000,   0,      0,  "", 0,  &pink,4},
-    {CONFUSION_GAS,             GAS,        1000,   0,      0,  "", 0,  &confusionGasColor, 4},
-    {PLAIN_FIRE,                SURFACE,    100,    37,     0,  "", EXPLOSION_FLARE_LIGHT},
-    {DARKNESS_CLOUD,            GAS,        200,    0,      0},
-    {HOLE_EDGE,                 SURFACE,    300,    100,    0,  "", 0,  &darkBlue,3,0,          DF_HOLE_2},
-    {LICHEN,                    SURFACE,    70,     60,     0},
+//                                           tileType                 layer       start   decr    fl  txt  flare   fCol fRad  propTerrain subseqDF
+/* DF_POISON_GAS_CLOUD_POTION           */ {POISON_GAS,                GAS,        1000,   0,      0,  "", 0,  &poisonGasColor,4},
+/* DF_PARALYSIS_GAS_CLOUD_POTION        */ {PARALYSIS_GAS,             GAS,        1000,   0,      0,  "", 0,  &pink,4},
+/* DF_CONFUSION_GAS_CLOUD_POTION        */ {CONFUSION_GAS,             GAS,        1000,   0,      0,  "", 0,  &confusionGasColor, 4},
+/* DF_INCINERATION_POTION               */ {PLAIN_FIRE,                SURFACE,    100,    37,     0,  "", EXPLOSION_FLARE_LIGHT},
+/* DF_DARKNESS_POTION                   */ {DARKNESS_CLOUD,            GAS,        200,    0,      0},
+/* DF_HOLE_POTION                       */ {HOLE_EDGE,                 SURFACE,    300,    100,    0,  "", 0,  &darkBlue,3,0,          DF_HOLE_2},
+/* DF_LICHEN_PLANTED                    */ {LICHEN,                    SURFACE,    70,     60,     0},
 
     // other items
-    {PLAIN_FIRE,                SURFACE,    100,    45,     0,  "", 0,  &yellow,3},
+/* DF_ARMOR_IMMOLATION                  */ {PLAIN_FIRE,                SURFACE,    100,    45,     0,  "", 0,  &yellow,3},
 
     // machine components
 
     // commutation altars
-    {COMMUTATION_ALTAR_INERT,   DUNGEON,    0,      0,      0,  "the items on the two altars flash with a brilliant light!", SCROLL_ENCHANTMENT_LIGHT},
-    {PIPE_GLOWING,              SURFACE,    90,     60,     0},
-    {PIPE_INERT,                SURFACE,    0,      0,      0,  "", SCROLL_ENCHANTMENT_LIGHT},
+/* DF_ALTAR_COMMUTE                     */ {COMMUTATION_ALTAR_INERT,   DUNGEON,    0,      0,      0,  "the items on the two altars flash with a brilliant light!", SCROLL_ENCHANTMENT_LIGHT},
+/* DF_MAGIC_PIPING                      */ {PIPE_GLOWING,              SURFACE,    90,     60,     0},
+/* DF_INERT_PIPE                        */ {PIPE_INERT,                SURFACE,    0,      0,      0,  "", SCROLL_ENCHANTMENT_LIGHT},
 
     // resurrection altars
-    {RESURRECTION_ALTAR_INERT,  DUNGEON,    0,      0,      DFF_RESURRECT_ALLY, "An old friend emerges from a bloom of sacred light!", EMPOWERMENT_LIGHT},
-    {MACHINE_TRIGGER_FLOOR_REPEATING, LIQUID, 300,  100,    DFF_SUPERPRIORITY, "", 0, 0, 0, CARPET},
+/* DF_ALTAR_RESURRECT                   */ {RESURRECTION_ALTAR_INERT,  DUNGEON,    0,      0,      DFF_RESURRECT_ALLY, "An old friend emerges from a bloom of sacred light!", EMPOWERMENT_LIGHT},
+/* DF_MACHINE_FLOOR_TRIGGER_REPEATING   */ {MACHINE_TRIGGER_FLOOR_REPEATING, LIQUID, 300,  100,    DFF_SUPERPRIORITY, "", 0, 0, 0, CARPET},
 
     // sacrifice altars
-    {SACRIFICE_ALTAR,           DUNGEON,    0,      0,      0,  "a demonic presence whispers its demand: \"Bring to me the marked sacrifice!\""},
-    {SACRIFICE_LAVA,            DUNGEON,    0,      0,      0,  "demonic cackling echoes through the room as the altar plunges downward!"},
-    {ALTAR_CAGE_RETRACTABLE,    DUNGEON,    0,      0,      0},
+/* DF_SACRIFICE_ALTAR                   */ {SACRIFICE_ALTAR,           DUNGEON,    0,      0,      0,  "a demonic presence whispers its demand: \"Bring to me the marked sacrifice!\""},
+/* DF_SACRIFICE_COMPLETE                */ {SACRIFICE_LAVA,            DUNGEON,    0,      0,      0,  "demonic cackling echoes through the room as the altar plunges downward!"},
+/* DF_SACRIFICE_CAGE_ACTIVE             */ {ALTAR_CAGE_RETRACTABLE,    DUNGEON,    0,      0,      0},
 
     // coffin bursts open to reveal vampire:
-    {COFFIN_OPEN,               DUNGEON,    0,      0,      DFF_ACTIVATE_DORMANT_MONSTER,   "the coffin opens and a dark figure rises!", 0, &darkGray, 3},
-    {PLAIN_FIRE,                SURFACE,    0,      0,      DFF_ACTIVATE_DORMANT_MONSTER,   "as flames begin to lick the coffin, its tenant bursts forth!", 0, 0, 0, 0, DF_EMBERS_PATCH},
-    {MACHINE_TRIGGER_FLOOR,     DUNGEON,    200,    100,    0},
+//                                           tileType                 layer       start   decr    fl  txt  flare   fCol fRad  propTerrain subseqDF
+/* DF_COFFIN_BURSTS                     */ {COFFIN_OPEN,               DUNGEON,    0,      0,      DFF_ACTIVATE_DORMANT_MONSTER,   "the coffin opens and a dark figure rises!", 0, &darkGray, 3},
+/* DF_COFFIN_BURNS                      */ {PLAIN_FIRE,                SURFACE,    0,      0,      DFF_ACTIVATE_DORMANT_MONSTER,   "as flames begin to lick the coffin, its tenant bursts forth!", 0, 0, 0, 0, DF_EMBERS_PATCH},
+/* DF_TRIGGER_AREA                      */ {MACHINE_TRIGGER_FLOOR,     DUNGEON,    200,    100,    0},
 
     // throwing tutorial:
-    {ALTAR_INERT,               DUNGEON,    0,      0,      0,  "the cage lifts off of the altar.", GENERIC_FLASH_LIGHT},
-    {TRAP_DOOR,                 LIQUID,     225,    100,    (DFF_CLEAR_OTHER_TERRAIN | DFF_SUBSEQ_EVERYWHERE), "", 0, 0, 0, 0, DF_SHOW_TRAPDOOR_HALO},
-    {MACHINE_PRESSURE_PLATE_USED,DUNGEON,   0,      0,      0},
+/* DF_CAGE_DISAPPEARS                   */ {ALTAR_INERT,               DUNGEON,    0,      0,      0,  "the cage lifts off of the altar.", GENERIC_FLASH_LIGHT},
+/* DF_MEDIUM_HOLE                       */ {TRAP_DOOR,                 LIQUID,     225,    100,    (DFF_CLEAR_OTHER_TERRAIN | DFF_SUBSEQ_EVERYWHERE), "", 0, 0, 0, 0, DF_SHOW_TRAPDOOR_HALO},
+/* DF_MACHINE_PRESSURE_PLATE_USED       */ {MACHINE_PRESSURE_PLATE_USED,DUNGEON,   0,      0,      0},
 
     // rat trap:
-    {RAT_TRAP_WALL_CRACKING,    DUNGEON,    0,      0,      0,  "a scratching sound emanates from the nearby walls!", 0, 0, 0, 0, DF_RUBBLE},
+/* DF_WALL_CRACK                        */ {RAT_TRAP_WALL_CRACKING,    DUNGEON,    0,      0,      0,  "a scratching sound emanates from the nearby walls!", 0, 0, 0, 0, DF_RUBBLE},
 
     // wooden barricade at entrance:
-    {PLAIN_FIRE,                SURFACE,    0,      0,      0,  "flames quickly consume the wooden barricade."},
+/* DF_WOODEN_BARRICADE_BURN             */ {PLAIN_FIRE,                SURFACE,    0,      0,      0,  "flames quickly consume the wooden barricade."},
 
     // wooden barricade around altar:
-    {WOODEN_BARRICADE,          DUNGEON,    220,    100,    (DFF_TREAT_AS_BLOCKING | DFF_SUBSEQ_EVERYWHERE), "", 0, 0, 0, 0, DF_SMALL_DEAD_GRASS},
+/* DF_SURROUND_WOODEN_BARRICADE         */ {WOODEN_BARRICADE,          DUNGEON,    220,    100,    (DFF_TREAT_AS_BLOCKING | DFF_SUBSEQ_EVERYWHERE), "", 0, 0, 0, 0, DF_SMALL_DEAD_GRASS},
 
     // shallow water flood machine:
-    {MACHINE_FLOOD_WATER_SPREADING, LIQUID, 0,      0,      0,  "you hear a heavy click, and the nearby water begins flooding the area!"},
-    {SHALLOW_WATER,             LIQUID,     0,      0,      0},
-    {MACHINE_FLOOD_WATER_SPREADING,LIQUID,  100,    100,    0,  "", 0,  0,  0,      FLOOR_FLOODABLE,            DF_SHALLOW_WATER},
-    {MACHINE_FLOOD_WATER_DORMANT,LIQUID,    250,    100,    (DFF_TREAT_AS_BLOCKING), "", 0, 0, 0, 0,            DF_SPREADABLE_DEEP_WATER_POOL},
-    {DEEP_WATER,                LIQUID,     90,     100,    (DFF_CLEAR_OTHER_TERRAIN | DFF_PERMIT_BLOCKING)},
+/* DF_SPREADABLE_WATER                  */ {MACHINE_FLOOD_WATER_SPREADING, LIQUID, 0,      0,      0,  "you hear a heavy click, and the nearby water begins flooding the area!"},
+/* DF_SHALLOW_WATER                     */ {SHALLOW_WATER,             LIQUID,     0,      0,      0},
+/* DF_WATER_SPREADS                     */ {MACHINE_FLOOD_WATER_SPREADING,LIQUID,  100,    100,    0,  "", 0,  0,  0,      FLOOR_FLOODABLE,            DF_SHALLOW_WATER},
+/* DF_SPREADABLE_WATER_POOL             */ {MACHINE_FLOOD_WATER_DORMANT,LIQUID,    250,    100,    (DFF_TREAT_AS_BLOCKING), "", 0, 0, 0, 0,            DF_SPREADABLE_DEEP_WATER_POOL},
+/* DF_SPREADABLE_DEEP_WATER_POOL        */ {DEEP_WATER,                LIQUID,     90,     100,    (DFF_CLEAR_OTHER_TERRAIN | DFF_PERMIT_BLOCKING)},
 
     // unstable floor machine:
-    {MACHINE_COLLAPSE_EDGE_SPREADING,LIQUID,0,      0,      0,  "you hear a deep rumbling noise as the floor begins to collapse!"},
-    {CHASM,                     LIQUID,     0,      0,      DFF_CLEAR_OTHER_TERRAIN, "", 0, 0, 0, 0, DF_SHOW_TRAPDOOR_HALO},
-    {MACHINE_COLLAPSE_EDGE_SPREADING,LIQUID,100,    100,    0,  "", 0,  0,  0,  FLOOR_FLOODABLE,    DF_COLLAPSE},
-    {MACHINE_COLLAPSE_EDGE_DORMANT,LIQUID,  0,      0,      0},
+/* DF_SPREADABLE_COLLAPSE               */ {MACHINE_COLLAPSE_EDGE_SPREADING,LIQUID,0,      0,      0,  "you hear a deep rumbling noise as the floor begins to collapse!"},
+/* DF_COLLAPSE                          */ {CHASM,                     LIQUID,     0,      0,      DFF_CLEAR_OTHER_TERRAIN, "", 0, 0, 0, 0, DF_SHOW_TRAPDOOR_HALO},
+/* DF_COLLAPSE_SPREADS                  */ {MACHINE_COLLAPSE_EDGE_SPREADING,LIQUID,100,    100,    0,  "", 0,  0,  0,  FLOOR_FLOODABLE,    DF_COLLAPSE},
+/* DF_ADD_MACHINE_COLLAPSE_EDGE_DORMANT */ {MACHINE_COLLAPSE_EDGE_DORMANT,LIQUID,  0,      0,      0},
 
     // levitation bridge machine:
-    {CHASM_WITH_HIDDEN_BRIDGE_ACTIVE,LIQUID,100,    100,    0,  "", 0, 0,  0,  CHASM_WITH_HIDDEN_BRIDGE,  DF_BRIDGE_APPEARS},
-    {CHASM_WITH_HIDDEN_BRIDGE_ACTIVE,LIQUID,100,    100,    0,  "a stone bridge extends from the floor with a grinding sound.", 0, 0,  0,  CHASM_WITH_HIDDEN_BRIDGE,  DF_BRIDGE_APPEARS},
-    {STONE_BRIDGE,              LIQUID,     0,      0,      0},
-    {MACHINE_CHASM_EDGE,        LIQUID,     100,    100,    0},
+/* DF_BRIDGE_ACTIVATE                   */ {CHASM_WITH_HIDDEN_BRIDGE_ACTIVE,LIQUID,100,    100,    0,  "", 0, 0,  0,  CHASM_WITH_HIDDEN_BRIDGE,  DF_BRIDGE_APPEARS},
+/* DF_BRIDGE_ACTIVATE_ANNOUNCE          */ {CHASM_WITH_HIDDEN_BRIDGE_ACTIVE,LIQUID,100,    100,    0,  "a stone bridge extends from the floor with a grinding sound.", 0, 0,  0,  CHASM_WITH_HIDDEN_BRIDGE,  DF_BRIDGE_APPEARS},
+/* DF_BRIDGE_APPEARS                    */ {STONE_BRIDGE,              LIQUID,     0,      0,      0},
+/* DF_ADD_DORMANT_CHASM_HALO            */ {MACHINE_CHASM_EDGE,        LIQUID,     100,    100,    0},
 
     // retracting lava pool:
-    {LAVA_RETRACTABLE,          LIQUID,     100,    100,    0,  "", 0, 0,  0,  LAVA},
-    {LAVA_RETRACTING,           LIQUID,     0,      0,      0,  "hissing fills the air as the lava begins to cool."},
-    {OBSIDIAN,                  SURFACE,    0,      0,      0,  "", 0,  0,  0,      0,          DF_STEAM_ACCUMULATION},
+/* DF_LAVA_RETRACTABLE                  */ {LAVA_RETRACTABLE,          LIQUID,     100,    100,    0,  "", 0, 0,  0,  LAVA},
+/* DF_RETRACTING_LAVA                   */ {LAVA_RETRACTING,           LIQUID,     0,      0,      0,  "hissing fills the air as the lava begins to cool."},
+/* DF_OBSIDIAN_WITH_STEAM               */ {OBSIDIAN,                  SURFACE,    0,      0,      0,  "", 0,  0,  0,      0,          DF_STEAM_ACCUMULATION},
 
     // hidden poison vent machine:
-    {MACHINE_POISON_GAS_VENT_DORMANT,DUNGEON,0,     0,      0,  "you notice an inactive gas vent hidden in a crevice of the floor.", GENERIC_FLASH_LIGHT},
-    {MACHINE_POISON_GAS_VENT,   DUNGEON,    0,      0,      0,  "deadly purple gas starts wafting out of hidden vents in the floor!"},
-    {PORTCULLIS_CLOSED,         DUNGEON,    0,      0,      DFF_EVACUATE_CREATURES_FIRST,   "with a heavy mechanical sound, an iron portcullis falls from the ceiling!", GENERIC_FLASH_LIGHT},
-    {PORTCULLIS_DORMANT,        DUNGEON,    0,      0,      0,  "the portcullis slowly rises from the ground into a slot in the ceiling.", GENERIC_FLASH_LIGHT},
-    {POISON_GAS,                GAS,        25,     0,      0},
+//                                           tileType                 layer       start   decr    fl  txt  flare   fCol fRad  propTerrain subseqDF
+/* DF_SHOW_POISON_GAS_VENT              */ {MACHINE_POISON_GAS_VENT_DORMANT,DUNGEON,0,     0,      0,  "you notice an inactive gas vent hidden in a crevice of the floor.", GENERIC_FLASH_LIGHT},
+/* DF_POISON_GAS_VENT_OPEN              */ {MACHINE_POISON_GAS_VENT,   DUNGEON,    0,      0,      0,  "deadly purple gas starts wafting out of hidden vents in the floor!"},
+/* DF_ACTIVATE_PORTCULLIS               */ {PORTCULLIS_CLOSED,         DUNGEON,    0,      0,      DFF_EVACUATE_CREATURES_FIRST,   "with a heavy mechanical sound, an iron portcullis falls from the ceiling!", GENERIC_FLASH_LIGHT},
+/* DF_OPEN_PORTCULLIS                   */ {PORTCULLIS_DORMANT,        DUNGEON,    0,      0,      0,  "the portcullis slowly rises from the ground into a slot in the ceiling.", GENERIC_FLASH_LIGHT},
+/* DF_VENT_SPEW_POISON_GAS              */ {POISON_GAS,                GAS,        25,     0,      0},
 
     // hidden methane vent machine:
-    {MACHINE_METHANE_VENT_DORMANT,DUNGEON,0,        0,      0,  "you notice an inactive gas vent hidden in a crevice of the floor.", GENERIC_FLASH_LIGHT},
-    {MACHINE_METHANE_VENT,      DUNGEON,    0,      0,      0,  "explosive methane gas starts wafting out of hidden vents in the floor!", 0, 0, 0, 0, DF_VENT_SPEW_METHANE},
-    {METHANE_GAS,               GAS,        60,     0,      0},
-    {PILOT_LIGHT,               DUNGEON,    0,      0,      0,  "a torch falls from its mount and lies sputtering on the floor.", FALLEN_TORCH_FLASH_LIGHT},
+/* DF_SHOW_METHANE_VENT                 */ {MACHINE_METHANE_VENT_DORMANT,DUNGEON,0,        0,      0,  "you notice an inactive gas vent hidden in a crevice of the floor.", GENERIC_FLASH_LIGHT},
+/* DF_METHANE_VENT_OPEN                 */ {MACHINE_METHANE_VENT,      DUNGEON,    0,      0,      0,  "explosive methane gas starts wafting out of hidden vents in the floor!", 0, 0, 0, 0, DF_VENT_SPEW_METHANE},
+/* DF_VENT_SPEW_METHANE                 */ {METHANE_GAS,               GAS,        60,     0,      0},
+/* DF_PILOT_LIGHT                       */ {PILOT_LIGHT,               DUNGEON,    0,      0,      0,  "a torch falls from its mount and lies sputtering on the floor.", FALLEN_TORCH_FLASH_LIGHT},
 
     // paralysis trap:
-    {MACHINE_PARALYSIS_VENT,    DUNGEON,    0,      0,      0,  "you notice an inactive gas vent hidden in a crevice of the floor.", GENERIC_FLASH_LIGHT},
-    {PARALYSIS_GAS,             GAS,        350,    0,      0,  "paralytic gas sprays upward from hidden vents in the floor!", 0, 0, 0, 0, DF_REVEAL_PARALYSIS_VENT_SILENTLY},
-    {MACHINE_PARALYSIS_VENT,    DUNGEON,    0,      0,      0},
+/* DF_DISCOVER_PARALYSIS_VENT           */ {MACHINE_PARALYSIS_VENT,    DUNGEON,    0,      0,      0,  "you notice an inactive gas vent hidden in a crevice of the floor.", GENERIC_FLASH_LIGHT},
+/* DF_PARALYSIS_VENT_SPEW               */ {PARALYSIS_GAS,             GAS,        350,    0,      0,  "paralytic gas sprays upward from hidden vents in the floor!", 0, 0, 0, 0, DF_REVEAL_PARALYSIS_VENT_SILENTLY},
+/* DF_REVEAL_PARALYSIS_VENT_SILENTLY    */ {MACHINE_PARALYSIS_VENT,    DUNGEON,    0,      0,      0},
 
     // thematic dungeon:
-    {RED_BLOOD,                 SURFACE,    75,     25,     0},
+/* DF_AMBIENT_BLOOD                     */ {RED_BLOOD,                 SURFACE,    75,     25,     0},
 
     // statuary:
-    {STATUE_CRACKING,           DUNGEON,    0,      0,      0,  "cracks begin snaking across the marble surface of the statue!", 0, 0, 0, 0, DF_RUBBLE},
-    {RUBBLE,                    SURFACE,    120,    100,    DFF_ACTIVATE_DORMANT_MONSTER,   "the statue shatters!", 0, &darkGray, 3, 0, DF_RUBBLE},
+/* DF_CRACKING_STATUE                   */ {STATUE_CRACKING,           DUNGEON,    0,      0,      0,  "cracks begin snaking across the marble surface of the statue!", 0, 0, 0, 0, DF_RUBBLE},
+/* DF_STATUE_SHATTER                    */ {RUBBLE,                    SURFACE,    120,    100,    DFF_ACTIVATE_DORMANT_MONSTER,   "the statue shatters!", 0, &darkGray, 3, 0, DF_RUBBLE},
 
     // hidden turrets:
-    {WALL,                      DUNGEON,    0,      0,      DFF_ACTIVATE_DORMANT_MONSTER,   "you hear a click, and the stones in the wall shift to reveal turrets!", 0, 0, 0, 0, DF_RUBBLE},
+/* DF_TURRET_EMERGE                     */ {WALL,                      DUNGEON,    0,      0,      DFF_ACTIVATE_DORMANT_MONSTER,   "you hear a click, and the stones in the wall shift to reveal turrets!", 0, 0, 0, 0, DF_RUBBLE},
 
     // worm tunnels:
-    {WORM_TUNNEL_MARKER_DORMANT,LIQUID,     5,      5,      0,  "", 0,  0,  GRANITE},
-    {WORM_TUNNEL_MARKER_ACTIVE, LIQUID,     0,      0,      0},
-    {FLOOR,                     DUNGEON,    0,      0,      (DFF_SUPERPRIORITY | DFF_ACTIVATE_DORMANT_MONSTER),  "", 0, 0,  0,  0,  DF_TUNNELIZE},
+/* DF_WORM_TUNNEL_MARKER_DORMANT        */ {WORM_TUNNEL_MARKER_DORMANT,LIQUID,     5,      5,      0,  "", 0,  0,  GRANITE},
+/* DF_WORM_TUNNEL_MARKER_ACTIVE         */ {WORM_TUNNEL_MARKER_ACTIVE, LIQUID,     0,      0,      0},
+/* DF_GRANITE_CRUMBLES                  */ {FLOOR,                     DUNGEON,    0,      0,      (DFF_SUPERPRIORITY | DFF_ACTIVATE_DORMANT_MONSTER),  "", 0, 0,  0,  0,  DF_TUNNELIZE},
 
     // haunted room:
-    {DARK_FLOOR_DARKENING,      DUNGEON,    0,      0,      0,  "the light in the room flickers and you feel a chill in the air."},
-    {DARK_FLOOR,                DUNGEON,    0,      0,      DFF_ACTIVATE_DORMANT_MONSTER,   "", 0, 0, 0, 0, DF_ECTOPLASM_DROPLET},
-    {HAUNTED_TORCH_TRANSITIONING,DUNGEON,   0,      0,      0},
-    {HAUNTED_TORCH,             DUNGEON,    0,      0,      0},
+/* DF_DARKENING_FLOOR                   */ {DARK_FLOOR_DARKENING,      DUNGEON,    0,      0,      0,  "the light in the room flickers and you feel a chill in the air."},
+/* DF_DARK_FLOOR                        */ {DARK_FLOOR,                DUNGEON,    0,      0,      DFF_ACTIVATE_DORMANT_MONSTER,   "", 0, 0, 0, 0, DF_ECTOPLASM_DROPLET},
+/* DF_HAUNTED_TORCH_TRANSITION          */ {HAUNTED_TORCH_TRANSITIONING,DUNGEON,   0,      0,      0},
+/* DF_HAUNTED_TORCH                     */ {HAUNTED_TORCH,             DUNGEON,    0,      0,      0},
 
     // mud pit:
-    {MACHINE_MUD_DORMANT,       LIQUID,     100,    100,    0},
-    {MUD,                       LIQUID,     0,      0,      DFF_ACTIVATE_DORMANT_MONSTER,   "across the bog, bubbles rise ominously from the mud."},
+//                                           tileType                 layer       start   decr    fl  txt  flare   fCol fRad  propTerrain subseqDF
+/* DF_MUD_DORMANT                       */ {MACHINE_MUD_DORMANT,       LIQUID,     100,    100,    0},
+/* DF_MUD_ACTIVATE                      */ {MUD,                       LIQUID,     0,      0,      DFF_ACTIVATE_DORMANT_MONSTER,   "across the bog, bubbles rise ominously from the mud."},
 
     // electric crystals:
-    {ELECTRIC_CRYSTAL_ON,       DUNGEON,    0,      0,      0, "the crystal absorbs the electricity and begins to glow.", CHARGE_FLASH_LIGHT},
-    {WALL,                      DUNGEON,    0,      0,      DFF_ACTIVATE_DORMANT_MONSTER,   "the wall above the lever shifts to reveal a spark turret!"},
+/* DF_ELECTRIC_CRYSTAL_ON               */ {ELECTRIC_CRYSTAL_ON,       DUNGEON,    0,      0,      0, "the crystal absorbs the electricity and begins to glow.", CHARGE_FLASH_LIGHT},
+/* DF_TURRET_LEVER                      */ {WALL,                      DUNGEON,    0,      0,      DFF_ACTIVATE_DORMANT_MONSTER,   "the wall above the lever shifts to reveal a spark turret!"},
 
     // idyll:
-    {SHALLOW_WATER,             LIQUID,     150,    100,    (DFF_PERMIT_BLOCKING)},
-    {DEEP_WATER,                LIQUID,     90,     100,    (DFF_TREAT_AS_BLOCKING | DFF_CLEAR_OTHER_TERRAIN | DFF_SUBSEQ_EVERYWHERE), "", 0, 0, 0, 0, DF_SHALLOW_WATER_POOL},
+/* DF_SHALLOW_WATER_POOL                */ {SHALLOW_WATER,             LIQUID,     150,    100,    (DFF_PERMIT_BLOCKING)},
+/* DF_DEEP_WATER_POOL                   */ {DEEP_WATER,                LIQUID,     90,     100,    (DFF_TREAT_AS_BLOCKING | DFF_CLEAR_OTHER_TERRAIN | DFF_SUBSEQ_EVERYWHERE), "", 0, 0, 0, 0, DF_SHALLOW_WATER_POOL},
 
     // swamp:
-    {SHALLOW_WATER,             LIQUID,     30,     100,    0},
-    {GRAY_FUNGUS,               SURFACE,    80,     50,     0,  "", 0, 0, 0, 0, DF_SWAMP_MUD},
-    {MUD,                       LIQUID,     75,     5,      0,  "", 0, 0, 0, 0, DF_SWAMP_WATER},
+/* DF_SWAMP_WATER                       */ {SHALLOW_WATER,             LIQUID,     30,     100,    0},
+/* DF_SWAMP                             */ {GRAY_FUNGUS,               SURFACE,    80,     50,     0,  "", 0, 0, 0, 0, DF_SWAMP_MUD},
+/* DF_SWAMP_MUD                         */ {MUD,                       LIQUID,     75,     5,      0,  "", 0, 0, 0, 0, DF_SWAMP_WATER},
 
     // camp:
-    {HAY,                       SURFACE,    90,     87,     0},
-    {JUNK,                      SURFACE,    20,     20,     0},
+/* DF_HAY                               */ {HAY,                       SURFACE,    90,     87,     0},
+/* DF_JUNK                              */ {JUNK,                      SURFACE,    20,     20,     0},
 
     // remnants:
-    {CARPET,                    DUNGEON,    110,    20,     DFF_SUBSEQ_EVERYWHERE,  "", 0, 0, 0, 0, DF_REMNANT_ASH},
-    {BURNED_CARPET,             SURFACE,    120,    100,    0},
+/* DF_REMNANT                           */ {CARPET,                    DUNGEON,    110,    20,     DFF_SUBSEQ_EVERYWHERE,  "", 0, 0, 0, 0, DF_REMNANT_ASH},
+/* DF_REMNANT_ASH                       */ {BURNED_CARPET,             SURFACE,    120,    100,    0},
 
     // chasm catwalk:
-    {CHASM,                     LIQUID,     0,      0,      DFF_CLEAR_OTHER_TERRAIN, "", 0, 0, 0, 0, DF_SHOW_TRAPDOOR_HALO},
-    {STONE_BRIDGE,              LIQUID,     0,      0,      DFF_CLEAR_OTHER_TERRAIN},
+/* DF_CHASM_HOLE                        */ {CHASM,                     LIQUID,     0,      0,      DFF_CLEAR_OTHER_TERRAIN, "", 0, 0, 0, 0, DF_SHOW_TRAPDOOR_HALO},
+/* DF_CATWALK_BRIDGE                    */ {STONE_BRIDGE,              LIQUID,     0,      0,      DFF_CLEAR_OTHER_TERRAIN},
 
     // lake catwalk:
-    {DEEP_WATER,                LIQUID,     0,      0,      DFF_CLEAR_OTHER_TERRAIN, "", 0, 0, 0, 0, DF_LAKE_HALO},
-    {SHALLOW_WATER,             LIQUID,     160,    100,    0},
+/* DF_LAKE_CELL                         */ {DEEP_WATER,                LIQUID,     0,      0,      DFF_CLEAR_OTHER_TERRAIN, "", 0, 0, 0, 0, DF_LAKE_HALO},
+/* DF_LAKE_HALO                         */ {SHALLOW_WATER,             LIQUID,     160,    100,    0},
 
     // worms pop out of walls:
-    {RUBBLE,                    SURFACE,    120,    100,    DFF_ACTIVATE_DORMANT_MONSTER,   "the nearby wall explodes in a shower of stone fragments!", 0, &darkGray, 3, 0, DF_RUBBLE},
+/* DF_WALL_SHATTER                      */ {RUBBLE,                    SURFACE,    120,    100,    DFF_ACTIVATE_DORMANT_MONSTER,   "the nearby wall explodes in a shower of stone fragments!", 0, &darkGray, 3, 0, DF_RUBBLE},
 
     // monster cages open:
-    {MONSTER_CAGE_OPEN,         DUNGEON,    0,      0,      0},
+/* DF_MONSTER_CAGE_OPENS                */ {MONSTER_CAGE_OPEN,         DUNGEON,    0,      0,      0},
 
     // goblin warren:
-    {STENCH_SMOKE_GAS,          GAS,        50,     0,      0, "", 0, 0, 0, 0, DF_PLAIN_FIRE},
-    {STENCH_SMOKE_GAS,          GAS,        50,     0,      0, "", 0, 0, 0, 0, DF_EMBERS},
+/* DF_STENCH_BURN                       */ {STENCH_SMOKE_GAS,          GAS,        50,     0,      0, "", 0, 0, 0, 0, DF_PLAIN_FIRE},
+/* DF_STENCH_SMOLDER                    */ {STENCH_SMOKE_GAS,          GAS,        50,     0,      0, "", 0, 0, 0, 0, DF_EMBERS},
 };
 
 const dungeonProfile dungeonProfileCatalog[NUMBER_DUNGEON_PROFILES] = {
@@ -1001,146 +1010,89 @@ const lightSource lightCatalog[NUMBER_LIGHT_KINDS] = {
     {&sacrificeTargetColor, {800, 1200, 1},          0,      true},      // demonic statue light
 };
 
+// Convenience definitions to shorten the table width
+static const enum monsterBehaviorFlags INAN_SLEEP_NEG   = MONST_INANIMATE | MONST_NEVER_SLEEPS | MONST_DIES_IF_NEGATED;
+static const enum monsterBehaviorFlags IMMUNE_FIRE_WEAP = MONST_IMMUNE_TO_WEAPONS | MONST_IMMUNE_TO_FIRE;
+static const enum monsterBehaviorFlags INAN_SLEEP_IMOBL = MONST_NEVER_SLEEPS | MONST_IMMOBILE | MONST_INANIMATE;
+static const enum monsterBehaviorFlags HUNT_STAIR_TURN_ABILITY = MONST_ALWAYS_HUNTING | MONST_WILL_NOT_USE_STAIRS | MONST_GETS_TURN_ON_ACTIVATION | MONST_ALWAYS_USE_ABILITY;
+
 // Defines all creatures, which include monsters and the player:
 // This cannot be const, since we set monsterIDs
 creatureType monsterCatalog[NUMBER_MONSTER_KINDS] = {
-    //  name            ch      color           HP      def     acc     damage          reg move    attack  blood           light isLarge     DFChance DFType         bolts       behaviorF, abilityF
-    {0, "you",  G_PLAYER,       &playerInLightColor,30, 0,      100,    {1, 2, 1},      20, 100,    100,    DF_RED_BLOOD,   0,    false,      0,      0,              {0},
-        (MONST_MALE | MONST_FEMALE)},
-
-    {0, "rat",          G_RAT,    &gray,          6,      0,      80,     {1, 3, 1},      20, 100,    100,    DF_RED_BLOOD,   0,    false,      1,      DF_URINE,       {0}},
-    {0, "kobold",       G_KOBOLD,    &goblinColor,   7,      0,      80,     {1, 4, 1},      20, 100,    100,    DF_RED_BLOOD,   0,    false,      0,      0,              {0}},
-    {0, "jackal",       G_JACKAL,    &jackalColor,   8,      0,      70,     {2, 4, 1},      20, 50,     100,    DF_RED_BLOOD,   0,    false,      1,      DF_URINE,              {0}},
-    {0, "eel",          G_EEL,    &eelColor,      18,     27,     100,    {3, 7, 2},      5,  50,     100,    0,              0,    false,      0,      0,              {0},
-        (MONST_RESTRICTED_TO_LIQUID | MONST_IMMUNE_TO_WATER | MONST_SUBMERGES | MONST_FLITS | MONST_NEVER_SLEEPS)},
-    {0, "monkey",       G_MONKEY,    &ogreColor,     12,     17,     100,    {1, 3, 1},      20, 100,    100,    DF_RED_BLOOD,   0,    false,      1,      DF_URINE,       {0},
-        (0), (MA_HIT_STEAL_FLEE)},
-    {0, "bloat",        G_BLOAT,    &poisonGasColor,4,      0,      100,    {0, 0, 0},      5,  100,    100,    DF_PURPLE_BLOOD,0,    false,      0,      DF_BLOAT_DEATH, {0},
-        (MONST_FLIES | MONST_FLITS), (MA_KAMIKAZE | MA_DF_ON_DEATH)},
-    {0, "pit bloat",    G_BLOAT,    &lightBlue,     4,      0,      100,    {0, 0, 0},      5,  100,    100,    DF_PURPLE_BLOOD,0,    false,      0,      DF_HOLE_POTION, {0},
-        (MONST_FLIES | MONST_FLITS), (MA_KAMIKAZE | MA_DF_ON_DEATH)},
-    {0, "goblin",       G_GOBLIN,    &goblinColor,   15,     10,     70,     {2, 5, 1},      20, 100,    100,    DF_RED_BLOOD,   0,    false,      0,      0,              {0},
-        (0),  (MA_ATTACKS_PENETRATE | MA_AVOID_CORRIDORS)},
-    {0, "goblin conjurer",G_GOBLIN_MAGIC,  &goblinConjurerColor, 10,10,    70,     {2, 4, 1},      20, 100,    100,    DF_RED_BLOOD,   0,    false,      0,      0,              {0},
-        (MONST_MAINTAINS_DISTANCE | MONST_CAST_SPELLS_SLOWLY | MONST_CARRY_ITEM_25), (MA_CAST_SUMMON | MA_AVOID_CORRIDORS)},
-    {0, "goblin mystic",G_GOBLIN_MAGIC,    &goblinMysticColor, 10, 10,     70,     {2, 4, 1},      20, 100,    100,    DF_RED_BLOOD,   0,    false,      0,      0,              {BOLT_SHIELDING},
-        (MONST_MAINTAINS_DISTANCE | MONST_CARRY_ITEM_25), (MA_AVOID_CORRIDORS)},
-    {0, "goblin totem", G_TOTEM, &orange,    30,     0,      0,      {0, 0, 0},      0,  100,    300,    DF_RUBBLE_BLOOD,IMP_LIGHT,    false,0,    0,              {BOLT_HASTE, BOLT_SPARK},
-        (MONST_IMMUNE_TO_WEBS | MONST_NEVER_SLEEPS | MONST_IMMOBILE | MONST_INANIMATE | MONST_WILL_NOT_USE_STAIRS), (0)},
-    {0, "pink jelly",   G_JELLY,    &pinkJellyColor,50,     0,      85,     {1, 3, 1},      0,  100,    100,    DF_PURPLE_BLOOD,0,    true,       0,      0,              {0},
-        (MONST_NEVER_SLEEPS), (MA_CLONE_SELF_ON_DEFEND)},
-    {0, "toad",         G_TOAD,    &toadColor,     18,     0,      90,     {1, 4, 1},      10, 100,    100,    DF_GREEN_BLOOD, 0,    false,      0,      0,              {0},
-        (0), (MA_HIT_HALLUCINATE)},
-    {0, "vampire bat",  G_BAT,    &gray,          18,     25,     100,    {2, 6, 1},      20, 50,     100,    DF_RED_BLOOD,   0,    false,      0,      0,              {0},
-        (MONST_FLIES | MONST_FLITS), (MA_TRANSFERENCE)},
-    {0, "arrow turret", G_TURRET,&black,     30,     0,      90,     {2, 6, 1},      0,  100,    250,    0,              0,    false,      0,      0,              {BOLT_DISTANCE_ATTACK},
-        (MONST_TURRET), (0)},
-    {0, "acid mound",   G_MOUND,    &acidBackColor, 15,     10,     70,     {1, 3, 1},      5,  100,    100,    DF_ACID_BLOOD,  0,    false,      0,      0,              {0},
-        (MONST_DEFEND_DEGRADE_WEAPON), (MA_HIT_DEGRADE_ARMOR)},
-    {0, "centipede",    G_CENTIPEDE,    &centipedeColor,20,     20,     80,     {4, 12, 1},     20, 100,    100,    DF_GREEN_BLOOD, 0,    false,      0,      0,              {0},
-        (0), (MA_CAUSES_WEAKNESS)},
-    {0, "ogre",         G_OGRE,    &ogreColor,     55,     60,     125,    {9, 13, 2},     20, 100,    200,    DF_RED_BLOOD,   0,    true,       0,      0,              {0},
-        (MONST_MALE | MONST_FEMALE), (MA_AVOID_CORRIDORS | MA_ATTACKS_STAGGER)},
-    {0, "bog monster",  G_BOG_MONSTER,    &krakenColor,   55,     60,     5000,   {3, 4, 1},      3,  200,    100,    0,              0,    true,       0,      0,              {0},
-        (MONST_RESTRICTED_TO_LIQUID | MONST_SUBMERGES | MONST_FLITS | MONST_FLEES_NEAR_DEATH), (MA_SEIZES)},
-    {0, "ogre totem",   G_TOTEM, &green,     70,     0,      0,      {0, 0, 0},      0,  100,    400,    DF_RUBBLE_BLOOD,LICH_LIGHT,    false,0,   0,              {BOLT_HEALING, BOLT_SLOW_2},
-        (MONST_IMMUNE_TO_WEBS | MONST_NEVER_SLEEPS | MONST_IMMOBILE | MONST_INANIMATE | MONST_WILL_NOT_USE_STAIRS), (0)},
-    {0, "spider",       G_SPIDER,    &white,         20,     70,     90,     {3, 4, 2},      20, 100,    200,    DF_GREEN_BLOOD, 0,    false,      0,      0,              {BOLT_SPIDERWEB},
-        (MONST_IMMUNE_TO_WEBS | MONST_CAST_SPELLS_SLOWLY | MONST_ALWAYS_USE_ABILITY), (MA_POISONS)},
-    {0, "spark turret", G_TURRET, &lightningColor,80,0,      100,    {0, 0, 0},      0,  100,    150,    0,              SPARK_TURRET_LIGHT,    false, 0,  0,      {BOLT_SPARK},
-        (MONST_TURRET), (0)},
-    {0, "wisp",         G_WISP,    &wispLightColor,10,     90,     100,    {0, 0, 0},      5,  100,    100,    DF_ASH_BLOOD,   WISP_LIGHT,    false, 0,  0,              {0},
-        (MONST_IMMUNE_TO_FIRE | MONST_FLIES | MONST_FLITS | MONST_NEVER_SLEEPS | MONST_FIERY | MONST_DIES_IF_NEGATED), (MA_HIT_BURN)},
-    {0, "wraith",       G_WRAITH,    &wraithColor,   50,     60,     120,    {6, 13, 2},     5,  50,     100,    DF_GREEN_BLOOD, 0,    true,       0,      0,              {0},
-        (MONST_FLEES_NEAR_DEATH)},
-    {0, "zombie",       G_ZOMBIE,    &vomitColor,    80,     0,      120,    {7, 12, 1},     0,  100,    100,    DF_ROT_GAS_BLOOD,0,    true,      100,    DF_ROT_GAS_PUFF, {0}},
-    {0, "troll",        G_TROLL,    &trollColor,    65,     70,     125,    {10, 15, 3},    1,  100,    100,    DF_RED_BLOOD,   0,    true,       0,      0,              {0},
-        (MONST_MALE | MONST_FEMALE)},
-    {0, "ogre shaman",  G_OGRE_MAGIC,    &green,         45,     40,     100,    {5, 9, 1},      20, 100,    200,    DF_RED_BLOOD,   0,    true,       0,      0,              {BOLT_HASTE, BOLT_SPARK},
-        (MONST_MAINTAINS_DISTANCE | MONST_CAST_SPELLS_SLOWLY | MONST_MALE | MONST_FEMALE), (MA_CAST_SUMMON | MA_AVOID_CORRIDORS)},
-    {0, "naga",         G_NAGA,    &trollColor,    75,     70,     150,    {7, 11, 4},     10, 100,    100,    DF_GREEN_BLOOD, 0,    true,       100,    DF_PUDDLE,      {0},
-        (MONST_IMMUNE_TO_WATER | MONST_SUBMERGES | MONST_NEVER_SLEEPS | MONST_FEMALE), (MA_ATTACKS_ALL_ADJACENT)},
-    {0, "salamander",   G_SALAMANDER,    &salamanderColor,60,    70,     150,    {5, 11, 3},     10, 100,    100,    DF_ASH_BLOOD,   SALAMANDER_LIGHT,    true,  100, DF_SALAMANDER_FLAME, {0},
-        (MONST_IMMUNE_TO_FIRE | MONST_SUBMERGES | MONST_NEVER_SLEEPS | MONST_FIERY | MONST_MALE), (MA_ATTACKS_EXTEND)},
-    {0, "explosive bloat",G_BLOAT,  &orange,        10,     0,      100,    {0, 0, 0},      5,  100,    100,    DF_RED_BLOOD,   EXPLOSIVE_BLOAT_LIGHT,    false,0, DF_BLOAT_EXPLOSION, {0},
-        (MONST_FLIES | MONST_FLITS), (MA_KAMIKAZE | MA_DF_ON_DEATH)},
-    {0, "dar blademaster",G_DAR_BLADEMASTER,  &purple,        35,     70,     160,    {5, 9, 2},      20, 100,    100,    DF_RED_BLOOD,   0,    false,      0,      0,              {BOLT_BLINKING},
-        (MONST_CARRY_ITEM_25 | MONST_MALE | MONST_FEMALE), (MA_AVOID_CORRIDORS)},
-    {0, "dar priestess", G_DAR_PRIESTESS,   &darPriestessColor,20,  60,     100,    {2, 5, 1},      20, 100,    100,    DF_RED_BLOOD,   0,    false,      0,      0,              {BOLT_NEGATION, BOLT_HEALING, BOLT_HASTE, BOLT_SPARK},
-        (MONST_MAINTAINS_DISTANCE | MONST_CARRY_ITEM_25 | MONST_FEMALE), (MA_AVOID_CORRIDORS)},
-    {0, "dar battlemage",G_DAR_BATTLEMAGE,   &darMageColor,  20,     60,     100,    {1, 3, 1},      20, 100,    100,    DF_RED_BLOOD,   0,    false,      0,      0,              {BOLT_FIRE, BOLT_SLOW_2, BOLT_DISCORD},
-        (MONST_MAINTAINS_DISTANCE | MONST_CARRY_ITEM_25 | MONST_MALE | MONST_FEMALE), (MA_AVOID_CORRIDORS)},
-    {0, "acidic jelly", G_JELLY,    &acidBackColor, 60,     0,      115,    {2, 6, 1},      0,  100,    100,    DF_ACID_BLOOD,  0,    true,       0,      0,              {0},
-        (MONST_DEFEND_DEGRADE_WEAPON), (MA_HIT_DEGRADE_ARMOR | MA_CLONE_SELF_ON_DEFEND)},
-    {0, "centaur",      G_CENTAUR,    &tanColor,      35,     50,     175,    {4, 8, 2},      20, 50,     100,    DF_RED_BLOOD,   0,    true,       0,      0,              {BOLT_DISTANCE_ATTACK},
-        (MONST_MAINTAINS_DISTANCE | MONST_MALE), (0)},
-    {0, "underworm",    G_UNDERWORM,    &wormColor,     80,     40,     160,    {18, 22, 2},    3,  150,    200,    DF_WORM_BLOOD,  0,    true,       0,      0,              {0},
-        (MONST_NEVER_SLEEPS)},
-    {0, "sentinel",     G_GUARDIAN, &sentinelColor, 50,0,      0,      {0, 0, 0},      0,  100,    175,    DF_RUBBLE_BLOOD,SENTINEL_LIGHT,    false,0,0,             {BOLT_HEALING, BOLT_SPARK},
-        (MONST_TURRET | MONST_CAST_SPELLS_SLOWLY | MONST_DIES_IF_NEGATED), (0)},
-    {0, "dart turret", G_TURRET, &centipedeColor,20, 0,      140,    {1, 2, 1},      0,  100,    250,    0,              0,    false,      0,      0,              {BOLT_POISON_DART},
-        (MONST_TURRET), (MA_CAUSES_WEAKNESS)},
-    {0, "kraken",       G_KRAKEN,    &krakenColor,   120,    0,      150,    {15, 20, 3},    1,  50,     100,    0,              0,    true,       0,      0,              {0},
-        (MONST_RESTRICTED_TO_LIQUID | MONST_IMMUNE_TO_WATER | MONST_SUBMERGES | MONST_FLITS | MONST_NEVER_SLEEPS | MONST_FLEES_NEAR_DEATH), (MA_SEIZES)},
-    {0, "lich",         G_LICH,    &white,         35,     80,     175,    {2, 6, 1},      0,  100,    100,    DF_ASH_BLOOD,   LICH_LIGHT,    true,  0,  0,              {BOLT_FIRE},
-        (MONST_MAINTAINS_DISTANCE | MONST_CARRY_ITEM_25 | MONST_NO_POLYMORPH), (MA_CAST_SUMMON)},
-    {0, "phylactery",   G_EGG,&lichLightColor,30,    0,      0,      {0, 0, 0},      0,  100,    150,    DF_RUBBLE_BLOOD,LICH_LIGHT,    false, 0,  0,              {0},
-        (MONST_IMMUNE_TO_WEBS | MONST_NEVER_SLEEPS | MONST_IMMOBILE | MONST_INANIMATE | MONST_ALWAYS_HUNTING | MONST_WILL_NOT_USE_STAIRS | MONST_DIES_IF_NEGATED), (MA_CAST_SUMMON | MA_ENTER_SUMMONS)},
-    {0, "pixie",        G_PIXIE,    &pixieColor,    10,     90,     100,    {1, 3, 1},      20, 50,     100,    DF_GREEN_BLOOD, PIXIE_LIGHT,    false, 0, 0,              {BOLT_NEGATION, BOLT_SLOW_2, BOLT_DISCORD, BOLT_SPARK},
-        (MONST_MAINTAINS_DISTANCE | MONST_FLIES | MONST_FLITS | MONST_MALE | MONST_FEMALE), (0)},
-    {0, "phantom",      G_PHANTOM,    &ectoplasmColor,35,     70,     160,    {12, 18, 4},    0,  50,     200,    DF_ECTOPLASM_BLOOD, 0,    true,   2,      DF_ECTOPLASM_DROPLET, {0},
-        (MONST_INVISIBLE | MONST_FLITS | MONST_FLIES | MONST_IMMUNE_TO_WEBS)},
-    {0, "flame turret", G_TURRET, &lavaForeColor,40, 0,      150,    {0, 0, 0},      0,  100,    250,    0,              LAVA_LIGHT,    false, 0,  0,              {BOLT_FIRE},
-        (MONST_TURRET), (0)},
-    {0, "imp",          G_IMP,    &pink,          35,     90,     225,    {4, 9, 2},      10, 100,    100,    DF_GREEN_BLOOD, IMP_LIGHT,    false,  0,  0,              {BOLT_BLINKING},
-        (0), (MA_HIT_STEAL_FLEE)},
-    {0, "fury",         G_FURY,    &darkRed,       19,     90,     200,    {6, 11, 4},     20, 50,     100,    DF_RED_BLOOD,   0,    false,      0,      0,              {0},
-        (MONST_NEVER_SLEEPS | MONST_FLIES)},
-    {0, "revenant",     G_REVENANT,    &ectoplasmColor,30,     0,      200,    {15, 20, 5},    0,  100,    100,    DF_ECTOPLASM_BLOOD, 0,    true,   0,      0,              {0},
-        (MONST_IMMUNE_TO_WEAPONS)},
-    {0, "tentacle horror",G_TENTACLE_HORROR,  &centipedeColor,120,    95,     225,    {25, 35, 3},    1,  100,    100,    DF_PURPLE_BLOOD,0,    true,       0,      0,              {0}},
-    {0, "golem",        G_GOLEM,    &gray,          400,    70,     225,    {4, 8, 1},      0,  100,    100,    DF_RUBBLE_BLOOD,0,    true,       0,      0,              {0},
-        (MONST_REFLECT_50 | MONST_DIES_IF_NEGATED)},
-    {0, "dragon",       G_DRAGON,    &dragonColor,   150,    90,     250,    {25, 50, 4},    20, 50,     200,    DF_GREEN_BLOOD, 0,    true,       0,      0,              {BOLT_DRAGONFIRE},
-        (MONST_IMMUNE_TO_FIRE | MONST_CARRY_ITEM_100), (MA_ATTACKS_ALL_ADJACENT)},
+//                             name                  ch                  color             HP   def   acc     damage          reg move    attack  blood              light              isLarge  DFChance DFType              bolts                                                     behaviorF,                                                                                                                                  abilityF
+/* MK_YOU              */ {0, "you",              G_PLAYER,          &playerInLightColor,  30,   0,   100,    {1, 2, 1},      20, 100,    100,    DF_RED_BLOOD,       0,                    false, 0,   0,                     {0},                                                    (MONST_MALE | MONST_FEMALE)},
+/* MK_RAT              */ {0, "rat",              G_RAT,             &gray,                6,    0,   80,     {1, 3, 1},      20, 100,    100,    DF_RED_BLOOD,       0,                    false, 1,   DF_URINE,              {0}},
+/* MK_KOBOLD           */ {0, "kobold",           G_KOBOLD,          &goblinColor,         7,    0,   80,     {1, 4, 1},      20, 100,    100,    DF_RED_BLOOD,       0,                    false, 0,   0,                     {0}},
+/* MK_JACKAL           */ {0, "jackal",           G_JACKAL,          &jackalColor,         8,    0,   70,     {2, 4, 1},      20, 50,     100,    DF_RED_BLOOD,       0,                    false, 1,   DF_URINE,              {0}},
+/* MK_EEL              */ {0, "eel",              G_EEL,             &eelColor,            18,   27,  100,    {3, 7, 2},      5,  50,     100,    0,                  0,                    false, 0,   0,                     {0},                                                    (MONST_RESTRICTED_TO_LIQUID | MONST_IMMUNE_TO_WATER | MONST_SUBMERGES | MONST_FLITS | MONST_NEVER_SLEEPS)},
+/* MK_MONKEY           */ {0, "monkey",           G_MONKEY,          &ogreColor,           12,   17,  100,    {1, 3, 1},      20, 100,    100,    DF_RED_BLOOD,       0,                    false, 1,   DF_URINE,              {0},                                                    (0),                                                                                                                                         (MA_HIT_STEAL_FLEE)},
+/* MK_BLOAT            */ {0, "bloat",            G_BLOAT,           &poisonGasColor,      4,    0,   100,    {0, 0, 0},      5,  100,    100,    DF_PURPLE_BLOOD,    0,                    false, 0,   DF_BLOAT_DEATH,        {0},                                                    (MONST_FLIES | MONST_FLITS),                                                                                                                 (MA_KAMIKAZE | MA_DF_ON_DEATH)},
+/* MK_PIT_BLOAT        */ {0, "pit bloat",        G_BLOAT,           &lightBlue,           4,    0,   100,    {0, 0, 0},      5,  100,    100,    DF_PURPLE_BLOOD,    0,                    false, 0,   DF_HOLE_POTION,        {0},                                                    (MONST_FLIES | MONST_FLITS),                                                                                                                 (MA_KAMIKAZE | MA_DF_ON_DEATH)},
+/* MK_GOBLIN           */ {0, "goblin",           G_GOBLIN,          &goblinColor,         15,   10,  70,     {2, 5, 1},      20, 100,    100,    DF_RED_BLOOD,       0,                    false, 0,   0,                     {0},                                                    (0),                                                                                                                                         (MA_ATTACKS_PENETRATE | MA_AVOID_CORRIDORS)},
+/* MK_GOBLIN_CONJURER  */ {0, "goblin conjurer",  G_GOBLIN_MAGIC,    &goblinConjurerColor, 10,   10,  70,     {2, 4, 1},      20, 100,    100,    DF_RED_BLOOD,       0,                    false, 0,   0,                     {0},                                                    (MONST_MAINTAINS_DISTANCE | MONST_CAST_SPELLS_SLOWLY | MONST_CARRY_ITEM_25),                                                                 (MA_CAST_SUMMON | MA_AVOID_CORRIDORS)},
+/* MK_GOBLIN_MYSTIC    */ {0, "goblin mystic",    G_GOBLIN_MAGIC,    &goblinMysticColor,   10,   10,  70,     {2, 4, 1},      20, 100,    100,    DF_RED_BLOOD,       0,                    false, 0,   0,                     {BOLT_SHIELDING},                                       (MONST_MAINTAINS_DISTANCE | MONST_CARRY_ITEM_25),                                                                                            (MA_AVOID_CORRIDORS)},
+/* MK_GOBLIN_TOTEM     */ {0, "goblin totem",     G_TOTEM,           &orange,              30,   0,   0,      {0, 0, 0},      0,  100,    300,    DF_RUBBLE_BLOOD,    IMP_LIGHT,            false, 0,   0,                     {BOLT_HASTE, BOLT_SPARK},                               (MONST_IMMUNE_TO_WEBS | MONST_NEVER_SLEEPS | MONST_IMMOBILE | MONST_INANIMATE | MONST_WILL_NOT_USE_STAIRS)},
+/* MK_PINK_JELLY       */ {0, "pink jelly",       G_JELLY,           &pinkJellyColor,      50,   0,   85,     {1, 3, 1},      0,  100,    100,    DF_PURPLE_BLOOD,    0,                    true,  0,   0,                     {0},                                                    (MONST_NEVER_SLEEPS),                                                                                                                        (MA_CLONE_SELF_ON_DEFEND)},
+/* MK_TOAD             */ {0, "toad",             G_TOAD,            &toadColor,           18,   0,   90,     {1, 4, 1},      10, 100,    100,    DF_GREEN_BLOOD,     0,                    false, 0,   0,                     {0},                                                    (0),                                                                                                                                         (MA_HIT_HALLUCINATE)},
+/* MK_VAMPIRE_BAT      */ {0, "vampire bat",      G_BAT,             &gray,                18,   25,  100,    {2, 6, 1},      20, 50,     100,    DF_RED_BLOOD,       0,                    false, 0,   0,                     {0},                                                    (MONST_FLIES | MONST_FLITS),                                                                                                                 (MA_TRANSFERENCE)},
+/* MK_ARROW_TURRET     */ {0, "arrow turret",     G_TURRET,          &black,               30,   0,   90,     {2, 6, 1},      0,  100,    250,    0,                  0,                    false, 0,   0,                     {BOLT_DISTANCE_ATTACK},                                 (MONST_TURRET)},
+/* MK_ACID_MOUND       */ {0, "acid mound",       G_MOUND,           &acidBackColor,       15,   10,  70,     {1, 3, 1},      5,  100,    100,    DF_ACID_BLOOD,      0,                    false, 0,   0,                     {0},                                                    (MONST_DEFEND_DEGRADE_WEAPON),                                                                                                               (MA_HIT_DEGRADE_ARMOR)},
+/* MK_CENTIPEDE        */ {0, "centipede",        G_CENTIPEDE,       &centipedeColor,      20,   20,  80,     {4, 12, 1},     20, 100,    100,    DF_GREEN_BLOOD,     0,                    false, 0,   0,                     {0},                                                    (0),                                                                                                                                         (MA_CAUSES_WEAKNESS)},
+/* MK_OGRE             */ {0, "ogre",             G_OGRE,            &ogreColor,           55,   60,  125,    {9, 13, 2},     20, 100,    200,    DF_RED_BLOOD,       0,                    true,  0,   0,                     {0},                                                    (MONST_MALE | MONST_FEMALE),                                                                                                                 (MA_AVOID_CORRIDORS | MA_ATTACKS_STAGGER)},
+/* MK_BOG_MONSTER      */ {0, "bog monster",      G_BOG_MONSTER,     &krakenColor,         55,   60,  5000,   {3, 4, 1},      3,  200,    100,    0,                  0,                    true,  0,   0,                     {0},                                                    (MONST_RESTRICTED_TO_LIQUID | MONST_SUBMERGES | MONST_FLITS | MONST_FLEES_NEAR_DEATH),                                                       (MA_SEIZES)},
+/* MK_OGRE_TOTEM       */ {0, "ogre totem",       G_TOTEM,           &green,               70,   0,   0,      {0, 0, 0},      0,  100,    400,    DF_RUBBLE_BLOOD,    LICH_LIGHT,           false, 0,   0,                     {BOLT_HEALING, BOLT_SLOW_2},                            (MONST_IMMUNE_TO_WEBS | MONST_NEVER_SLEEPS | MONST_IMMOBILE | MONST_INANIMATE | MONST_WILL_NOT_USE_STAIRS)},
+/* MK_SPIDER           */ {0, "spider",           G_SPIDER,          &white,               20,   70,  90,     {3, 4, 2},      20, 100,    200,    DF_GREEN_BLOOD,     0,                    false, 0,   0,                     {BOLT_SPIDERWEB},                                       (MONST_IMMUNE_TO_WEBS | MONST_CAST_SPELLS_SLOWLY | MONST_ALWAYS_USE_ABILITY),                                                                (MA_POISONS)},
+/* MK_SPARK_TURRET     */ {0, "spark turret",     G_TURRET,          &lightningColor,      80,   0,   100,    {0, 0, 0},      0,  100,    150,    0,                  SPARK_TURRET_LIGHT,   false, 0,   0,                     {BOLT_SPARK},                                           (MONST_TURRET)},
+/* MK_WILL_O_THE_WISP  */ {0, "wisp",             G_WISP,            &wispLightColor,      10,   90,  100,    {0, 0, 0},      5,  100,    100,    DF_ASH_BLOOD,       WISP_LIGHT,           false, 0,   0,                     {0},                                                    (MONST_IMMUNE_TO_FIRE | MONST_FLIES | MONST_FLITS | MONST_NEVER_SLEEPS | MONST_FIERY | MONST_DIES_IF_NEGATED),                               (MA_HIT_BURN)},
+/* MK_WRAITH           */ {0, "wraith",           G_WRAITH,          &wraithColor,         50,   60,  120,    {6, 13, 2},     5,  50,     100,    DF_GREEN_BLOOD,     0,                    true,  0,   0,                     {0},                                                    (MONST_FLEES_NEAR_DEATH)},
+/* MK_ZOMBIE           */ {0, "zombie",           G_ZOMBIE,          &vomitColor,          80,   0,   120,    {7, 12, 1},     0,  100,    100,    DF_ROT_GAS_BLOOD,   0,                    true,  100, DF_ROT_GAS_PUFF,       {0}},
+/* MK_TROLL            */ {0, "troll",            G_TROLL,           &trollColor,          65,   70,  125,    {10, 15, 3},    1,  100,    100,    DF_RED_BLOOD,       0,                    true,  0,   0,                     {0},                                                    (MONST_MALE | MONST_FEMALE)},
+/* MK_OGRE_SHAMAN      */ {0, "ogre shaman",      G_OGRE_MAGIC,      &green,               45,   40,  100,    {5, 9, 1},      20, 100,    200,    DF_RED_BLOOD,       0,                    true,  0,   0,                     {BOLT_HASTE, BOLT_SPARK},                               (MONST_MAINTAINS_DISTANCE | MONST_CAST_SPELLS_SLOWLY | MONST_MALE | MONST_FEMALE),                                                           (MA_CAST_SUMMON | MA_AVOID_CORRIDORS)},
+/* MK_NAGA             */ {0, "naga",             G_NAGA,            &trollColor,          75,   70,  150,    {7, 11, 4},     10, 100,    100,    DF_GREEN_BLOOD,     0,                    true,  100, DF_PUDDLE,             {0},                                                    (MONST_IMMUNE_TO_WATER | MONST_SUBMERGES | MONST_NEVER_SLEEPS | MONST_FEMALE),                                                               (MA_ATTACKS_ALL_ADJACENT)},
+/* MK_SALAMANDER       */ {0, "salamander",       G_SALAMANDER,      &salamanderColor,     60,   70,  150,    {5, 11, 3},     10, 100,    100,    DF_ASH_BLOOD,       SALAMANDER_LIGHT,     true,  100, DF_SALAMANDER_FLAME,   {0},                                                    (MONST_IMMUNE_TO_FIRE | MONST_SUBMERGES | MONST_NEVER_SLEEPS | MONST_FIERY | MONST_MALE),                                                    (MA_ATTACKS_EXTEND)},
+/* MK_EXPLOSIVE_BLOAT  */ {0, "explosive bloat",  G_BLOAT,           &orange,              10,   0,   100,    {0, 0, 0},      5,  100,    100,    DF_RED_BLOOD,       EXPLOSIVE_BLOAT_LIGHT,false, 0,   DF_BLOAT_EXPLOSION,    {0},                                                    (MONST_FLIES | MONST_FLITS),                                                                                                                 (MA_KAMIKAZE | MA_DF_ON_DEATH)},
+/* MK_DAR_BLADEMASTER  */ {0, "dar blademaster",  G_DAR_BLADEMASTER, &purple,              35,   70,  160,    {5, 9, 2},      20, 100,    100,    DF_RED_BLOOD,       0,                    false, 0,   0,                     {BOLT_BLINKING},                                        (MONST_CARRY_ITEM_25 | MONST_MALE | MONST_FEMALE),                                                                                           (MA_AVOID_CORRIDORS)},
+/* MK_DAR_PRIESTESS    */ {0, "dar priestess",    G_DAR_PRIESTESS,   &darPriestessColor,   20,   60,  100,    {2, 5, 1},      20, 100,    100,    DF_RED_BLOOD,       0,                    false, 0,   0,                     {BOLT_NEGATION, BOLT_HEALING, BOLT_HASTE, BOLT_SPARK},  (MONST_MAINTAINS_DISTANCE | MONST_CARRY_ITEM_25 | MONST_FEMALE),                                                                             (MA_AVOID_CORRIDORS)},
+/* MK_DAR_BATTLEMAGE   */ {0, "dar battlemage",   G_DAR_BATTLEMAGE,  &darMageColor,        20,   60,  100,    {1, 3, 1},      20, 100,    100,    DF_RED_BLOOD,       0,                    false, 0,   0,                     {BOLT_FIRE, BOLT_SLOW_2, BOLT_DISCORD},                 (MONST_MAINTAINS_DISTANCE | MONST_CARRY_ITEM_25 | MONST_MALE | MONST_FEMALE),                                                                (MA_AVOID_CORRIDORS)},
+/* MK_ACID_JELLY       */ {0, "acidic jelly",     G_JELLY,           &acidBackColor,       60,   0,   115,    {2, 6, 1},      0,  100,    100,    DF_ACID_BLOOD,      0,                    true,  0,   0,                     {0},                                                    (MONST_DEFEND_DEGRADE_WEAPON),                                                                                                               (MA_HIT_DEGRADE_ARMOR | MA_CLONE_SELF_ON_DEFEND)},
+/* MK_CENTAUR          */ {0, "centaur",          G_CENTAUR,         &tanColor,            35,   50,  175,    {4, 8, 2},      20, 50,     100,    DF_RED_BLOOD,       0,                    true,  0,   0,                     {BOLT_DISTANCE_ATTACK},                                 (MONST_MAINTAINS_DISTANCE | MONST_MALE)},
+/* MK_UNDERWORM        */ {0, "underworm",        G_UNDERWORM,       &wormColor,           80,   40,  160,    {18, 22, 2},    3,  150,    200,    DF_WORM_BLOOD,      0,                    true,  0,   0,                     {0},                                                    (MONST_NEVER_SLEEPS)},
+/* MK_SENTINEL         */ {0, "sentinel",         G_GUARDIAN,        &sentinelColor,       50,   0,   0,      {0, 0, 0},      0,  100,    175,    DF_RUBBLE_BLOOD,    SENTINEL_LIGHT,       false, 0,   0,                     {BOLT_HEALING, BOLT_SPARK},                             (MONST_TURRET | MONST_CAST_SPELLS_SLOWLY | MONST_DIES_IF_NEGATED)},
+/* MK_DART_TURRET      */ {0, "dart turret",      G_TURRET,          &centipedeColor,      20,   0,   140,    {1, 2, 1},      0,  100,    250,    0,                  0,                    false, 0,   0,                     {BOLT_POISON_DART},                                     (MONST_TURRET),                                                                                                                              (MA_CAUSES_WEAKNESS)},
+/* MK_KRAKEN           */ {0, "kraken",           G_KRAKEN,          &krakenColor,         120,  0,   150,    {15, 20, 3},    1,  50,     100,    0,                  0,                    true,  0,   0,                     {0},                                                    (MONST_RESTRICTED_TO_LIQUID | MONST_IMMUNE_TO_WATER | MONST_SUBMERGES | MONST_FLITS | MONST_NEVER_SLEEPS | MONST_FLEES_NEAR_DEATH),          (MA_SEIZES)},
+/* MK_LICH             */ {0, "lich",             G_LICH,            &white,               35,   80,  175,    {2, 6, 1},      0,  100,    100,    DF_ASH_BLOOD,       LICH_LIGHT,           true,  0,   0,                     {BOLT_FIRE},                                            (MONST_MAINTAINS_DISTANCE | MONST_CARRY_ITEM_25 | MONST_NO_POLYMORPH),                                                                       (MA_CAST_SUMMON)},
+/* MK_PHYLACTERY       */ {0, "phylactery",       G_EGG,             &lichLightColor,      30,   0,   0,      {0, 0, 0},      0,  100,    150,    DF_RUBBLE_BLOOD,    LICH_LIGHT,           false, 0,   0,                     {0},                                                    (INAN_SLEEP_NEG | MONST_IMMUNE_TO_WEBS | MONST_IMMOBILE | MONST_ALWAYS_HUNTING | MONST_WILL_NOT_USE_STAIRS),                                 (MA_CAST_SUMMON | MA_ENTER_SUMMONS)},
+/* MK_PIXIE            */ {0, "pixie",            G_PIXIE,           &pixieColor,          10,   90,  100,    {1, 3, 1},      20, 50,     100,    DF_GREEN_BLOOD,     PIXIE_LIGHT,          false, 0,   0,                     {BOLT_NEGATION, BOLT_SLOW_2, BOLT_DISCORD, BOLT_SPARK}, (MONST_MAINTAINS_DISTANCE | MONST_FLIES | MONST_FLITS | MONST_MALE | MONST_FEMALE)},
+/* MK_PHANTOM          */ {0, "phantom",          G_PHANTOM,         &ectoplasmColor,      35,   70,  160,    {12, 18, 4},    0,  50,     200,    DF_ECTOPLASM_BLOOD, 0,                    true,  2,   DF_ECTOPLASM_DROPLET,  {0},                                                    (MONST_INVISIBLE | MONST_FLITS | MONST_FLIES | MONST_IMMUNE_TO_WEBS)},
+/* MK_FLAME_TURRET     */ {0, "flame turret",     G_TURRET,          &lavaForeColor,       40,   0,   150,    {0, 0, 0},      0,  100,    250,    0,                  LAVA_LIGHT,           false, 0,   0,                     {BOLT_FIRE},                                            (MONST_TURRET)},
+/* MK_IMP              */ {0, "imp",              G_IMP,             &pink,                35,   90,  225,    {4, 9, 2},      10, 100,    100,    DF_GREEN_BLOOD,     IMP_LIGHT,            false, 0,   0,                     {BOLT_BLINKING},                                        (0),                                                                                                                                         (MA_HIT_STEAL_FLEE)},
+/* MK_FURY             */ {0, "fury",             G_FURY,            &darkRed,             19,   90,  200,    {6, 11, 4},     20, 50,     100,    DF_RED_BLOOD,       0,                    false, 0,   0,                     {0},                                                    (MONST_NEVER_SLEEPS | MONST_FLIES)},
+/* MK_REVENANT         */ {0, "revenant",         G_REVENANT,        &ectoplasmColor,      30,   0,   200,    {15, 20, 5},    0,  100,    100,    DF_ECTOPLASM_BLOOD, 0,                    true,  0,   0,                     {0},                                                    (MONST_IMMUNE_TO_WEAPONS)},
+/* MK_TENTACLE_HORROR  */ {0, "tentacle horror",  G_TENTACLE_HORROR, &centipedeColor,      120,  95,  225,    {25, 35, 3},    1,  100,    100,    DF_PURPLE_BLOOD,    0,                    true,  0,   0,                     {0}},
+/* MK_GOLEM            */ {0, "golem",            G_GOLEM,           &gray,                400,  70,  225,    {4, 8, 1},      0,  100,    100,    DF_RUBBLE_BLOOD,    0,                    true,  0,   0,                     {0},                                                    (MONST_REFLECT_50 | MONST_DIES_IF_NEGATED)},
+/* MK_DRAGON           */ {0, "dragon",           G_DRAGON,          &dragonColor,         150,  90,  250,    {25, 50, 4},    20, 50,     200,    DF_GREEN_BLOOD,     0,                    true,  0,   0,                     {BOLT_DRAGONFIRE},                                      (MONST_IMMUNE_TO_FIRE | MONST_CARRY_ITEM_100),                                                                                               (MA_ATTACKS_ALL_ADJACENT)},
 
     // bosses
-    {0, "goblin warlord",G_GOBLIN_CHIEFTAN,   &blue,          30,     17,     100,    {3, 6, 1},      20, 100,    100,    DF_RED_BLOOD,   0,    false,      0,      0,              {0},
-        (MONST_MAINTAINS_DISTANCE | MONST_CARRY_ITEM_25), (MA_CAST_SUMMON | MA_ATTACKS_PENETRATE | MA_AVOID_CORRIDORS)},
-    {0, "black jelly",  G_JELLY,    &black,         120,    0,      130,    {3, 8, 1},      0,  100,    100,    DF_PURPLE_BLOOD,0,    true,       0,      0,              {0},
-        (0), (MA_CLONE_SELF_ON_DEFEND)},
-    {0, "vampire",      G_VAMPIRE,    &white,         75,     60,     120,    {4, 15, 2},     6,  50,     100,    DF_RED_BLOOD,   0,    true,       0,      DF_BLOOD_EXPLOSION, {BOLT_BLINKING, BOLT_DISCORD},
-        (MONST_FLEES_NEAR_DEATH | MONST_MALE), (MA_TRANSFERENCE | MA_DF_ON_DEATH | MA_CAST_SUMMON | MA_ENTER_SUMMONS)},
-    {0, "flamedancer",  G_FLAMEDANCER,    &white,         65,     80,     120,    {3, 8, 2},      0,  100,    100,    DF_EMBER_BLOOD, FLAMEDANCER_LIGHT,    true, 100,DF_FLAMEDANCER_CORONA, {BOLT_FIRE},
-        (MONST_MAINTAINS_DISTANCE | MONST_IMMUNE_TO_FIRE | MONST_FIERY), (MA_HIT_BURN)},
+/* MK_GOBLIN_CHIEFTAN  */ {0, "goblin warlord",   G_GOBLIN_CHIEFTAN, &blue,                30,   17,  100,    {3, 6, 1},      20, 100,    100,    DF_RED_BLOOD,       0,                    false, 0,   0,                     {0},                                                    (MONST_MAINTAINS_DISTANCE | MONST_CARRY_ITEM_25),                                                                                            (MA_CAST_SUMMON | MA_ATTACKS_PENETRATE | MA_AVOID_CORRIDORS)},
+/* MK_BLACK_JELLY      */ {0, "black jelly",      G_JELLY,           &black,               120,  0,   130,    {3, 8, 1},      0,  100,    100,    DF_PURPLE_BLOOD,    0,                    true,  0,   0,                     {0},                                                    (0),                                                                                                                                         (MA_CLONE_SELF_ON_DEFEND)},
+/* MK_VAMPIRE          */ {0, "vampire",          G_VAMPIRE,         &white,               75,   60,  120,    {4, 15, 2},     6,  50,     100,    DF_RED_BLOOD,       0,                    true,  0,   DF_BLOOD_EXPLOSION,    {BOLT_BLINKING, BOLT_DISCORD},                          (MONST_FLEES_NEAR_DEATH | MONST_MALE),                                                                                                       (MA_TRANSFERENCE | MA_DF_ON_DEATH | MA_CAST_SUMMON | MA_ENTER_SUMMONS)},
+/* MK_FLAMEDANCER      */ {0, "flamedancer",      G_FLAMEDANCER,     &white,               65,   80,  120,    {3, 8, 2},      0,  100,    100,    DF_EMBER_BLOOD,     FLAMEDANCER_LIGHT,    true,  100, DF_FLAMEDANCER_CORONA, {BOLT_FIRE},                                            (MONST_MAINTAINS_DISTANCE | MONST_IMMUNE_TO_FIRE | MONST_FIERY),                                                                             (MA_HIT_BURN)},
 
     // special effect monsters
-    {0, "spectral blade",G_WEAPON, &spectralBladeColor,1, 0, 150,    {1, 1, 1},      0,  50,     100,    0,              SPECTRAL_BLADE_LIGHT,    false,0,0,       {0},
-        (MONST_INANIMATE | MONST_NEVER_SLEEPS | MONST_FLIES | MONST_WILL_NOT_USE_STAIRS | MONST_DIES_IF_NEGATED | MONST_IMMUNE_TO_WEBS | MONST_NOT_LISTED_IN_SIDEBAR)},
-    {0, "spectral sword",G_WEAPON, &spectralImageColor, 1,0, 150,    {1, 1, 1},      0,  50,     100,    0,              SPECTRAL_IMAGE_LIGHT,    false,0,0,       {0},
-        (MONST_INANIMATE | MONST_NEVER_SLEEPS | MONST_FLIES | MONST_WILL_NOT_USE_STAIRS | MONST_DIES_IF_NEGATED | MONST_IMMUNE_TO_WEBS)},
-    {0, "stone guardian",G_GUARDIAN, &white,   1000,   0,      200,    {12, 17, 2},    0,  100,    100,    DF_RUBBLE,      0,    false,      100,      DF_GUARDIAN_STEP, {0},
-        (MONST_INANIMATE | MONST_NEVER_SLEEPS | MONST_ALWAYS_HUNTING | MONST_IMMUNE_TO_FIRE | MONST_IMMUNE_TO_WEAPONS | MONST_WILL_NOT_USE_STAIRS | MONST_DIES_IF_NEGATED | MONST_ALWAYS_USE_ABILITY | MONST_GETS_TURN_ON_ACTIVATION), (MA_REFLECT_100)},
-    {0, "winged guardian",G_WINGED_GUARDIAN, &blue,   1000,   0,      200,    {12, 17, 2},    0,  100,    100,    DF_RUBBLE,      0,    false,      100,      DF_SILENT_GLYPH_GLOW, {BOLT_BLINKING},
-        (MONST_INANIMATE | MONST_NEVER_SLEEPS | MONST_ALWAYS_HUNTING | MONST_IMMUNE_TO_FIRE | MONST_IMMUNE_TO_WEAPONS | MONST_WILL_NOT_USE_STAIRS | MONST_DIES_IF_NEGATED | MONST_GETS_TURN_ON_ACTIVATION | MONST_ALWAYS_USE_ABILITY), (MA_REFLECT_100)},
-    {0, "guardian spirit",G_GUARDIAN, &spectralImageColor,1000,0,200,  {5, 12, 2},     0,  100,    100,    0,              SPECTRAL_IMAGE_LIGHT,    false,100,0,     {0},
-        (MONST_INANIMATE | MONST_NEVER_SLEEPS | MONST_IMMUNE_TO_FIRE | MONST_IMMUNE_TO_WEAPONS | MONST_DIES_IF_NEGATED | MONST_ALWAYS_USE_ABILITY), (MA_REFLECT_100)},
-    {0, "Warden of Yendor",G_WARDEN, &yendorLightColor,1000,   0,    300,    {12, 17, 2},    0,  200,    200,    DF_RUBBLE,      YENDOR_LIGHT,    true,  100, 0,           {0},
-        (MONST_NEVER_SLEEPS | MONST_ALWAYS_HUNTING | MONST_INVULNERABLE | MONST_NO_POLYMORPH)},
-    {0, "mirrored totem",G_TOTEM, &beckonColor,80,   0,      0,      {0, 0, 0},      0,  100,    100,    DF_RUBBLE_BLOOD,0,    false,      100,    DF_MIRROR_TOTEM_STEP, {BOLT_BECKONING},
-        (MONST_IMMUNE_TO_WEBS | MONST_NEVER_SLEEPS | MONST_IMMOBILE | MONST_INANIMATE | MONST_ALWAYS_HUNTING | MONST_WILL_NOT_USE_STAIRS | MONST_GETS_TURN_ON_ACTIVATION | MONST_ALWAYS_USE_ABILITY | MONST_IMMUNE_TO_WEAPONS | MONST_IMMUNE_TO_FIRE), (MA_REFLECT_100)},
+/* MK_SPECTRAL_BLADE   */ {0, "spectral blade",   G_WEAPON,          &spectralBladeColor,  1,    0,   150,    {1, 1, 1},      0,  50,     100,    0,                  SPECTRAL_BLADE_LIGHT, false, 0,   0,                     {0},                                                    (INAN_SLEEP_NEG | MONST_FLIES | MONST_WILL_NOT_USE_STAIRS | MONST_IMMUNE_TO_WEBS | MONST_NOT_LISTED_IN_SIDEBAR)},
+/* MK_SPECTRAL_IMAGE   */ {0, "spectral sword",   G_WEAPON,          &spectralImageColor,  1,    0,   150,    {1, 1, 1},      0,  50,     100,    0,                  SPECTRAL_IMAGE_LIGHT, false, 0,   0,                     {0},                                                    (INAN_SLEEP_NEG | MONST_FLIES | MONST_WILL_NOT_USE_STAIRS | MONST_IMMUNE_TO_WEBS)},
+/* MK_GUARDIAN         */ {0, "stone guardian",   G_GUARDIAN,        &white,               1000, 0,   200,    {12, 17, 2},    0,  100,    100,    DF_RUBBLE,          0,                    false, 100, DF_GUARDIAN_STEP,      {0},                                                    (INAN_SLEEP_NEG | IMMUNE_FIRE_WEAP | HUNT_STAIR_TURN_ABILITY),                                                                               (MA_REFLECT_100)},
+/* MK_WINGED_GUARDIAN  */ {0, "winged guardian",  G_WINGED_GUARDIAN, &blue,                1000, 0,   200,    {12, 17, 2},    0,  100,    100,    DF_RUBBLE,          0,                    false, 100, DF_SILENT_GLYPH_GLOW,  {BOLT_BLINKING},                                        (INAN_SLEEP_NEG | IMMUNE_FIRE_WEAP | HUNT_STAIR_TURN_ABILITY),                                                                               (MA_REFLECT_100)},
+/* MK_CHARM_GUARDIAN   */ {0, "guardian spirit",  G_GUARDIAN,        &spectralImageColor,  1000, 0,   200,    {5, 12, 2},     0,  100,    100,    0,                  SPECTRAL_IMAGE_LIGHT, false, 100, 0,                     {0},                                                    (INAN_SLEEP_NEG | IMMUNE_FIRE_WEAP | MONST_ALWAYS_USE_ABILITY),                                                                              (MA_REFLECT_100)},
+/* MK_WARDEN_OF_YENDOR */ {0, "Warden of Yendor", G_WARDEN,          &yendorLightColor,    1000, 0,   300,    {12, 17, 2},    0,  200,    200,    DF_RUBBLE,          YENDOR_LIGHT,         true,  100, 0,                     {0},                                                    (MONST_NEVER_SLEEPS | MONST_ALWAYS_HUNTING | MONST_INVULNERABLE | MONST_NO_POLYMORPH)},
+/* MK_MIRRORED_TOTEM   */ {0, "mirrored totem",   G_TOTEM,           &beckonColor,         80,   0,   0,      {0, 0, 0},      0,  100,    100,    DF_RUBBLE_BLOOD,    0,                    false, 100, DF_MIRROR_TOTEM_STEP,  {BOLT_BECKONING},                                       (IMMUNE_FIRE_WEAP | MONST_IMMUNE_TO_WEBS | INAN_SLEEP_IMOBL | HUNT_STAIR_TURN_ABILITY),                                                      (MA_REFLECT_100)},
 
     // legendary allies
-    {0, "unicorn",      G_UNICORN, &white,   40,     60,     175,    {2, 10, 2},     20, 50,     100,    DF_RED_BLOOD,   UNICORN_LIGHT,    true, 1,DF_UNICORN_POOP, {BOLT_HEALING, BOLT_SHIELDING},
-        (MONST_MAINTAINS_DISTANCE | MONST_MALE | MONST_FEMALE), (0)},
-    {0, "ifrit",        G_IFRIT,    &ifritColor,    40,     75,     175,    {5, 13, 2},     1,  50,     100,    DF_ASH_BLOOD,   IFRIT_LIGHT,    true, 0,  0,              {BOLT_DISCORD},
-        (MONST_IMMUNE_TO_FIRE | MONST_FLIES | MONST_MALE), (0)},
-    {0, "phoenix",      G_PHOENIX,    &phoenixColor,  30,     70,     175,    {4, 10, 2},     0,  50,     100,    DF_ASH_BLOOD,   PHOENIX_LIGHT,    true, 0,0,              {0},
-        (MONST_IMMUNE_TO_FIRE| MONST_FLIES | MONST_NO_POLYMORPH)},
-    {0, "phoenix egg",  G_EGG,&phoenixColor, 50,     0,      0,      {0, 0, 0},      0,  100,    150,    DF_ASH_BLOOD,   PHOENIX_EGG_LIGHT,    false,  0,  0,      {0},
-        (MONST_IMMUNE_TO_FIRE| MONST_IMMUNE_TO_WEBS | MONST_NEVER_SLEEPS | MONST_IMMOBILE | MONST_INANIMATE | MONST_WILL_NOT_USE_STAIRS | MONST_NO_POLYMORPH | MONST_ALWAYS_HUNTING | MONST_IMMUNE_TO_WEAPONS), (MA_CAST_SUMMON | MA_ENTER_SUMMONS)},
-    {0, "mangrove dryad",G_ANCIENT_SPIRIT,   &tanColor,      70,     60,     175,    {2, 8, 2},      6,  100,    100,    DF_ASH_BLOOD,   0,    true,       0,      0,              {BOLT_ANCIENT_SPIRIT_VINES},
-        (MONST_IMMUNE_TO_WEBS | MONST_ALWAYS_USE_ABILITY | MONST_MAINTAINS_DISTANCE | MONST_NO_POLYMORPH | MONST_MALE | MONST_FEMALE), (0)},
+/* MK_UNICORN          */ {0, "unicorn",          G_UNICORN,         &white,               40,   60,  175,    {2, 10, 2},     20, 50,     100,    DF_RED_BLOOD,       UNICORN_LIGHT,        true,  1,   DF_UNICORN_POOP,       {BOLT_HEALING, BOLT_SHIELDING},                         (MONST_MAINTAINS_DISTANCE | MONST_MALE | MONST_FEMALE)},
+/* MK_IFRIT            */ {0, "ifrit",            G_IFRIT,           &ifritColor,          40,   75,  175,    {5, 13, 2},     1,  50,     100,    DF_ASH_BLOOD,       IFRIT_LIGHT,          true,  0,   0,                     {BOLT_DISCORD},                                         (MONST_IMMUNE_TO_FIRE | MONST_FLIES | MONST_MALE)},
+/* MK_PHOENIX          */ {0, "phoenix",          G_PHOENIX,         &phoenixColor,        30,   70,  175,    {4, 10, 2},     0,  50,     100,    DF_ASH_BLOOD,       PHOENIX_LIGHT,        true,  0,   0,                     {0},                                                    (MONST_IMMUNE_TO_FIRE| MONST_FLIES | MONST_NO_POLYMORPH)},
+/* MK_PHOENIX_EGG      */ {0, "phoenix egg",      G_EGG,             &phoenixColor,        50,   0,   0,      {0, 0, 0},      0,  100,    150,    DF_ASH_BLOOD,       PHOENIX_EGG_LIGHT,    false, 0,   0,                     {0},                                                    (IMMUNE_FIRE_WEAP | MONST_IMMUNE_TO_WEBS | INAN_SLEEP_IMOBL | MONST_WILL_NOT_USE_STAIRS | MONST_NO_POLYMORPH | MONST_ALWAYS_HUNTING),        (MA_CAST_SUMMON | MA_ENTER_SUMMONS)},
+/* MK_ANCIENT_SPIRIT   */ {0, "mangrove dryad",   G_ANCIENT_SPIRIT,  &tanColor,            70,   60,  175,    {2, 8, 2},      6,  100,    100,    DF_ASH_BLOOD,       0,                    true,  0,   0,                     {BOLT_ANCIENT_SPIRIT_VINES},                            (MONST_IMMUNE_TO_WEBS | MONST_ALWAYS_USE_ABILITY | MONST_MAINTAINS_DISTANCE | MONST_NO_POLYMORPH | MONST_MALE | MONST_FEMALE)},
 };
 
 const monsterWords monsterText[NUMBER_MONSTER_KINDS] = {
