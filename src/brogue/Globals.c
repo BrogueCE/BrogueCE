@@ -595,6 +595,16 @@ int tileDisplayPriority(enum tileType tile, enum dungeonLayers layer) {
     return tileCatalog[tile].drawPriority;
 }
 
+int tileGlyphPriority(enum tileType tile, enum dungeonLayers layer, enum tileType liquid) {
+    const int priority = tileDisplayPriority(tile, layer);
+    if (layer == SURFACE && tile == ANCIENT_SPIRIT_GRASS
+        && (tileCatalog[liquid].flags & T_IS_DEEP_WATER)) {
+        // Show the grass above the water's glyph while keeping its background and terrain text.
+        return min(priority, tileDisplayPriority(liquid, LIQUID) - 1);
+    }
+    return priority;
+}
+
 unsigned long terrainMechFlags(pos loc) {
     return (
         tileCatalog[pmapAt(loc)->layers[DUNGEON]].mechFlags

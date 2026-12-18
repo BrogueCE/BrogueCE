@@ -1161,19 +1161,14 @@ void getCellAppearance(pos loc, enum displayGlyph *returnChar, color *returnFore
                     tile = dungeonFeatureCatalog[tileCatalog[tile].discoverType].tile;
                 }
 
-                int priority = tileDisplayPriority(tile, layer);
+                const int priority = tileDisplayPriority(tile, layer);
                 const enum tileType liquid = pmapAt(loc)->layers[LIQUID];
-                const boolean grassOverDeepWater = layer == SURFACE && tile == ANCIENT_SPIRIT_GRASS
-                    && (tileCatalog[liquid].flags & T_IS_DEEP_WATER);
-                if (grassOverDeepWater) {
-                    // Show dryad grass above the water's glyph and keep the water's background.
-                    priority = min(priority, tileDisplayPriority(liquid, LIQUID) - 1);
-                }
-                if (priority < bestFCPriority
+                const int glyphPriority = tileGlyphPriority(tile, layer, liquid);
+                if (glyphPriority < bestFCPriority
                     && tileCatalog[tile].foreColor) {
 
                     cellForeColor = *(tileCatalog[tile].foreColor);
-                    bestFCPriority = priority;
+                    bestFCPriority = glyphPriority;
                 }
                 if (priority < bestBCPriority
                     && tileCatalog[tile].backColor) {
@@ -1181,12 +1176,13 @@ void getCellAppearance(pos loc, enum displayGlyph *returnChar, color *returnFore
                     cellBackColor = *(tileCatalog[tile].backColor);
                     bestBCPriority = priority;
                 }
-                if (priority < bestCharPriority
+                if (glyphPriority < bestCharPriority
                     && tileCatalog[tile].displayChar) {
 
                     cellChar = tileCatalog[tile].displayChar;
-                    bestCharPriority = priority;
-                    needDistinctness = grassOverDeepWater || (tileCatalog[tile].mechFlags & TM_VISUALLY_DISTINCT);
+                    bestCharPriority = glyphPriority;
+                    needDistinctness = glyphPriority < priority
+                        || (tileCatalog[tile].mechFlags & TM_VISUALLY_DISTINCT);
                 }
             }
         }
