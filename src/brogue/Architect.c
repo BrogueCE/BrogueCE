@@ -3279,7 +3279,8 @@ boolean fillSpawnMap(enum dungeonLayers layer,
                     // and the new cell doesn't already contain the fill terrain,
                 && cell->layers[placementLayer] != surfaceTileType
                     // Embedded floor features must leave other ground and fixtures intact.
-                && (!replacesPlainFloor || placementLayer == SURFACE || cell->layers[DUNGEON] == FLOOR)
+                && (!replacesPlainFloor || placementLayer == SURFACE
+                    || cell->layers[DUNGEON] == FLOOR)
                     // and the terrain in the layer to be overwritten has a higher priority number (unless superpriority),
                 && (superpriority || tileCatalog[cell->layers[placementLayer]].drawPriority
                     >= tileCatalog[surfaceTileType].drawPriority)
