@@ -1145,7 +1145,11 @@ void promoteTile(short x, short y, enum dungeonLayers layer, boolean useFireDF) 
         }
         refreshDungeonCell((pos){ x, y });
     }
-    if (DFType) {
+    if (DFType == DF_INERT_PIPE && layer == SURFACE) {
+        dungeonFeature inertPipe = dungeonFeatureCatalog[DF_INERT_PIPE];
+        inertPipe.layer = SURFACE;
+        spawnDungeonFeature(x, y, &inertPipe, true, false);
+    } else if (DFType) {
         spawnDungeonFeature(x, y, &dungeonFeatureCatalog[DFType], true, false);
     }
 
