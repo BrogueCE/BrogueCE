@@ -266,7 +266,7 @@ boolean canDirectlySeeMonster(const creature *monst) {
     return false;
 }
 
-void monsterName(char *buf, const creature *monst, boolean includeArticle) {
+void monsterName(char *buf, size_t sizeofBuf, const creature *monst, boolean includeArticle) {
     short oldRNG;
 
     if (monst == &player) {
@@ -279,13 +279,13 @@ void monsterName(char *buf, const creature *monst, boolean includeArticle) {
             oldRNG = rogue.RNG;
             rogue.RNG = RNG_COSMETIC;
             //assureCosmeticRNG;
-            sprintf(buf, "%s%s", (includeArticle ? "the " : ""),
+            snprintf(buf, sizeofBuf, "%s%s", (includeArticle ? "the " : ""),
                     monsterCatalog[rand_range(1, NUMBER_MONSTER_KINDS - 1)].monsterName);
             restoreRNG;
 
             return;
         }
-        sprintf(buf, "%s%s", (includeArticle ? (monst->creatureState == MONSTER_ALLY ? "your " : "the ") : ""),
+        snprintf(buf, sizeofBuf, "%s%s", (includeArticle ? (monst->creatureState == MONSTER_ALLY ? "your " : "the ") : ""),
                 monst->info.monsterName);
         //monsterText[monst->info.monsterID].name);
         return;
@@ -561,8 +561,8 @@ void empowerMonster(creature *monst) {
     heal(monst, 100, true);
 
     if (canSeeMonster(monst)) {
-        monsterName(theMonsterName, monst, true);
-        sprintf(buf, "%s looks stronger", theMonsterName);
+        monsterName(theMonsterName, sizeof(theMonsterName), monst, true);
+        snprintf(buf, sizeof(buf), "%s looks stronger", theMonsterName);
         combatMessage(buf, &advancementMessageColor);
     }
 }
@@ -616,8 +616,8 @@ creature *cloneMonster(creature *monst, boolean announce, boolean placeClone) {
         pmapAt(newMonst->loc)->flags |= HAS_MONSTER;
         refreshDungeonCell(newMonst->loc);
         if (announce && canSeeMonster(newMonst)) {
-            monsterName(monstName, newMonst, false);
-            sprintf(buf, "another %s appears!", monstName);
+            monsterName(monstName, sizeof(monstName), newMonst, false);
+            snprintf(buf, sizeof(buf), "another %s appears!", monstName);
             message(buf, 0);
         }
     }
@@ -1052,11 +1052,11 @@ static boolean summonMinions(creature *summoner) {
     }
 
     if (canSeeMonster(summoner)) {
-        monsterName(monstName, summoner, true);
+        monsterName(monstName, sizeof(monstName), summoner, true);
         if (monsterText[summoner->info.monsterID].summonMessage[0]) {
-            sprintf(buf, "%s %s", monstName, monsterText[summoner->info.monsterID].summonMessage);
+            snprintf(buf, sizeof(buf), "%s %s", monstName, monsterText[summoner->info.monsterID].summonMessage);
         } else {
-            sprintf(buf, "%s incants darkly!", monstName);
+            snprintf(buf, sizeof(buf), "%s incants darkly!", monstName);
         }
         message(buf, 0);
     }
@@ -1890,8 +1890,8 @@ void decrementMonsterStatus(creature *monst) {
                         && inflictDamage(NULL, monst, damage, &orange, true)) {
 
                         if (canSeeMonster(monst)) {
-                            monsterName(buf, monst, true);
-                            sprintf(buf2, "%s burns %s.",
+                            monsterName(buf, sizeof(buf), monst, true);
+                            snprintf(buf2, sizeof(buf2), "%s burns %s.",
                                     buf,
                                     (monst->info.flags & MONST_INANIMATE) ? "up" : "to death");
                             messageWithColor(buf2, messageColorFromVictim(monst), 0);
@@ -1910,8 +1910,8 @@ void decrementMonsterStatus(creature *monst) {
                     if (monst->status[i] <= 0) {
                         killCreature(monst, false);
                         if (canSeeMonster(monst)) {
-                            monsterName(buf, monst, true);
-                            sprintf(buf2, "%s dissipates into thin air.", buf);
+                            monsterName(buf, sizeof(buf), monst, true);
+                            snprintf(buf2, sizeof(buf2), "%s dissipates into thin air.", buf);
                             messageWithColor(buf2, &white, 0);
                         }
                         return;
@@ -1923,8 +1923,8 @@ void decrementMonsterStatus(creature *monst) {
                     monst->status[i]--;
                     if (inflictDamage(NULL, monst, monst->poisonAmount, &green, true)) {
                         if (canSeeMonster(monst)) {
-                            monsterName(buf, monst, true);
-                            sprintf(buf2, "%s dies of poison.", buf);
+                            monsterName(buf, sizeof(buf), monst, true);
+                            snprintf(buf2, sizeof(buf2), "%s dies of poison.", buf);
                             messageWithColor(buf2, messageColorFromVictim(monst), 0);
                         }
                         killCreature(monst, false);
@@ -2352,8 +2352,8 @@ boolean monsterBlinkToPreferenceMap(creature *monst, short **preferenceMap, bool
 
     if (gotOne) {
         if (canDirectlySeeMonster(monst)) {
-            monsterName(monstName, monst, true);
-            sprintf(buf, "%s blinks", monstName);
+            monsterName(monstName, sizeof(monstName), monst, true);
+            snprintf(buf, sizeof(buf), "%s blinks", monstName);
             combatMessage(buf, 0);
         }
         monst->ticksUntilTurn = monst->attackSpeed * (monst->info.flags & MONST_CAST_SPELLS_SLOWLY ? 2 : 1);
@@ -2754,8 +2754,8 @@ static void monsterCastSpell(creature *caster, creature *target, enum boltType b
     char buf[200], monstName[100];
 
     if (canDirectlySeeMonster(caster)) {
-        monsterName(monstName, caster, true);
-        sprintf(buf, "%s %s", monstName, boltCatalog[boltIndex].description);
+        monsterName(monstName, sizeof(monstName), caster, true);
+        snprintf(buf, sizeof(buf), "%s %s", monstName, boltCatalog[boltIndex].description);
         resolvePronounEscapes(buf, caster);
         combatMessage(buf, 0);
     }
@@ -3210,8 +3210,8 @@ static void moveAlly(creature *monst) {
         if (posEq(monst->loc, monst->targetCorpseLoc)
             && !(monst->bookkeepingFlags & MB_ABSORBING)) {
             if (canSeeMonster(monst)) {
-                monsterName(monstName, monst, true);
-                sprintf(buf, "%s begins %s the fallen %s.", monstName, monsterText[monst->info.monsterID].absorbing, monst->targetCorpseName);
+                monsterName(monstName, sizeof(monstName), monst, true);
+                snprintf(buf, sizeof(buf), "%s begins %s the fallen %s.", monstName, monsterText[monst->info.monsterID].absorbing, monst->targetCorpseName);
                 messageWithColor(buf, &goodMessageColor, 0);
             }
             monst->corpseAbsorptionCounter = 20;
@@ -3285,15 +3285,15 @@ static boolean updateMonsterCorpseAbsorption(creature *monst) {
                 monst->status[STATUS_INVISIBLE] = monst->maxStatus[STATUS_INVISIBLE] = 1000; // won't decrease
             }
             if (canSeeMonster(monst)) {
-                monsterName(buf2, monst, true);
-                sprintf(buf, "%s finished %s the %s.", buf2, monsterText[monst->info.monsterID].absorbing, monst->targetCorpseName);
+                monsterName(buf2, sizeof(buf2), monst, true);
+                snprintf(buf, sizeof(buf), "%s finished %s the %s.", buf2, monsterText[monst->info.monsterID].absorbing, monst->targetCorpseName);
                 messageWithColor(buf, &goodMessageColor, 0);
                 if (monst->absorptionBolt != BOLT_NONE) {
-                    sprintf(buf, "%s %s!", buf2, boltCatalog[monst->absorptionBolt].abilityDescription);
+                    snprintf(buf, sizeof(buf), "%s %s!", buf2, boltCatalog[monst->absorptionBolt].abilityDescription);
                 } else if (monst->absorbBehavior) {
-                    sprintf(buf, "%s now %s!", buf2, monsterBehaviorCatalog[unflag(monst->absorptionFlags)].description);
+                    snprintf(buf, sizeof(buf), "%s now %s!", buf2, monsterBehaviorCatalog[unflag(monst->absorptionFlags)].description);
                 } else {
-                    sprintf(buf, "%s now %s!", buf2, monsterAbilityCatalog[unflag(monst->absorptionFlags)].description);
+                    snprintf(buf, sizeof(buf), "%s now %s!", buf2, monsterAbilityCatalog[unflag(monst->absorptionFlags)].description);
                 }
                 resolvePronounEscapes(buf, monst);
                 messageWithColor(buf, &advancementMessageColor, 0);
@@ -4233,7 +4233,7 @@ static void getMonsterDominationText(char *buf, const creature *monst) {
     }
 
     char monstName[COLS], monstNamePossessive[COLS];
-    monsterName(monstName, monst, true);
+    monsterName(monstName, sizeof(monstName), monst, true);
     strcpy(monstNamePossessive, monstName);
     strcat(monstNamePossessive, endswith(monstName,"s") ? "'" : "'s");
 
@@ -4244,19 +4244,19 @@ static void getMonsterDominationText(char *buf, const creature *monst) {
     }
 
     if (monst->info.flags & MONST_INANIMATE) {
-        sprintf(newText, "\n     A wand of domination will have no effect on objects like %s.",
+        snprintf(newText, sizeof(newText), "\n     A wand of domination will have no effect on objects like %s.",
                 monstName);
     } else if (monst->info.flags & MONST_INVULNERABLE) {
-            sprintf(newText, "\n     A wand of domination will not affect %s.",
+            snprintf(newText, sizeof(newText), "\n     A wand of domination will not affect %s.",
                     monstName);
     } else if (successChance <= 0) {
-        sprintf(newText, "\n     A wand of domination will fail at %s current health level.",
+        snprintf(newText, sizeof(newText), "\n     A wand of domination will fail at %s current health level.",
                 monstNamePossessive);
     } else if (successChance >= 100) {
-        sprintf(newText, "\n     A wand of domination will always succeed at %s current health level.",
+        snprintf(newText, sizeof(newText), "\n     A wand of domination will always succeed at %s current health level.",
                 monstNamePossessive);
     } else {
-        sprintf(newText, "\n     A wand of domination will have a %i%% chance of success at %s current health level.",
+        snprintf(newText, sizeof(newText), "\n     A wand of domination will have a %i%% chance of success at %s current health level.",
                 successChance,
                 monstNamePossessive);
     }
@@ -4396,32 +4396,33 @@ static boolean staffOrWandEffectOnMonsterDescription(char *newText, const item *
     char theItemName[COLS], monstName[COLS];
     boolean successfulDescription = false;
     fixpt enchant = netEnchant(theItem);
+    const size_t sizeofNewText = 20*COLS;
 
     if ((theItem->category & (STAFF | WAND))
         && tableForItemCategory(theItem->category)[theItem->kind].identified) {
 
-        monsterName(monstName, monst, true);
-        itemName(theItem, theItemName, false, false, NULL);
+        monsterName(monstName, sizeof(monstName), monst, true);
+        itemName(theItem, theItemName, sizeof(theItemName), false, false, NULL);
 
         switch (boltEffectForItem(theItem)) {
             case BE_DAMAGE:
                 if ((boltCatalog[boltForItem(theItem)].flags & BF_FIERY) && (monst->status[STATUS_IMMUNE_TO_FIRE])
                     || (monst->info.flags & MONST_INVULNERABLE)) {
 
-                    sprintf(newText, "\n     Your %s (%c) will not harm %s.",
+                    snprintf(newText, sizeofNewText, "\n     Your %s (%c) will not harm %s.",
                             theItemName,
                             theItem->inventoryLetter,
                             monstName);
                     successfulDescription = true;
                 } else if (theItem->flags & (ITEM_MAX_CHARGES_KNOWN | ITEM_IDENTIFIED)) {
                     if (staffDamageLow(enchant) >= monst->currentHP) {
-                        sprintf(newText, "\n     Your %s (%c) will %s %s in one hit.",
+                        snprintf(newText, sizeofNewText, "\n     Your %s (%c) will %s %s in one hit.",
                                 theItemName,
                                 theItem->inventoryLetter,
                                 (monst->info.flags & MONST_INANIMATE) ? "destroy" : "kill",
                                 monstName);
                     } else {
-                        sprintf(newText, "\n     Your %s (%c) will hit %s for between %i%% and %i%% of $HISHER current health.",
+                        snprintf(newText, sizeofNewText, "\n     Your %s (%c) will hit %s for between %i%% and %i%% of $HISHER current health.",
                                 theItemName,
                                 theItem->inventoryLetter,
                                 monstName,
@@ -4433,12 +4434,12 @@ static boolean staffOrWandEffectOnMonsterDescription(char *newText, const item *
                 break;
             case BE_POISON:
                 if (monst->info.flags & (MONST_INANIMATE | MONST_INVULNERABLE)) {
-                    sprintf(newText, "\n     Your %s (%c) will not affect %s.",
+                    snprintf(newText, sizeofNewText, "\n     Your %s (%c) will not affect %s.",
                             theItemName,
                             theItem->inventoryLetter,
                             monstName);
                 } else {
-                    sprintf(newText, "\n     Your %s (%c) will poison %s for %i%% of $HISHER current health.",
+                    snprintf(newText, sizeofNewText, "\n     Your %s (%c) will poison %s for %i%% of $HISHER current health.",
                             theItemName,
                             theItem->inventoryLetter,
                             monstName,
@@ -4516,14 +4517,14 @@ void monsterDetails(char buf[], const creature *monst) {
 
     buf[0] = '\0';
 
-    monsterName(monstName, monst, true);
+    monsterName(monstName, sizeof(monstName), monst, true);
     strcpy(capMonstName, monstName);
     upperCase(capMonstName);
 
     if (!(monst->info.flags & MONST_RESTRICTED_TO_LIQUID)
          || cellHasTMFlag(monst->loc, TM_ALLOWS_SUBMERGING)) {
         // If the monster is not a beached whale, print the ordinary flavor text.
-        sprintf(newText, "     %s\n     ", monsterText[monst->info.monsterID].flavorText);
+        snprintf(newText, sizeof(newText), "     %s\n     ", monsterText[monst->info.monsterID].flavorText);
         strcat(buf, newText);
     }
 
@@ -4542,7 +4543,7 @@ void monsterDetails(char buf[], const creature *monst) {
     if (!(monst->info.flags & MONST_ATTACKABLE_THRU_WALLS)
         && cellHasTerrainFlag(monst->loc, T_OBSTRUCTS_PASSABILITY)) {
         // If the monster is trapped in impassible terrain, explain as much.
-        sprintf(newText, "%s is trapped %s %s.\n     ",
+        snprintf(newText, sizeof(newText), "%s is trapped %s %s.\n     ",
                 capMonstName,
                 (tileCatalog[pmapAt(monst->loc)->layers[layerWithFlag(monst->loc.x, monst->loc.y, T_OBSTRUCTS_PASSABILITY)]].mechFlags & TM_STAND_IN_TILE) ? "in" : "on",
                 tileCatalog[pmapAt(monst->loc)->layers[layerWithFlag(monst->loc.x, monst->loc.y, T_OBSTRUCTS_PASSABILITY)]].description);
@@ -4555,16 +4556,16 @@ void monsterDetails(char buf[], const creature *monst) {
         i = strlen(buf);
         i = encodeMessageColor(buf, i, &goodMessageColor);
 
-        sprintf(newText, "%s is your ally.\n     ", capMonstName);
+        snprintf(newText, sizeof(newText), "%s is your ally.\n     ", capMonstName);
         strcat(buf, newText);
         if (monst->newPowerCount > 0) {
             i = strlen(buf);
             i = encodeMessageColor(buf, i, &advancementMessageColor);
 
             if (monst->newPowerCount == 1) {
-                sprintf(newText, "$HESHE seems ready to learn something new.\n     ");
+                snprintf(newText, sizeof(newText), "$HESHE seems ready to learn something new.\n     ");
             } else {
-                sprintf(newText, "$HESHE seems ready to learn %i new talents.\n     ", monst->newPowerCount);
+                snprintf(newText, sizeof(newText), "$HESHE seems ready to learn %i new talents.\n     ", monst->newPowerCount);
             }
             resolvePronounEscapes(newText, monst); // So that it gets capitalized appropriately.
             upperCase(newText);
@@ -4584,15 +4585,15 @@ void monsterDetails(char buf[], const creature *monst) {
 
     // Combat info for the monster attacking the player
     if ((monst->info.flags & MONST_RESTRICTED_TO_LIQUID) && !cellHasTMFlag(monst->loc, TM_ALLOWS_SUBMERGING)) {
-        sprintf(newText, "     %s writhes helplessly on dry land.\n     ", capMonstName);
+        snprintf(newText, sizeof(newText), "     %s writhes helplessly on dry land.\n     ", capMonstName);
     } else if (rogue.armor
                && (rogue.armor->flags & ITEM_RUNIC)
                && (rogue.armor->flags & ITEM_RUNIC_IDENTIFIED)
                && rogue.armor->enchant2 == A_IMMUNITY
                && monsterIsInClass(monst, rogue.armor->vorpalEnemy)) {
 
-        itemName(rogue.armor, theItemName, false, false, NULL);
-        sprintf(newText, "Your %s renders you immune to %s.\n     ", theItemName, monstName);
+        itemName(rogue.armor, theItemName, sizeof(theItemName), false, false, NULL);
+        snprintf(newText, sizeof(newText), "Your %s renders you immune to %s.\n     ", theItemName, monstName);
     } else if (monst->info.damage.upperBound * monsterDamageAdjustmentAmount(monst) / FP_FACTOR == 0) {
         // The monster has no melee attack. If it casts bolts that deal direct
         // damage (e.g. the flame turret's firebolt), report the strongest one;
@@ -4618,7 +4619,7 @@ void monsterDetails(char buf[], const creature *monst) {
             i = strlen(buf);
             i = encodeMessageColor(buf, i, &badMessageColor);
 
-            sprintf(newText, "%s %s that hits for %i-%i damage, typically hits for %i%% of your current health, and at worst, could defeat you in %i hit%s.\n     ",
+            snprintf(newText, sizeof(newText), "%s %s that hits for %i-%i damage, typically hits for %i%% of your current health, and at worst, could defeat you in %i hit%s.\n     ",
                     capMonstName,
                     damageBolt->description,
                     boltDamageLow,
@@ -4627,7 +4628,7 @@ void monsterDetails(char buf[], const creature *monst) {
                     hitsToDefeat,
                     (hitsToDefeat > 1 ? "s" : ""));
         } else {
-            sprintf(newText, "%s deals no direct damage.\n     ", capMonstName);
+            snprintf(newText, sizeof(newText), "%s deals no direct damage.\n     ", capMonstName);
         }
     } else {
         i = strlen(buf);
@@ -4639,12 +4640,12 @@ void monsterDetails(char buf[], const creature *monst) {
             }
             if (i == 0) {
                 // Already fatally poisoned.
-                sprintf(newText, "%s has a %i%% chance to poison you and typically poisons for %i turns.\n     ",
+                snprintf(newText, sizeof(newText), "%s has a %i%% chance to poison you and typically poisons for %i turns.\n     ",
                         capMonstName,
                         combatMath2,
                         (int) ((monst->info.damage.lowerBound + monst->info.damage.upperBound) * monsterDamageAdjustmentAmount(monst) / 2 / FP_FACTOR));
             } else {
-            sprintf(newText, "%s has a %i%% chance to poison you, typically poisons for %i turns, and at worst, could fatally poison you in %i hit%s.\n     ",
+            snprintf(newText, sizeof(newText), "%s has a %i%% chance to poison you, typically poisons for %i turns, and at worst, could fatally poison you in %i hit%s.\n     ",
                     capMonstName,
                     combatMath2,
                     (int) ((monst->info.damage.lowerBound + monst->info.damage.upperBound) * monsterDamageAdjustmentAmount(monst) / 2 / FP_FACTOR),
@@ -4657,7 +4658,7 @@ void monsterDetails(char buf[], const creature *monst) {
             if (combatMath < 1) {
                 combatMath = 1;
             }
-            sprintf(newText, "%s has a %i%% chance to hit you, typically hits for %i%% of your current health, and at worst, could defeat you in %i hit%s.\n     ",
+            snprintf(newText, sizeof(newText), "%s has a %i%% chance to hit you, typically hits for %i%% of your current health, and at worst, could defeat you in %i hit%s.\n     ",
                     capMonstName,
                     combatMath2,
                     (int) (100 * (monst->info.damage.lowerBound + monst->info.damage.upperBound) * monsterDamageAdjustmentAmount(monst) / 2 / player.currentHP / FP_FACTOR),
@@ -4685,7 +4686,7 @@ void monsterDetails(char buf[], const creature *monst) {
         i = strlen(buf);
         i = encodeMessageColor(buf, i, &white);
 
-        sprintf(newText, "You deal no direct damage.");
+        snprintf(newText, sizeof(newText), "You deal no direct damage.");
     } else if (rogue.weapon
                && (rogue.weapon->flags & ITEM_RUNIC)
                && (rogue.weapon->flags & ITEM_RUNIC_IDENTIFIED)
@@ -4694,17 +4695,17 @@ void monsterDetails(char buf[], const creature *monst) {
 
         i = strlen(buf);
         i = encodeMessageColor(buf, i, &goodMessageColor);
-        itemName(rogue.weapon, theItemName, false, false, NULL);
-        sprintf(newText, "Your %s will slay %s in one stroke.", theItemName, monstName);
+        itemName(rogue.weapon, theItemName, sizeof(theItemName), false, false, NULL);
+        snprintf(newText, sizeof(newText), "Your %s will slay %s in one stroke.", theItemName, monstName);
     } else if (monst->info.flags & (MONST_INVULNERABLE | MONST_IMMUNE_TO_WEAPONS)) {
         i = strlen(buf);
         i = encodeMessageColor(buf, i, &white);
-        sprintf(newText, "%s is immune to your attacks.", monstName);
+        snprintf(newText, sizeof(newText), "%s is immune to your attacks.", monstName);
     } else if (monst->bookkeepingFlags & MB_CAPTIVE) {
         i = strlen(buf);
         i = encodeMessageColor(buf, i, &goodMessageColor);
 
-        sprintf(newText, "%s is being held captive.", capMonstName);
+        snprintf(newText, sizeof(newText), "%s is being held captive.", capMonstName);
     } else {
         i = strlen(buf);
         i = encodeMessageColor(buf, i, &goodMessageColor);
@@ -4721,7 +4722,7 @@ void monsterDetails(char buf[], const creature *monst) {
         } else {
             combatMath2 = hitProbability(&player, monst);
         }
-        sprintf(newText, "You have a %i%% chance to hit %s, typically hit for %i%% of $HISHER current health, and at best, could defeat $HIMHER in %i hit%s.",
+        snprintf(newText, sizeof(newText), "You have a %i%% chance to hit %s, typically hit for %i%% of $HISHER current health, and at best, could defeat $HIMHER in %i hit%s.",
                 combatMath2,
                 monstName,
                 100 * playerKnownAverageDamage / monst->currentHP,
@@ -4758,7 +4759,7 @@ void monsterDetails(char buf[], const creature *monst) {
 
     // Will it die if negated and we have the means to negate?
     if ((monst->info.flags & MONST_DIES_IF_NEGATED) && negationMethodText[0]) {
-        sprintf(newText, "\n     Your %s will %s %s.",
+        snprintf(newText, sizeof(newText), "\n     Your %s will %s %s.",
             negationMethodText,
             (monst->info.flags & MONST_INANIMATE) ? "destroy" : "kill",
             monstName);
@@ -4781,7 +4782,7 @@ void monsterDetails(char buf[], const creature *monst) {
         char shatterMethodText[COLS] = "";
         buildProperCommaString(shatterMethodText, buf2);
         if (shatterMethodText[0]) {
-            sprintf(newText, "\n     Your %s will destroy %s.", shatterMethodText, monstName);
+            snprintf(newText, sizeof(newText), "\n     Your %s will destroy %s.", shatterMethodText, monstName);
             strcat(buf, newText);
         }
     }
@@ -4789,7 +4790,7 @@ void monsterDetails(char buf[], const creature *monst) {
     // Will it reflect all bolts?
     if ((monst->info.abilityFlags & MA_REFLECT_100) && (pack.staffCount || pack.wandCount)) {
 
-        sprintf(newText, "\n     Bolts from your %s%s%s%s%s that hit %s will be reflected directly back at you.",
+        snprintf(newText, sizeof(newText), "\n     Bolts from your %s%s%s%s%s that hit %s will be reflected directly back at you.",
             pack.staffCount ? "staff" : "",
             pack.staffCount > 1 ? "s" : "",
             pack.wandCount && pack.staffCount ? " and " : "",
@@ -4826,8 +4827,8 @@ void monsterDetails(char buf[], const creature *monst) {
     if (monst->carriedItem) {
         i = strlen(buf);
         i = encodeMessageColor(buf, i, &itemMessageColor);
-        itemName(monst->carriedItem, theItemName, true, true, NULL);
-        sprintf(newText, "%s has %s.", capMonstName, theItemName);
+        itemName(monst->carriedItem, theItemName, sizeof(theItemName), true, true, NULL);
+        snprintf(newText, sizeof(newText), "%s has %s.", capMonstName, theItemName);
         upperCase(newText);
         strcat(buf, "\n     ");
         strcat(buf, newText);
@@ -4837,7 +4838,7 @@ void monsterDetails(char buf[], const creature *monst) {
     if (monst->wasNegated && monst->newPowerCount == monst->totalPowerCount) {
         i = strlen(buf);
         i = encodeMessageColor(buf, i, &pink);
-        sprintf(newText, "%s is stripped of $HISHER special traits.", capMonstName);
+        snprintf(newText, sizeof(newText), "%s is stripped of $HISHER special traits.", capMonstName);
         resolvePronounEscapes(newText, monst);
         upperCase(newText);
         strcat(buf, "\n     ");
@@ -4852,7 +4853,7 @@ void monsterDetails(char buf[], const creature *monst) {
     if (((monst->info.flags & MONST_DIES_IF_NEGATED) && negationMethodText[0]) || !negationMethodText[0]) {
         getMonsterAbilitiesText(monst, abilitiesText, true, true);
         if (abilitiesText[0]) {
-            sprintf(newText, "\n     %s %s.", capMonstName, abilitiesText);
+            snprintf(newText, sizeof(newText), "\n     %s %s.", capMonstName, abilitiesText);
             strcat(buf, newText);
         }
     } else {
@@ -4860,14 +4861,14 @@ void monsterDetails(char buf[], const creature *monst) {
         boolean hasNonNegatableAbilities = false;
         if (abilitiesText[0]) {
             hasNonNegatableAbilities = true;
-            sprintf(newText, "\n     %s %s.", capMonstName, abilitiesText);
+            snprintf(newText, sizeof(newText), "\n     %s %s.", capMonstName, abilitiesText);
             strcat(buf, newText);
         }
 
         strcpy(abilitiesText, "");
         getMonsterAbilitiesText(monst, abilitiesText, true, false); // then print negatable abilities, if any
         if (abilitiesText[0]) {
-            sprintf(newText, "\n     %s%s has special traits that can be removed by a ", capMonstName, hasNonNegatableAbilities ? " also" : "");
+            snprintf(newText, sizeof(newText), "\n     %s%s has special traits that can be removed by a ", capMonstName, hasNonNegatableAbilities ? " also" : "");
             encodeMessageColor(newText, strlen(newText), &itemMessageColor);
             strcat(newText, negationMethodText);
             encodeMessageColor(newText, strlen(newText), &white);

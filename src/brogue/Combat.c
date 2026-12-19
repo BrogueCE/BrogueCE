@@ -269,7 +269,7 @@ void splitMonster(creature *monst, const creature *attacker) {
                 if (eligibleGrid[i][j] && !--randIndex) {
                     // Found the spot!
 
-                    monsterName(monstName, monst, true);
+                    monsterName(monstName, sizeof(monstName), monst, true);
                     monst->currentHP = (monst->currentHP + 1) / 2;
                     clone = cloneMonster(monst, false, false);
 
@@ -300,7 +300,7 @@ void splitMonster(creature *monst, const creature *attacker) {
                     refreshSideBar(-1, -1, false);
 
                     if (canDirectlySeeMonster(monst)) {
-                        sprintf(buf, "%s splits in two!", monstName);
+                        snprintf(buf, sizeof(buf), "%s splits in two!", monstName);
                         message(buf, 0);
                     }
 
@@ -401,8 +401,8 @@ static void specialHit(creature *attacker, creature *defender, short damage) {
 
             rogue.armor->enchant1--;
             equipItem(rogue.armor, true, NULL);
-            itemName(rogue.armor, buf2, false, false, NULL);
-            sprintf(buf, "your %s weakens!", buf2);
+            itemName(rogue.armor, buf2, sizeof(buf2), false, false, NULL);
+            snprintf(buf, sizeof(buf), "your %s weakens!", buf2);
             messageWithColor(buf, &itemMessageColor, 0);
             checkForDisenchantment(rogue.armor);
         }
@@ -462,9 +462,9 @@ static void specialHit(creature *attacker, creature *defender, short damage) {
                     attacker->carriedItem = theItem;
                     attacker->creatureMode = MODE_PERM_FLEEING;
                     attacker->creatureState = MONSTER_FLEEING;
-                    monsterName(buf2, attacker, true);
-                    itemName(theItem, buf3, false, true, NULL);
-                    sprintf(buf, "%s stole %s!", buf2, buf3);
+                    monsterName(buf2, sizeof(buf2), attacker, true);
+                    itemName(theItem, buf3, sizeof(buf3), false, true, NULL);
+                    snprintf(buf, sizeof(buf), "%s stole %s!", buf2, buf3);
                     messageWithColor(buf, &badMessageColor, 0);
                     rogue.autoPlayingLevel = false;
                 }
@@ -498,7 +498,7 @@ static boolean forceWeaponHit(creature *defender, const item *theItem) {
     boolean knowFirstMonsterDied = false, autoID = false;
     bolt theBolt;
 
-    monsterName(monstName, defender, true);
+    monsterName(monstName, sizeof(monstName), defender, true);
 
     pos oldLoc = defender->loc;
     pos newLoc = (pos){
@@ -508,7 +508,7 @@ static boolean forceWeaponHit(creature *defender, const item *theItem) {
     if (canDirectlySeeMonster(defender)
         && !cellHasTerrainFlag(newLoc, T_OBSTRUCTS_PASSABILITY | T_OBSTRUCTS_VISION)
         && !(pmapAt(newLoc)->flags & (HAS_MONSTER | HAS_PLAYER))) {
-        sprintf(buf, "you launch %s backward with the force of your blow", monstName);
+        snprintf(buf, sizeof(buf), "you launch %s backward with the force of your blow", monstName);
         buf[DCOLS] = '\0';
         combatMessage(buf, messageColorFromVictim(defender));
         autoID = true;
@@ -522,7 +522,7 @@ static boolean forceWeaponHit(creature *defender, const item *theItem) {
 
         if (pmap[defender->loc.x + newLoc.x - oldLoc.x][defender->loc.y + newLoc.y - oldLoc.y].flags & (HAS_MONSTER | HAS_PLAYER)) {
             otherMonster = monsterAtLoc((pos){ defender->loc.x + newLoc.x - oldLoc.x, defender->loc.y + newLoc.y - oldLoc.y });
-            monsterName(buf2, otherMonster, true);
+            monsterName(buf2, sizeof(buf2), otherMonster, true);
         } else {
             otherMonster = NULL;
             strcpy(buf2, tileCatalog[pmap[defender->loc.x + newLoc.x - oldLoc.x][defender->loc.y + newLoc.y - oldLoc.y].layers[highestPriorityLayer(defender->loc.x + newLoc.x - oldLoc.x, defender->loc.y + newLoc.y - oldLoc.y, true)]].description);
@@ -535,7 +535,7 @@ static boolean forceWeaponHit(creature *defender, const item *theItem) {
 
             if (canDirectlySeeMonster(defender)) {
                 knowFirstMonsterDied = true;
-                sprintf(buf, "%s %s on impact with %s",
+                snprintf(buf, sizeof(buf), "%s %s on impact with %s",
                         monstName,
                         (defender->info.flags & MONST_INANIMATE) ? "is destroyed" : "dies",
                         buf2);
@@ -546,7 +546,7 @@ static boolean forceWeaponHit(creature *defender, const item *theItem) {
             killCreature(defender, false);
         } else {
             if (canDirectlySeeMonster(defender)) {
-                sprintf(buf, "%s slams against %s",
+                snprintf(buf, sizeof(buf), "%s slams against %s",
                         monstName,
                         buf2);
                 buf[DCOLS] = '\0';
@@ -562,7 +562,7 @@ static boolean forceWeaponHit(creature *defender, const item *theItem) {
 
             if (inflictDamage(NULL, otherMonster, forceDamage, &white, false)) {
                 if (canDirectlySeeMonster(otherMonster)) {
-                    sprintf(buf, "%s %s%s when %s slams into $HIMHER",
+                    snprintf(buf, sizeof(buf), "%s %s%s when %s slams into $HIMHER",
                             buf2,
                             (knowFirstMonsterDied ? "also " : ""),
                             (otherMonster->info.flags & MONST_INANIMATE) ? "is destroyed" : "dies",
@@ -635,13 +635,13 @@ void magicWeaponHit(creature *defender, item *theItem, boolean backstabbed) {
             autoID = true;
         }
         rogue.disturbed = true;
-        monsterName(monstName, defender, true);
-        itemName(theItem, theItemName, false, false, NULL);
+        monsterName(monstName, sizeof(monstName), defender, true);
+        itemName(theItem, theItemName, sizeof(theItemName), false, false, NULL);
 
         switch (enchantType) {
             case W_SPEED:
                 if (player.ticksUntilTurn != -1) {
-                    sprintf(buf, "your %s trembles and time freezes for a moment", theItemName);
+                    snprintf(buf, sizeof(buf), "your %s trembles and time freezes for a moment", theItemName);
                     buf[DCOLS] = '\0';
                     combatMessage(buf, 0);
                     player.ticksUntilTurn = -1; // free turn!
@@ -651,7 +651,7 @@ void magicWeaponHit(creature *defender, item *theItem, boolean backstabbed) {
             case W_SLAYING:
             case W_QUIETUS:
                 inflictLethalDamage(&player, defender);
-                sprintf(buf, "%s suddenly %s",
+                snprintf(buf, sizeof(buf), "%s suddenly %s",
                         monstName,
                         (defender->info.flags & MONST_INANIMATE) ? "shatters" : "dies");
                 buf[DCOLS] = '\0';
@@ -663,14 +663,14 @@ void magicWeaponHit(creature *defender, item *theItem, boolean backstabbed) {
                 defender->status[STATUS_PARALYZED] = max(defender->status[STATUS_PARALYZED], weaponParalysisDuration(enchant));
                 defender->maxStatus[STATUS_PARALYZED] = defender->status[STATUS_PARALYZED];
                 if (canDirectlySeeMonster(defender)) {
-                    sprintf(buf, "%s is frozen in place", monstName);
+                    snprintf(buf, sizeof(buf), "%s is frozen in place", monstName);
                     buf[DCOLS] = '\0';
                     combatMessage(buf, messageColorFromVictim(defender));
                     autoID = true;
                 }
                 break;
             case W_MULTIPLICITY:
-                sprintf(buf, "Your %s emits a flash of light, and %sspectral duplicate%s appear%s!",
+                snprintf(buf, sizeof(buf), "Your %s emits a flash of light, and %sspectral duplicate%s appear%s!",
                         theItemName,
                         (weaponImageCount(enchant) == 1 ? "a " : ""),
                         (weaponImageCount(enchant) == 1 ? "" : "s"),
@@ -707,7 +707,7 @@ void magicWeaponHit(creature *defender, item *theItem, boolean backstabbed) {
                     newMonst->info.damage = player.info.damage;
                     newMonst->status[STATUS_LIFESPAN_REMAINING] = newMonst->maxStatus[STATUS_LIFESPAN_REMAINING] = weaponImageDuration(enchant);
                     if (strLenWithoutEscapes(theItemName) <= 8) {
-                        sprintf(newMonst->info.monsterName, "spectral %s", theItemName);
+                        snprintf(newMonst->info.monsterName, sizeof(newMonst->info.monsterName), "spectral %s", theItemName);
                     } else {
                         switch (rogue.weapon->kind) {
                             case BROADSWORD:
@@ -738,7 +738,7 @@ void magicWeaponHit(creature *defender, item *theItem, boolean backstabbed) {
             case W_SLOWING:
                 slow(defender, weaponSlowDuration(enchant));
                 if (canDirectlySeeMonster(defender)) {
-                    sprintf(buf, "%s slows down", monstName);
+                    snprintf(buf, sizeof(buf), "%s slows down", monstName);
                     buf[DCOLS] = '\0';
                     combatMessage(buf, messageColorFromVictim(defender));
                     autoID = true;
@@ -748,7 +748,7 @@ void magicWeaponHit(creature *defender, item *theItem, boolean backstabbed) {
                 defender->status[STATUS_CONFUSED] = max(defender->status[STATUS_CONFUSED], weaponConfusionDuration(enchant));
                 defender->maxStatus[STATUS_CONFUSED] = defender->status[STATUS_CONFUSED];
                 if (canDirectlySeeMonster(defender)) {
-                    sprintf(buf, "%s looks very confused", monstName);
+                    snprintf(buf, sizeof(buf), "%s looks very confused", monstName);
                     buf[DCOLS] = '\0';
                     combatMessage(buf, messageColorFromVictim(defender));
                     autoID = true;
@@ -821,9 +821,9 @@ void applyArmorRunicEffect(char returnString[DCOLS], creature *attacker, short *
     runicKnown = rogue.armor->flags & ITEM_RUNIC_IDENTIFIED;
     runicDiscovered = false;
 
-    itemName(rogue.armor, armorName, false, false, NULL);
+    itemName(rogue.armor, armorName, sizeof(armorName), false, false, NULL);
 
-    monsterName(attackerName, attacker, true);
+    monsterName(attackerName, sizeof(attackerName), attacker, true);
 
     switch (rogue.armor->enchant2) {
         case A_MULTIPLICITY:
@@ -856,7 +856,7 @@ void applyArmorRunicEffect(char returnString[DCOLS], creature *attacker, short *
                     monst->info.defense = 0;
 
                     if (strLenWithoutEscapes(attacker->info.monsterName) <= 6) {
-                        sprintf(monst->info.monsterName, "spectral %s", attacker->info.monsterName);
+                        snprintf(monst->info.monsterName, sizeof(monst->info.monsterName), "spectral %s", attacker->info.monsterName);
                     } else {
                         strcpy(monst->info.monsterName, "spectral clone");
                     }
@@ -865,7 +865,7 @@ void applyArmorRunicEffect(char returnString[DCOLS], creature *attacker, short *
                 updateVision(true);
 
                 runicDiscovered = true;
-                sprintf(returnString, "Your %s flashes, and spectral images of %s appear!", armorName, attackerName);
+                snprintf(returnString, DCOLS, "Your %s flashes, and spectral images of %s appear!", armorName, attackerName);
             }
             break;
         case A_MUTUALITY:
@@ -892,10 +892,10 @@ void applyArmorRunicEffect(char returnString[DCOLS], creature *attacker, short *
                 if (count) {
                     for (i=0; i<8; i++) {
                         if (hitList[i] && !(hitList[i]->bookkeepingFlags & MB_IS_DYING)) {
-                            monsterName(monstName, hitList[i], true);
+                            monsterName(monstName, sizeof(monstName), hitList[i], true);
                             if (inflictDamage(&player, hitList[i], (*damage + count) / (count + 1), &blue, true)) {
                                 if (canSeeMonster(hitList[i])) {
-                                    sprintf(buf, "%s %s", monstName, ((hitList[i]->info.flags & MONST_INANIMATE) ? "is destroyed" : "dies"));
+                                    snprintf(buf, sizeof(buf), "%s %s", monstName, ((hitList[i]->info.flags & MONST_INANIMATE) ? "is destroyed" : "dies"));
                                     combatMessage(buf, messageColorFromVictim(hitList[i]));
                                 }
                                 killCreature(hitList[i], false);
@@ -904,7 +904,7 @@ void applyArmorRunicEffect(char returnString[DCOLS], creature *attacker, short *
                     }
                     runicDiscovered = true;
                     if (!runicKnown) {
-                        sprintf(returnString, "Your %s pulses, and the damage is shared with %s!",
+                        snprintf(returnString, DCOLS, "Your %s pulses, and the damage is shared with %s!",
                                 armorName,
                                 (count == 1 ? monstName : "the other adjacent enemies"));
                     }
@@ -921,7 +921,7 @@ void applyArmorRunicEffect(char returnString[DCOLS], creature *attacker, short *
                 *damage = 0;
                 runicDiscovered = true;
                 if (!runicKnown) {
-                    sprintf(returnString, "your %s pulses and absorbs the blow!", armorName);
+                    snprintf(returnString, DCOLS, "your %s pulses and absorbs the blow!", armorName);
                 }
             }
             break;
@@ -930,13 +930,13 @@ void applyArmorRunicEffect(char returnString[DCOLS], creature *attacker, short *
                 newDamage = max(1, armorReprisalPercent(enchant) * (*damage) / 100); // 5% reprisal per armor level
                 if (inflictDamage(&player, attacker, newDamage, &blue, true)) {
                     if (canSeeMonster(attacker)) {
-                        sprintf(returnString, "your %s pulses and %s drops dead!", armorName, attackerName);
+                        snprintf(returnString, DCOLS, "your %s pulses and %s drops dead!", armorName, attackerName);
                         runicDiscovered = true;
                     }
                     killCreature(attacker, false);
                 } else if (!runicKnown) {
                     if (canSeeMonster(attacker)) {
-                        sprintf(returnString, "your %s pulses and %s shudders in pain!", armorName, attackerName);
+                        snprintf(returnString, DCOLS, "your %s pulses and %s shudders in pain!", armorName, attackerName);
                         runicDiscovered = true;
                     }
                 }
@@ -951,7 +951,7 @@ void applyArmorRunicEffect(char returnString[DCOLS], creature *attacker, short *
         case A_BURDEN:
             if (rand_percent(10)) {
                 rogue.armor->strengthRequired++;
-                sprintf(returnString, "your %s suddenly feels heavier!", armorName);
+                snprintf(returnString, DCOLS, "your %s suddenly feels heavier!", armorName);
                 equipItem(rogue.armor, true, NULL);
                 runicDiscovered = true;
             }
@@ -959,13 +959,13 @@ void applyArmorRunicEffect(char returnString[DCOLS], creature *attacker, short *
         case A_VULNERABILITY:
             *damage *= 2;
             if (!runicKnown) {
-                sprintf(returnString, "your %s pulses and you are wracked with pain!", armorName);
+                snprintf(returnString, DCOLS, "your %s pulses and you are wracked with pain!", armorName);
                 runicDiscovered = true;
             }
             break;
         case A_IMMOLATION:
             if (rand_percent(10)) {
-                sprintf(returnString, "flames suddenly explode out of your %s!", armorName);
+                snprintf(returnString, DCOLS, "flames suddenly explode out of your %s!", armorName);
                 message(returnString, runicKnown ? 0 : REQUIRE_ACKNOWLEDGMENT);
                 returnString[0] = '\0';
                 spawnDungeonFeature(player.loc.x, player.loc.y, &(dungeonFeatureCatalog[DF_ARMOR_IMMOLATION]), true, false);
@@ -990,8 +990,8 @@ static void decrementWeaponAutoIDTimer(void) {
         rogue.weapon->flags |= ITEM_IDENTIFIED;
         updateIdentifiableItems();
         messageWithColor("you are now familiar enough with your weapon to identify it.", &itemMessageColor, 0);
-        itemName(rogue.weapon, buf2, true, true, NULL);
-        sprintf(buf, "%s %s.", (rogue.weapon->quantity > 1 ? "they are" : "it is"), buf2);
+        itemName(rogue.weapon, buf2, sizeof(buf2), true, true, NULL);
+        snprintf(buf, sizeof(buf), "%s %s.", (rogue.weapon->quantity > 1 ? "they are" : "it is"), buf2);
         messageWithColor(buf, &itemMessageColor, 0);
     }
 }
@@ -1065,8 +1065,8 @@ boolean attack(creature *attacker, creature *defender, boolean lungeAttack) {
         defenderWasParalyzed = defender->status[STATUS_PARALYZED] > 0;
     }
 
-    monsterName(attackerName, attacker, true);
-    monsterName(defenderName, defender, true);
+    monsterName(attackerName, sizeof(attackerName), attacker, true);
+    monsterName(defenderName, sizeof(defenderName), defender, true);
 
     if ((attacker->info.abilityFlags & MA_SEIZES)
         && (!(attacker->bookkeepingFlags & MB_SEIZING) || !(defender->bookkeepingFlags & MB_SEIZED))
@@ -1080,11 +1080,11 @@ boolean attack(creature *attacker, creature *defender, boolean lungeAttack) {
         // it immediately surfaces so it can be targeted with staffs/wands
         if (defender == &player && (attacker->bookkeepingFlags & MB_SUBMERGED) && canSeeMonster(attacker)) {            
             attacker->bookkeepingFlags &= ~MB_SUBMERGED;
-            monsterName(attackerName, attacker, true);
+            monsterName(attackerName, sizeof(attackerName), attacker, true);
         }
 
         if (canSeeMonster(attacker) || canSeeMonster(defender)) {
-            sprintf(buf, "%s seizes %s!", attackerName, (defender == &player ? "your legs" : defenderName));
+            snprintf(buf, sizeof(buf), "%s seizes %s!", attackerName, (defender == &player ? "your legs" : defenderName));
             messageWithColor(buf, &white, 0);
         }
         return false;
@@ -1135,20 +1135,20 @@ boolean attack(creature *attacker, creature *defender, boolean lungeAttack) {
         }
 
         if (damage == 0) {
-            sprintf(explicationClause, " but %s no damage", (attacker == &player ? "do" : "does"));
+            snprintf(explicationClause, sizeof(explicationClause), " but %s no damage", (attacker == &player ? "do" : "does"));
             if (attacker == &player) {
                 rogue.disturbed = true;
             }
         } else if (lungeAttack) {
             strcpy(explicationClause, " with a vicious lunge attack");
         } else if (defenderWasParalyzed) {
-            sprintf(explicationClause, " while $HESHE %s paralyzed", (defender == &player ? "are" : "is"));
+            snprintf(explicationClause, sizeof(explicationClause), " while $HESHE %s paralyzed", (defender == &player ? "are" : "is"));
         } else if (defenderWasAsleep) {
             strcpy(explicationClause, " in $HISHER sleep");
         } else if (sneakAttack) {
             strcpy(explicationClause, ", catching $HIMHER unaware");
         } else if (defender->status[STATUS_STUCK] || defender->bookkeepingFlags & MB_CAPTIVE) {
-            sprintf(explicationClause, " while %s dangle%s helplessly",
+            snprintf(explicationClause, sizeof(explicationClause), " while %s dangle%s helplessly",
                     (canSeeMonster(defender) ? "$HESHE" : "it"),
                     (defender == &player ? "" : "s"));
         }
@@ -1161,12 +1161,12 @@ boolean attack(creature *attacker, creature *defender, boolean lungeAttack) {
 
         if (inflictDamage(attacker, defender, damage, &red, false)) { // if the attack killed the defender
             if (defenderWasAsleep || sneakAttack || defenderWasParalyzed || lungeAttack) {
-                sprintf(buf, "%s %s %s%s", attackerName,
+                snprintf(buf, sizeof(buf), "%s %s %s%s", attackerName,
                         ((defender->info.flags & MONST_INANIMATE) ? "destroyed" : "dispatched"),
                         defenderName,
                         explicationClause);
             } else {
-                sprintf(buf, "%s %s %s%s",
+                snprintf(buf, sizeof(buf), "%s %s %s%s",
                         attackerName,
                         ((defender->info.flags & MONST_INANIMATE) ? "destroyed" : "defeated"),
                         defenderName,
@@ -1194,7 +1194,7 @@ boolean attack(creature *attacker, creature *defender, boolean lungeAttack) {
             if (!rogue.blockCombatText && (canSeeMonster(attacker) || canSeeMonster(defender))) {
                 attackVerb(verb, attacker, max(damage - (attacker->info.damage.lowerBound * monsterDamageAdjustmentAmount(attacker) / FP_FACTOR), 0) * 100
                            / max(1, (attacker->info.damage.upperBound - attacker->info.damage.lowerBound) * monsterDamageAdjustmentAmount(attacker) / FP_FACTOR));
-                sprintf(buf, "%s %s %s%s", attackerName, verb, defenderName, explicationClause);
+                snprintf(buf, sizeof(buf), "%s %s %s%s", attackerName, verb, defenderName, explicationClause);
                 if (sightUnseen) {
                     if (!rogue.heardCombatThisTurn) {
                         rogue.heardCombatThisTurn = true;
@@ -1246,8 +1246,8 @@ boolean attack(creature *attacker, creature *defender, boolean lungeAttack) {
                 rogue.weapon->quiverNumber = rand_range(1, 60000);
             }
             equipItem(rogue.weapon, true, NULL);
-            itemName(rogue.weapon, buf2, false, false, NULL);
-            sprintf(buf, "your %s weakens!", buf2);
+            itemName(rogue.weapon, buf2, sizeof(buf2), false, false, NULL);
+            snprintf(buf, sizeof(buf), "your %s weakens!", buf2);
             messageWithColor(buf, &itemMessageColor, 0);
             checkForDisenchantment(rogue.weapon);
         }
@@ -1261,7 +1261,7 @@ boolean attack(creature *attacker, creature *defender, boolean lungeAttack) {
                     combatMessage("you hear combat in the distance", 0);
                 }
             } else {
-                sprintf(buf, "%s missed %s", attackerName, defenderName);
+                snprintf(buf, sizeof(buf), "%s missed %s", attackerName, defenderName);
                 combatMessage(buf, 0);
             }
         }
@@ -1669,7 +1669,7 @@ void killCreature(creature *decedent, boolean administrativeDeath) {
         spawnDungeonFeature(decedent->loc.x, decedent->loc.y, &dungeonFeatureCatalog[decedent->info.DFType], true, false);
 
         if (monsterText[decedent->info.monsterID].DFMessage[0] && canSeeMonster(decedent)) {
-            monsterName(monstName, decedent, true);
+            monsterName(monstName, sizeof(monstName), decedent, true);
             snprintf(buf, DCOLS * 3, "%s %s", monstName, monsterText[decedent->info.monsterID].DFMessage);
             resolvePronounEscapes(buf, decedent);
             message(buf, 0);
@@ -1719,8 +1719,8 @@ void killCreature(creature *decedent, boolean administrativeDeath) {
                 fadeInMonster(carriedMonster);
 
                 if (canSeeMonster(carriedMonster)) {
-                    monsterName(monstName, carriedMonster, true);
-                    sprintf(buf, "%s appears", monstName);
+                    monsterName(monstName, sizeof(monstName), carriedMonster, true);
+                    snprintf(buf, sizeof(buf), "%s appears", monstName);
                     combatMessage(buf, NULL);
                 }
 

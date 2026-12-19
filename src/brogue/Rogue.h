@@ -3242,7 +3242,7 @@ extern "C" {
     boolean monsterIsHidden(const creature *monst, const creature *observer);
     boolean canSeeMonster(const creature *monst);
     boolean canDirectlySeeMonster(const creature *monst);
-    void monsterName(char *buf, const creature *monst, boolean includeArticle);
+    void monsterName(char *buf, size_t sizeofBuf, const creature *monst, boolean includeArticle);
     boolean monsterIsInClass(const creature *monst, const short monsterClass);
     boolean chooseTarget(pos *returnLoc, short maxDistance, enum autoTargetMode targetingMode, const item *theItem);
     fixpt strengthModifier(const item *theItem);
@@ -3305,8 +3305,8 @@ extern "C" {
     void updateFloorItems(void);
     void teleportFloorItem(item *theItem);
     void itemKindName(const item *theItem, char *kindName);
-    void itemRunicName(const item *theItem, char *runicName);
-    void itemName(const item *theItem, char *root, boolean includeDetails, boolean includeArticle, const color *baseColor);
+    void itemRunicName(const item *theItem, char *runicName, size_t sizeofRunicName);
+    void itemName(const item *theItem, char *root, size_t sizeofRoot, boolean includeDetails, boolean includeArticle, const color *baseColor);
     int itemKindCount(enum itemCategory category, int magicPolarity);
     char displayInventory(unsigned short categoryMask,
                           unsigned long requiredFlags,

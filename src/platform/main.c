@@ -67,7 +67,7 @@ boolean tryParseUint64(char *str, uint64_t *num) {
     char buf[100];
     if (strlen(str)                 // we need some input
         && sscanf(str, "%llu", &n)  // try to convert to number
-        && sprintf(buf, "%llu", n)  // convert back to string
+        && snprintf(buf, sizeof(buf), "%llu", n)  // convert back to string
         && !strcmp(buf, str)) {     // compare (we need them equal)
         *num = (uint64_t)n;
         return true; // success

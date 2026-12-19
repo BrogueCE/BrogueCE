@@ -150,7 +150,7 @@ long rand_range(long lowerBound, long upperBound) {
     if (rogue.RNG == RNG_SUBSTANTIVE) {
         randomNumbersGenerated++;
         if (1) { //randomNumbersGenerated >= 1128397) {
-            sprintf(RNGMessage, "\n#%lu, %ld to %ld: %ld", randomNumbersGenerated, lowerBound, upperBound, retval);
+            snprintf(RNGMessage, sizeof(RNGMessage), "\n#%lu, %ld to %ld: %ld", randomNumbersGenerated, lowerBound, upperBound, retval);
             RNGLog(RNGMessage);
         }
     }

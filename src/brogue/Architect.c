@@ -2898,7 +2898,7 @@ void digDungeon(void) {
 
 #ifdef AUDIT_RNG
     char RNGMessage[100];
-    sprintf(RNGMessage, "\n\n\nDigging dungeon level %i:\n", rogue.depthLevel);
+    snprintf(RNGMessage, sizeof(RNGMessage), "\n\n\nDigging dungeon level %i:\n", rogue.depthLevel);
     RNGLog(RNGMessage);
 #endif
 
