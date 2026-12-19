@@ -228,7 +228,7 @@ BR80726
 Reading a scroll of negation negates you and every creature in your field of view, stripping their special abilities. [Items.c:4076-4096](https://github.com/BrogueCE/BrogueCE/blob/66231522a04d5fc71f91e338582e295b1c680ab7/src/brogue/Items.c#L4076-L4096) [Items.c:3738-3818](https://github.com/BrogueCE/BrogueCE/blob/66231522a04d5fc71f91e338582e295b1c680ab7/src/brogue/Items.c#L3738-L3818) [Items.c:7213-7215](https://github.com/BrogueCE/BrogueCE/blob/66231522a04d5fc71f91e338582e295b1c680ab7/src/brogue/Items.c#L7213-L7215)
 ----
 BR23930
-Reading a scroll of negation drains the magic from weapons, armor, staves, wands, rings, and charms lying in your field of view, removing their enchantments and charges. [Items.c:4096-4130](https://github.com/BrogueCE/BrogueCE/blob/66231522a04d5fc71f91e338582e295b1c680ab7/src/brogue/Items.c#L4096-L4130) [Items.c:7213-7215](https://github.com/BrogueCE/BrogueCE/blob/66231522a04d5fc71f91e338582e295b1c680ab7/src/brogue/Items.c#L7213-L7215)
+Reading a scroll of negation drains the magic from every weapon, armor, staff, wand, ring, and charm lying in your field of view, wiping out their enchantments and charges, their runic power, and any curse on them. [Items.c:4115-4148](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L4115-L4148) [Items.c:7242-7244](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L7242-L7244)
 ----
 BR13800
 A scroll of shattering turns nearby walls to crystal. [Items.c:7216-7219](https://github.com/BrogueCE/BrogueCE/blob/66231522a04d5fc71f91e338582e295b1c680ab7/src/brogue/Items.c#L7216-L7219) [Items.c:4153-4188](https://github.com/BrogueCE/BrogueCE/blob/66231522a04d5fc71f91e338582e295b1c680ab7/src/brogue/Items.c#L4153-L4188)
@@ -519,7 +519,7 @@ BR10956
 You cannot drop an item where the terrain obstructs items. [Items.c:7547-7552](https://github.com/BrogueCE/BrogueCE/blob/66231522a04d5fc71f91e338582e295b1c680ab7/src/brogue/Items.c#L7547-L7552) [Items.c:7661-7663](https://github.com/BrogueCE/BrogueCE/blob/66231522a04d5fc71f91e338582e295b1c680ab7/src/brogue/Items.c#L7661-L7663)
 ----
 BR70142
-Identifying one item of a kind marks that kind as identified, so you recognize it thereafter. [Items.c:5931-5975](https://github.com/BrogueCE/BrogueCE/blob/66231522a04d5fc71f91e338582e295b1c680ab7/src/brogue/Items.c#L5931-L5975)
+Identifying one item of a kind marks that kind as identified, so you recognize it thereafter. [Items.c:5964-6009](https://github.com/BrogueCE/BrogueCE/blob/66231522a04d5fc71f91e338582e295b1c680ab7/src/brogue/Items.c#L5964-L6009)
 ----
 BR30384
 Fiery bolts ignite flammable terrain along their path. [Items.c:4693-4702](https://github.com/BrogueCE/BrogueCE/blob/66231522a04d5fc71f91e338582e295b1c680ab7/src/brogue/Items.c#L4693-L4702)

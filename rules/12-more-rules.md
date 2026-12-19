@@ -861,7 +861,7 @@ Note: Globals.c:381 is the hidden floor row with the paralysis-trap discovery ef
 BR11928
 "A hidden pressure plate that belongs to a confusion trap releases a cloud of psychotropic gas when it is triggered."
 Citation: [Globals.c:385-386](https://github.com/BrogueCE/BrogueCE/blob/66231522a04d5fc71f91e338582e295b1c680ab7/src/brogue/Globals.c#L385-L386)
-Note: Globals.c:385 is the hidden floor row with the confusion-trap discovery effect, and Globals.c:386 is the revealed confusion trap whose fire effect is the confusion gas cloud. BR208 says confusion gas confuses, but no rule says that this trap produces it. ID BR11928 is unique across rules/ and test/.
+Note: Globals.c:385 is the hidden floor row with the confusion-trap discovery effect, and Globals.c:386 is the revealed confusion trap whose fire effect is the confusion gas cloud. The pressure-plate rules BR43662 (an item depresses a plate) and the trap-trigger code at Time.c:248-253 say a plate releases its trap, but no rule says that this trap produces the gas; BR14011 covers what the resulting confusion gas does to a creature. ID BR11928 is unique across rules/ and test/.
 
 ----
 BR12349
@@ -1154,8 +1154,8 @@ Note: Globals.c:563 is the darkened globe, which promotes when exposed to electr
 ----
 BR38405
 "The passage left by an underworm crumbles through solid granite, opening a tunnel through the rock."
-Citation: [Globals.c:568-570](https://github.com/BrogueCE/BrogueCE/blob/66231522a04d5fc71f91e338582e295b1c680ab7/src/brogue/Globals.c#L568-L570)
-Note: Globals.c:568 is a dormant worm-tunnel marker; Globals.c:569 is the active marker, which crumbles the granite on a per-turn chance; Globals.c:570 is the outer wall, which shatters when the tunnel is complete. BR52291 describes the underworm itself but not the tunnel it leaves. ID BR38405 is unique across rules/ and test/.
+Citation: [Globals.c:563-565](https://github.com/BrogueCE/BrogueCE/blob/66231522a04d5fc71f91e338582e295b1c680ab7/src/brogue/Globals.c#L563-L565), [Globals.c:861-863](https://github.com/BrogueCE/BrogueCE/blob/66231522a04d5fc71f91e338582e295b1c680ab7/src/brogue/Globals.c#L861-L863), [Time.c:1078-1081](https://github.com/BrogueCE/BrogueCE/blob/66231522a04d5fc71f91e338582e295b1c680ab7/src/brogue/Time.c#L1078-L1081), [Time.c:1494-1509](https://github.com/BrogueCE/BrogueCE/blob/66231522a04d5fc71f91e338582e295b1c680ab7/src/brogue/Time.c#L1494-L1509)
+Note: Globals.c:563 is the hidden worm-tunnel marker, which looks like nothing at all, is wired to the room's mechanism, and promotes to the visible marker once that mechanism is powered; Globals.c:564 is that visible marker, described as "a rough granite wall", whose negative per-turn chance spreads the crumbling to each neighbouring open tile at 20% per open neighbour; Globals.c:565 is the outer wall ringing the tunnels, which shatters when the mechanism is powered. Globals.c:861-863 is the worm-tunnel feature chain: the marker spread over the granite, the visible marker, then the floor feature that tunnels out passable ground. Time.c:1078-1081 promotes every wired layer of a machine when it is powered, and Time.c:1494-1509 is the per-turn roll that spreads the crumbling outward. BR52291 describes the underworm itself but not the tunnels it leaves. ID BR38405 is unique across rules/ and test/.
 
 ----
 BR38875

@@ -36,13 +36,14 @@ function validate_random_rules() {
     writeToLog "validate_random_rules"
 
     # Pick random rule IDs and validate they meet rule requirements
-    RULES=$($TOOL_PATH/pick_3_random_rules.sh)
+    RULES=$($TOOL_PATH/pick_1_random_rule.sh)
     writeToLog "$RULES"
 
 PRMPT="OBJECTIVE
 A new Brogue version has cause some rules to change, and their code references are different.  Verify that rule IDs $RULES are consistent with the new Brogue version.
 
 REQUIREMENTS
+DO NOT modify tests, DO NOT run tests.
 Rules MUST describe in-game behavior in one or two natural-language sentences.
 Rules MUST cite source code lines where that behavior is implemented in the game code.
 

@@ -42,7 +42,7 @@ BR18785
 Room shapes are drawn from a weighted list: cross room, symmetric cross room, small room, circular room, chunky room, cave room, level-filling cavern, and the depth-1 entrance room. [Architect.c:2260-2342](https://github.com/BrogueCE/BrogueCE/blob/66231522a04d5fc71f91e338582e295b1c680ab7/src/brogue/Architect.c#L2260-L2342)
 ----
 BR65123
-The depth-1 entrance room is two joined rectangles: an 8 x 10 room and a 20 x 5 room forming an upside-down T at the bottom of the map. [Architect.c:2038-2054](https://github.com/BrogueCE/BrogueCE/blob/66231522a04d5fc71f91e338582e295b1c680ab7/src/brogue/Architect.c#L2038-L2054)
+The depth-1 entrance room is two joined rectangles: an 8 x 10 room and a 20 x 5 room forming an upside-down T at the bottom of the map. [Architect.c:2126-2143](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Architect.c#L2126-L2143)
 ----
 BR79542
 Cross rooms are a rectangle 3-12 tiles wide and 3-7 tall crossed by a second rectangle 4-20 wide and 2-5 tall. [Architect.c:2023-2041](https://github.com/BrogueCE/BrogueCE/blob/66231522a04d5fc71f91e338582e295b1c680ab7/src/brogue/Architect.c#L2023-L2041)
