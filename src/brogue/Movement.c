@@ -114,7 +114,7 @@ void describedItemBasedOnParameters(short theCategory, short theKind, short theQ
     tempItem->kind = theKind;
     tempItem->quantity = theQuantity;
     tempItem->originDepth = theOriginDepth;
-    itemName(tempItem, buf, false, true, NULL);
+    itemName(tempItem, buf, sizeof(buf), false, true, NULL);
     free(tempItem);
     return;
 }
@@ -129,9 +129,9 @@ void describedItemBasedOnParameters(short theCategory, short theKind, short theQ
 /// @param maxLength The maximum length of the description
 void describedItemName(const item *theItem, char *description, int maxLength) {
     if (rogue.playbackOmniscience || (!player.status[STATUS_HALLUCINATING])) {
-        itemName(theItem, description, true, true, NULL);
+        itemName(theItem, description, maxLength+1, true, true, NULL);
         if (strlen(description) > maxLength) {
-            itemName(theItem, description, false, true, NULL);
+            itemName(theItem, description, maxLength, false, true, NULL);
         }
     } else {
         describeHallucinatedItem(description);
@@ -272,7 +272,7 @@ void describeLocation(char buf[DCOLS], short x, short y) {
 
     if (monst) {
 
-        monsterName(subject, monst, true);
+        monsterName(subject, sizeof(subject), monst, true);
         strcpy(verb, monsterIsPlayer ? "are" : "is");
 
         if (pmap[x][y].layers[GAS] && monst->status[STATUS_INVISIBLE] && !monsterIsPlayer) { // phantoms in gas
@@ -451,7 +451,7 @@ void useKeyAt(item *theItem, short x, short y) {
 
     if (disposable) {
         if (removeItemFromChain(theItem, packItems)) {
-            itemName(theItem, buf2, true, false, NULL);
+            itemName(theItem, buf2, sizeof(buf2), true, false, NULL);
             snprintf(buf, sizeof(buf), "you use your %s %s %s.",
                     buf2,
                     preposition,
@@ -501,7 +501,7 @@ void vomit(const creature *monst) {
     if (canDirectlySeeMonster(monst)
         && !rogue.automationActive) {
 
-        monsterName(monstName, monst, true);
+        monsterName(monstName, sizeof(monstName), monst, true);
         snprintf(buf, sizeof(buf), "%s vomit%s profusely", monstName, (monst == &player ? "" : "s"));
         combatMessage(buf, NULL);
     }
@@ -542,7 +542,7 @@ void freeCaptive(creature *monst) {
     char buf[COLS * 3], monstName[COLS];
 
     becomeAllyWith(monst);
-    monsterName(monstName, monst, false);
+    monsterName(monstName, sizeof(monstName), monst, false);
     snprintf(buf, sizeof(buf), "you free the grateful %s and gain a faithful ally.", monstName);
     message(buf, 0);
 }
@@ -582,8 +582,8 @@ static boolean abortAttackAgainstAcidicTarget(creature *hitList[8]) {
                     || rogue.weapon->enchant2 != W_SLAYING
                     || !monsterIsInClass(hitList[i], rogue.weapon->vorpalEnemy))) {
 
-                monsterName(monstName, hitList[i], true);
-                itemName(rogue.weapon, weaponName, false, false, NULL);
+                monsterName(monstName, sizeof(monstName), hitList[i], true);
+                itemName(rogue.weapon, weaponName, sizeof(weaponName), false, false, NULL);
                 snprintf(buf, sizeof(buf), "Degrade your %s by attacking %s?", weaponName, monstName);
                 if (confirm(buf, false)) {
                     return false; // Fire when ready!
@@ -608,7 +608,7 @@ static boolean abortAttackAgainstDiscordantAlly(creature *hitList[8]) {
             && canSeeMonster(hitList[i])) {
 
             char monstName[COLS], buf[COLS*3];
-            monsterName(monstName, hitList[i], true);
+            monsterName(monstName, sizeof(monstName), hitList[i], true);
             snprintf(buf, sizeof(buf), "Are you sure you want to attack %s?", monstName);
             if (confirm(buf, false)) {
                 return false; // Don't abort. Attack the ally.
@@ -964,7 +964,7 @@ boolean playerMoves(short direction) {
             // if there is a monster there
 
             if (defender->bookkeepingFlags & MB_CAPTIVE) {
-                monsterName(monstName, defender, false);
+                monsterName(monstName, sizeof(monstName), defender, false);
                 snprintf(buf, sizeof(buf), "Free the captive %s?", monstName);
                 if (committed || confirm(buf, false)) {
                     committed = true;
@@ -1037,7 +1037,7 @@ boolean playerMoves(short direction) {
                     && !diagonalBlocked(player.loc.x, player.loc.y, tempMonst->loc.x, tempMonst->loc.y, false)
                     && !tempMonst->status[STATUS_ENTRANCED]) {
 
-                    monsterName(monstName, tempMonst, true);
+                    monsterName(monstName, sizeof(monstName), tempMonst, true);
                     if (committed || !canSeeMonster(tempMonst)) {
                         committed = true;
                         snprintf(buf, sizeof(buf), "you struggle but %s is holding your legs!", monstName);
@@ -2293,7 +2293,7 @@ void updateFieldOfViewDisplay(boolean updateDancingTerrain, boolean refreshDispl
                     if (pmap[i][j].flags & HAS_ITEM) {
                         theItem = itemAtLoc((pos){ i, j });
                         if (theItem && (theItem->category & KEY)) {
-                            itemName(theItem, name, false, true, NULL);
+                            itemName(theItem, name, sizeof(name), false, true, NULL);
                             snprintf(buf, sizeof(buf), "you see %s.", name);
                             messageWithColor(buf, &itemMessageColor, 0);
                         }

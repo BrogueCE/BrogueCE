@@ -1310,7 +1310,7 @@ void victory(boolean superVictory) {
             i++;
         } else {
             identify(theItem);
-            itemName(theItem, buf, true, true, &white);
+            itemName(theItem, buf, sizeof(buf), true, true, &white);
             upperCase(buf);
 
             plotCharToBuffer(theItem->displayChar, (windowpos){ mapToWindowX(2), min(ROWS-1, i + 1) }, &yellow, &black, &dbuf);

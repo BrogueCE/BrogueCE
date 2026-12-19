@@ -58,7 +58,7 @@ static void printSeedCatalogItem(item *theItem, creature *theMonster, boolean is
     if (isCsvFormat) {     //for csv output we need the item name components: category, kind, enchantment, & runic
         strcpy(categoryName, itemCategoryNames[unflag(theItem->category)]);
         itemKindName(theItem, kindName);
-        itemRunicName(theItem, runicName);
+        itemRunicName(theItem, runicName, sizeof(runicName));
         if (theItem->category & (ARMOR | CHARM | RING | STAFF | WAND | WEAPON)) {   //enchantable items
             if (theItem->category == WAND) {
                 snprintf(enchantment, sizeof(enchantment), "%i", theItem->charges);
@@ -67,7 +67,7 @@ static void printSeedCatalogItem(item *theItem, creature *theMonster, boolean is
             }
         }
     } else {
-        itemName(theItem, inGameItemName, true, true, NULL);   //for standard output, use the in-game item name as base
+        itemName(theItem, inGameItemName, sizeof(inGameItemName), true, true, NULL);   //for standard output, use the in-game item name as base
     }
 
     if (theMonster != NULL) {   //carried by monster

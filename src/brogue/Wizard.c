@@ -499,7 +499,7 @@ static void dialogCreateItem(void) {
     }
 
     theItem = addItemToPack(theItem);
-    itemName(theItem, theItemName, true, true, NULL);
+    itemName(theItem, theItemName, sizeof(theItemName), true, true, NULL);
 
     snprintf(message, sizeof(message),"you now have %s (%c).", theItemName, theItem->inventoryLetter);
     messageWithColor(message, &itemMessageColor, 0);

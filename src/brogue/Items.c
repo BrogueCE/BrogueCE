@@ -447,7 +447,7 @@ item *placeItemAt(item *theItem, pos dest) {
                 discover(dest.x, dest.y);
                 refreshDungeonCell(dest);
             }
-            itemName(theItem, theItemName, false, false, NULL);
+            itemName(theItem, theItemName, sizeof(theItemName), false, false, NULL);
             snprintf(buf, sizeof(buf), "a pressure plate clicks underneath the %s!", theItemName);
             message(buf, REQUIRE_ACKNOWLEDGMENT);
         }
@@ -890,7 +890,7 @@ void pickUpItemAt(pos loc) {
 
         theItem = addItemToPack(theItem);
 
-        itemName(theItem, buf2, true, true, NULL); // include suffix, article
+        itemName(theItem, buf2, sizeof(buf2), true, true, NULL); // include suffix, article
 
         snprintf(buf, sizeof(buf), "you now have %s (%c).", buf2, theItem->inventoryLetter);
         messageWithColor(buf, &itemMessageColor, 0);
@@ -918,7 +918,7 @@ void pickUpItemAt(pos loc) {
         }
     } else {
         theItem->flags |= ITEM_PLAYER_AVOIDS; // explore shouldn't try to pick it up more than once.
-        itemName(theItem, buf2, false, true, NULL); // include article
+        itemName(theItem, buf2, sizeof(buf2), false, true, NULL); // include article
         snprintf(buf, sizeof(buf), "Your pack is too full to pick up %s.", buf2);
         messageWithColor(buf, &badMessageColor, 0);
     }
@@ -1061,7 +1061,7 @@ void checkForDisenchantment(item *theItem) {
 
         if (theItem->flags & ITEM_IDENTIFIED) {
             identify(theItem);
-            itemName(theItem, buf2, false, false, NULL);
+            itemName(theItem, buf2, sizeof(buf2), false, false, NULL);
             snprintf(buf, sizeof(buf), "the runes fade from your %s.", buf2);
             messageWithColor(buf, &itemMessageColor, 0);
         }
@@ -1091,7 +1091,7 @@ static void swapItemToEnchantLevel(item *theItem, short newEnchant, boolean ench
         || (theItem->category & CHARM) && newEnchant < 1
         || (theItem->category & WAND) && newEnchant < 0) {
 
-        itemName(theItem, buf1, false, true, NULL);
+        itemName(theItem, buf1, sizeof(buf1), false, true, NULL);
         snprintf(buf2, sizeof(buf2), "%s shatter%s from the strain!",
                 buf1,
                 theItem->quantity == 1 ? "s" : "");
@@ -1214,7 +1214,7 @@ void updateFloorItems(void) {
         }
         if (cellHasTerrainFlag((pos){ x, y }, T_AUTO_DESCENT)) {
             if (playerCanSeeOrSense(x, y)) {
-                itemName(theItem, buf, false, false, NULL);
+                itemName(theItem, buf, sizeof(buf), false, false, NULL);
                 snprintf(buf2, sizeof(buf2), "The %s plunge%s out of sight!", buf, (theItem->quantity > 1 ? "" : "s"));
                 if ((theItem->category == AMULET) || (theItem->category == GEM) 
                     && rogue.depthLevel == gameConst->deepestLevel) {
@@ -1309,14 +1309,14 @@ static boolean inscribeItem(item *theItem) {
 
     strcpy(oldInscription, theItem->inscription);
     theItem->inscription[0] = '\0';
-    itemName(theItem, nameOfItem, true, true, NULL);
+    itemName(theItem, nameOfItem, sizeof(nameOfItem), true, true, NULL);
     strcpy(theItem->inscription, oldInscription);
 
     snprintf(buf, sizeof(buf), "inscribe: %s \"", nameOfItem);
     if (getInputTextString(itemText, buf, min(29, DCOLS - strLenWithoutEscapes(buf) - 1), "", "\"", TEXT_INPUT_NORMAL, false)) {
         strcpy(theItem->inscription, itemText);
         confirmMessages();
-        itemName(theItem, nameOfItem, true, true, NULL);
+        itemName(theItem, nameOfItem, sizeof(nameOfItem), true, true, NULL);
         snprintf(buf, sizeof(buf), "%s %s.", (theItem->quantity > 1 ? "they're" : "it's"), nameOfItem);
         messageWithColor(buf, &itemMessageColor, 0);
         return true;
@@ -1428,7 +1428,7 @@ void call(item *theItem) {
                 tableForItemCategory(theItem->category)[theItem->kind].called = false;
             }
             confirmMessages();
-            itemName(theItem, buf, false, true, NULL);
+            itemName(theItem, buf, sizeof(buf), false, true, NULL);
             messageWithColor(buf, &itemMessageColor, 0);
         }
     } else {
@@ -1442,11 +1442,10 @@ void call(item *theItem) {
 // If baseColor is provided, then the suffix will be in gray, flavor portions of the item name (e.g. a "pink" potion,
 //  a "sandalwood" staff, a "ruby" ring) will be in dark purple, and the Amulet of Yendor and lumenstones will be in yellow.
 //  BaseColor itself will be the color that the name reverts to outside of these colored portions.
-void itemName(const item *theItem, char *root, boolean includeDetails, boolean includeArticle, const color *baseColor) {
+void itemName(const item *theItem, char *root, size_t sizeofRoot, boolean includeDetails, boolean includeArticle, const color *baseColor) {
     char buf[DCOLS * 5], pluralization[10], article[10] = "", runicName[30],
     grayEscapeSequence[5], purpleEscapeSequence[5], yellowEscapeSequence[5], baseEscapeSequence[5];
     color tempColor;
-    int sizeofRoot = 100;
 
     strcpy(pluralization, (theItem->quantity > 1 ? "s" : ""));
 
@@ -1493,7 +1492,7 @@ void itemName(const item *theItem, char *root, boolean includeDetails, boolean i
 
                 if (theItem->flags & ITEM_RUNIC) {
                     if ((theItem->flags & ITEM_RUNIC_IDENTIFIED) || rogue.playbackOmniscience) {
-                        itemRunicName(theItem, runicName);
+                        itemRunicName(theItem, runicName, sizeof(runicName));
                         snprintf(buf, sizeof(buf), "%s of %s%s", root, runicName, grayEscapeSequence);
                         strcpy(root, buf);
                     } else if (theItem->flags & (ITEM_IDENTIFIED | ITEM_RUNIC_HINTED)) {
@@ -1514,7 +1513,7 @@ void itemName(const item *theItem, char *root, boolean includeDetails, boolean i
                 if ((theItem->flags & ITEM_RUNIC)
                     && ((theItem->flags & ITEM_RUNIC_IDENTIFIED)
                         || rogue.playbackOmniscience)) {
-                    itemRunicName(theItem, runicName);
+                    itemRunicName(theItem, runicName, sizeof(runicName));
                     snprintf(buf, sizeof(buf), "%s of %s%s", root, runicName, grayEscapeSequence);
                     strcpy(root, buf);
                     }
@@ -1761,9 +1760,8 @@ void itemKindName(const item *theItem, char *kindName) {
     }
 }
 
-void itemRunicName(const item *theItem, char *runicName) {
+void itemRunicName(const item *theItem, char *runicName, size_t sizeofRunicName) {
     char vorpalEnemyMonsterClass[15] ="";
-    int sizeofRunicName = 100;
 
     if (theItem->flags & ITEM_RUNIC) {
         if ((theItem->category == ARMOR && theItem->enchant2 == A_IMMUNITY)
@@ -1926,7 +1924,7 @@ void itemDetails(char *buf, const item *theItem) {
     carried = itemIsCarried(theItem);
 
     // Name
-    itemName(theItem, theName, true, true, NULL);
+    itemName(theItem, theName, sizeof(theName), true, true, NULL);
     buf[0] = '\0';
     encodeMessageColor(buf, 0, &itemMessageColor);
     upperCase(theName);
@@ -1940,7 +1938,7 @@ void itemDetails(char *buf, const item *theItem) {
 
     enchant = netEnchant(theItem);
 
-    itemName(theItem, theName, false, false, NULL);
+    itemName(theItem, theName, sizeof(theName), false, false, NULL);
 
     // introductory text
     if (tableForItemCategory(theItem->category)
@@ -2932,7 +2930,7 @@ char displayInventory(unsigned short categoryMask,
         }
 
         // Set the text for the button:
-        itemName(theItem, buf, true, true, (buttons[i].flags & B_HOVER_ENABLED) ? &white : &gray);
+        itemName(theItem, buf, sizeof(buf), true, true, (buttons[i].flags & B_HOVER_ENABLED) ? &white : &gray);
         upperCase(buf);
 
         if ((theItem->flags & ITEM_MAGIC_DETECTED)
@@ -3250,7 +3248,7 @@ void strengthCheck(const item *theItem, boolean noisy) {
         if (theItem->category & WEAPON && theItem->strengthRequired > rogue.strength - player.weaknessAmount) {
             strengthDeficiency = theItem->strengthRequired - max(0, rogue.strength - player.weaknessAmount);
             strcpy(buf1, "");
-            itemName(theItem, buf1, false, false, NULL);
+            itemName(theItem, buf1, sizeof(buf1), false, false, NULL);
             snprintf(buf2, sizeof(buf2), "You can barely lift the %s; %i more strength would be ideal.", buf1, strengthDeficiency);
             message(buf2, 0);
         }
@@ -3258,7 +3256,7 @@ void strengthCheck(const item *theItem, boolean noisy) {
         if (theItem->category & ARMOR && theItem->strengthRequired > rogue.strength - player.weaknessAmount) {
             strengthDeficiency = theItem->strengthRequired - max(0, rogue.strength - player.weaknessAmount);
             strcpy(buf1, "");
-            itemName(theItem, buf1, false, false, NULL);
+            itemName(theItem, buf1, sizeof(buf1), false, false, NULL);
             snprintf(buf2, sizeof(buf2), "You stagger under the weight of the %s; %i more strength would be ideal.",
                     buf1, strengthDeficiency);
             message(buf2, 0);
@@ -3777,7 +3775,7 @@ boolean negate(creature *monst) {
     char buf[DCOLS * 3], monstName[DCOLS];
     boolean negated = false;
 
-    monsterName(monstName, monst, true);
+    monsterName(monstName, sizeof(monstName), monst, true);
 
     if (monst->info.abilityFlags & ~MA_NON_NEGATABLE_ABILITIES) {
         monst->info.abilityFlags &= MA_NON_NEGATABLE_ABILITIES; // negated monsters lose all special abilities
@@ -4027,7 +4025,7 @@ void heal(creature *monst, short percent, boolean panacea) {
         && !panacea
         && !wasAtFullHealth) {
 
-        monsterName(monstName, monst, true);
+        monsterName(monstName, sizeof(monstName), monst, true);
         snprintf(buf, sizeof(buf), "%s looks healthier", monstName);
         combatMessage(buf, NULL);
     }
@@ -4412,7 +4410,7 @@ static boolean updateBolt(bolt *theBolt, creature *caster, short x, short y,
 
     monst = monsterAtLoc((pos){ x, y });
     if (monst && !(monst->bookkeepingFlags & MB_SUBMERGED)) {
-        monsterName(monstName, monst, true);
+        monsterName(monstName, sizeof(monstName), monst, true);
 
         switch(theBolt->boltEffect) {
             case BE_ATTACK:
@@ -4977,7 +4975,7 @@ static boolean zapInner(pos originLoc, pos targetLoc, bolt *theBolt, boolean hid
             alreadyReflected = true;
 
             if (boltInView) {
-                monsterName(monstName, monst, true);
+                monsterName(monstName, sizeof(monstName), monst, true);
                 snprintf(buf, sizeof(buf), "%s deflect%s the %s",
                         monstName,
                         (monst == &player ? "" : "s"),
@@ -5154,7 +5152,7 @@ static boolean zapInner(pos originLoc, pos targetLoc, bolt *theBolt, boolean hid
 
     if (pmap[x][y].flags & (HAS_MONSTER | HAS_PLAYER)) {
         monst = monsterAtLoc((pos){ x, y });
-        monsterName(monstName, monst, true);
+        monsterName(monstName, sizeof(monstName), monst, true);
     } else {
         monst = NULL;
     }
@@ -6027,7 +6025,7 @@ void autoIdentify(item *theItem) {
         identifyItemKind(theItem);
         quantityBackup = theItem->quantity;
         theItem->quantity = 1;
-        itemName(theItem, newName, false, true, NULL);
+        itemName(theItem, newName, sizeof(newName), false, true, NULL);
         theItem->quantity = quantityBackup;
         snprintf(buf, sizeof(buf), "(It must %s %s.)",
                 ((theItem->category & (POTION | SCROLL)) ? "have been" : "be"),
@@ -6039,9 +6037,9 @@ void autoIdentify(item *theItem) {
         && (theItem->flags & ITEM_RUNIC)
         && !(theItem->flags & ITEM_RUNIC_IDENTIFIED)) {
 
-        itemName(theItem, oldName, false, false, NULL);
+        itemName(theItem, oldName, sizeof(oldName), false, false, NULL);
         theItem->flags |= (ITEM_RUNIC_IDENTIFIED | ITEM_RUNIC_HINTED);
-        itemName(theItem, newName, true, true, NULL);
+        itemName(theItem, newName, sizeof(newName), true, true, NULL);
         snprintf(buf, sizeof(buf), "(Your %s must be %s.)", oldName, newName);
         messageWithColor(buf, &itemMessageColor, 0);
     }
@@ -6063,8 +6061,8 @@ static boolean hitMonsterWithProjectileWeapon(creature *thrower, creature *monst
     }
     armorRunicString[0] = '\0';
 
-    itemName(theItem, theItemName, false, false, NULL);
-    monsterName(targetName, monst, true);
+    itemName(theItem, theItemName, sizeof(theItemName), false, false, NULL);
+    monsterName(targetName, sizeof(targetName), monst, true);
 
     monst->status[STATUS_ENTRANCED] = 0;
 
@@ -6150,8 +6148,8 @@ static void throwItem(item *theItem, creature *thrower, pos targetLoc, short max
     if (thrower != &player
         && (pmapAt(originLoc)->flags & IN_FIELD_OF_VIEW)) {
 
-        monsterName(buf2, thrower, true);
-        itemName(theItem, buf3, false, true, NULL);
+        monsterName(buf2, sizeof(buf2), thrower, true);
+        itemName(theItem, buf3, sizeof(buf3), false, true, NULL);
         snprintf(buf, sizeof(buf), "%s hurls %s.", buf2, buf3);
         message(buf, 0);
     }
@@ -6170,8 +6168,8 @@ static void throwItem(item *theItem, creature *thrower, pos targetLoc, short max
 //                  numCells = reflectBolt(-1, -1, listOfCoordinates, i, false); // otherwise reflect randomly
 //              }
 //
-//              monsterName(buf2, monst, true);
-//              itemName(theItem, buf3, false, false, NULL);
+//              monsterName(buf2, sizeof(buf2), monst, true);
+//              itemName(theItem, buf3, sizeof(buf3), false, false, NULL);
 //              snprintf(buf, sizeof(buf), "%s deflect%s the %s", buf2, (monst == &player ? "" : "s"), buf3);
 //              combatMessage(buf, 0);
 //              continue;
@@ -6355,7 +6353,7 @@ void throwCommand(item *theItem, boolean autoThrow) {
     //
     quantity = theItem->quantity;
     theItem->quantity = 1;
-    itemName(theItem, theName, false, false, NULL);
+    itemName(theItem, theName, sizeof(theName), false, false, NULL);
     theItem->quantity = quantity;
 
     command[1] = theItem->inventoryLetter;
@@ -6409,7 +6407,7 @@ void throwCommand(item *theItem, boolean autoThrow) {
     thrownItem->flags &= ~ITEM_EQUIPPED;        // item not equiped
     thrownItem->quantity = 1;                   // item thrown, so quantity == 1
 
-    itemName(thrownItem, theName, false, false, NULL); // update name of the thrown item
+    itemName(thrownItem, theName, sizeof(theName), false, false, NULL); // update name of the thrown item
 
     throwItem(thrownItem, &player, zapTarget, maxDistance);
 
@@ -6466,16 +6464,16 @@ void relabel(item *theItem) {
             oldItem = itemOfPackLetter(newLabel);
             if (oldItem) {
                 oldItem->inventoryLetter = theItem->inventoryLetter;
-                itemName(oldItem, theName, true, true, NULL);
+                itemName(oldItem, theName, sizeof(theName), true, true, NULL);
                 snprintf(buf, sizeof(buf), "Relabeled %s as (%c);", theName, oldItem->inventoryLetter);
                 messageWithColor(buf, &itemMessageColor, 0);
             }
             theItem->inventoryLetter = newLabel;
-            itemName(theItem, theName, true, true, NULL);
+            itemName(theItem, theName, sizeof(theName), true, true, NULL);
             snprintf(buf, sizeof(buf), "%selabeled %s as (%c).", oldItem ? " r" : "R", theName, newLabel);
             messageWithColor(buf, &itemMessageColor, 0);
         } else {
-            itemName(theItem, theName, true, true, NULL);
+            itemName(theItem, theName, sizeof(theName), true, true, NULL);
             snprintf(buf, sizeof(buf), "%s %s already labeled (%c).",
                     theName,
                     theItem->quantity == 1 ? "is" : "are",
@@ -6598,13 +6596,13 @@ static boolean useStaffOrWand(item *theItem) {
     bolt theBolt;
 
     if (theItem->charges <= 0 && (theItem->flags & ITEM_IDENTIFIED)) {
-        itemName(theItem, buf2, false, false, NULL);
+        itemName(theItem, buf2, sizeof(buf2), false, false, NULL);
         snprintf(buf, sizeof(buf), "Your %s has no charges.", buf2);
         messageWithColor(buf, &itemMessageColor, 0);
         return false;
     }
     temporaryMessage("Direction? (<hjklyubn>, mouse, or <tab>; <return> to confirm)", REFRESH_SIDEBAR);
-    itemName(theItem, buf2, false, false, NULL);
+    itemName(theItem, buf2, sizeof(buf2), false, false, NULL);
     snprintf(buf, sizeof(buf), "Zapping your %s:", buf2);
     printString(buf, mapToWindowX(0), 1, &itemMessageColor, &black, NULL);
 
@@ -6645,7 +6643,7 @@ static boolean useStaffOrWand(item *theItem) {
 
             creature *monst = monsterAtLoc(zapTarget);
             if (monst) {
-                monsterName(buf3, monst, true);
+                monsterName(buf3, sizeof(buf3), monst, true);
                 snprintf(buf, sizeof(buf), "you zap your %s at %s.", buf2, buf3);
             } else {
                 snprintf(buf, sizeof(buf), "you zap your %s.", buf2);
@@ -6659,7 +6657,7 @@ static boolean useStaffOrWand(item *theItem) {
                 if (!tableForItemCategory(theItem->category)[theItem->kind].identified) {
                     snprintf(buf, sizeof(buf), "(Your %s must be ", buf2);
                     identifyItemKind(theItem);
-                    itemName(theItem, buf2, false, true, NULL);
+                    itemName(theItem, buf2, sizeof(buf2), false, true, NULL);
                     strcat(buf, buf2);
                     strcat(buf, ".)");
                     messageWithColor(buf, &itemMessageColor, 0);
@@ -6765,7 +6763,7 @@ static boolean useCharm(item *theItem) {
 
     if (theItem->charges > 0) {
         char buf[COLS * 3], buf2[COLS * 3];
-        itemName(theItem, buf2, false, false, NULL);
+        itemName(theItem, buf2, sizeof(buf2), false, false, NULL);
         snprintf(buf, sizeof(buf), "Your %s hasn't finished recharging.", buf2);
         messageWithColor(buf, &itemMessageColor, 0);
         return false;
@@ -6881,7 +6879,7 @@ void apply(item *theItem) {
             }
             return;
         default:
-            itemName(theItem, buf2, false, true, NULL);
+            itemName(theItem, buf2, sizeof(buf2), false, true, NULL);
             snprintf(buf, sizeof(buf), "you can't apply %s.", buf2);
             message(buf, 0);
             return;
@@ -7046,7 +7044,7 @@ boolean readScroll(item *theItem) {
                 }
                 if (theItem && !(theItem->flags & ITEM_CAN_BE_IDENTIFIED)) {
                     confirmMessages();
-                    itemName(theItem, buf2, true, true, NULL);
+                    itemName(theItem, buf2, sizeof(buf2), true, true, NULL);
                     snprintf(buf, sizeof(buf), "you already know %s %s.", (theItem->quantity > 1 ? "they're" : "it's"), buf2);
                     messageWithColor(buf, &itemMessageColor, 0);
                 }
@@ -7054,7 +7052,7 @@ boolean readScroll(item *theItem) {
             recordKeystroke(theItem->inventoryLetter, false, false);
             confirmMessages();
             identify(theItem);
-            itemName(theItem, buf, true, true, NULL);
+            itemName(theItem, buf, sizeof(buf), true, true, NULL);
             snprintf(buf2, sizeof(buf2), "%s %s.", (theItem->quantity == 1 ? "this is" : "these are"), buf);
             messageWithColor(buf2, &itemMessageColor, 0);
             break;
@@ -7138,7 +7136,7 @@ boolean readScroll(item *theItem) {
             if (theItem->flags & ITEM_EQUIPPED) {
                 equipItem(theItem, true, NULL);
             }
-            itemName(theItem, buf, false, false, NULL);
+            itemName(theItem, buf, sizeof(buf), false, false, NULL);
             snprintf(buf2, sizeof(buf2), "your %s gleam%s briefly in the darkness.", buf, (theItem->quantity == 1 ? "s" : ""));
             messageWithColor(buf2, &itemMessageColor, 0);
             if (uncurse(theItem)) {
@@ -7154,7 +7152,7 @@ boolean readScroll(item *theItem) {
             if (rogue.armor) {
                 tempItem = rogue.armor;
                 tempItem->flags |= ITEM_PROTECTED;
-                itemName(tempItem, buf2, false, false, NULL);
+                itemName(tempItem, buf2, sizeof(buf2), false, false, NULL);
                 snprintf(buf, sizeof(buf), "a protective golden light covers your %s.", buf2);
                 messageWithColor(buf, &itemMessageColor, 0);
                 if (uncurse(tempItem)) {
@@ -7170,7 +7168,7 @@ boolean readScroll(item *theItem) {
             if (rogue.weapon) {
                 tempItem = rogue.weapon;
                 tempItem->flags |= ITEM_PROTECTED;
-                itemName(tempItem, buf2, false, false, NULL);
+                itemName(tempItem, buf2, sizeof(buf2), false, false, NULL);
                 snprintf(buf, sizeof(buf), "a protective golden light covers your %s.", buf2);
                 messageWithColor(buf, &itemMessageColor, 0);
                 if (uncurse(tempItem)) {
@@ -7559,7 +7557,7 @@ void unequip(item *theItem) {
     command[2] = '\0';
 
     if (!(theItem->flags & ITEM_EQUIPPED)) {
-        itemName(theItem, buf2, false, false, NULL);
+        itemName(theItem, buf2, sizeof(buf2), false, false, NULL);
         snprintf(buf, sizeof(buf), "your %s %s not equipped.",
                 buf2,
                 theItem->quantity == 1 ? "was" : "were");
@@ -7571,9 +7569,9 @@ void unequip(item *theItem) {
             return; // cursed
         }
         recordKeystrokeSequence(command);
-        itemName(theItem, buf2, true, true, NULL);
+        itemName(theItem, buf2, sizeof(buf2), true, true, NULL);
         if (strLenWithoutEscapes(buf2) > 52) {
-            itemName(theItem, buf2, false, true, NULL);
+            itemName(theItem, buf2, sizeof(buf2), false, true, NULL);
         }
         confirmMessages();
         snprintf(buf, sizeof(buf), "you are no longer %s %s.", (theItem->category & WEAPON ? "wielding" : "wearing"), buf2);
@@ -7606,7 +7604,7 @@ void drop(item *theItem) {
     command[2] = '\0';
 
     if ((theItem->flags & ITEM_EQUIPPED) && (theItem->flags & ITEM_CURSED)) {
-        itemName(theItem, buf2, false, false, NULL);
+        itemName(theItem, buf2, sizeof(buf2), false, false, NULL);
         snprintf(buf, sizeof(buf), "you can't; your %s appears to be cursed.", buf2);
         confirmMessages();
         messageWithColor(buf, &itemMessageColor, 0);
@@ -7617,7 +7615,7 @@ void drop(item *theItem) {
         }
         theItem = dropItem(theItem); // This is where it gets dropped.
         theItem->flags |= ITEM_PLAYER_AVOIDS; // Try not to pick up stuff you've already dropped.
-        itemName(theItem, buf2, true, true, NULL);
+        itemName(theItem, buf2, sizeof(buf2), true, true, NULL);
         snprintf(buf, sizeof(buf), "You dropped %s.", buf2);
         messageWithColor(buf, &itemMessageColor, 0);
         playerTurnEnded();
@@ -7811,11 +7809,11 @@ boolean equipItem(item *theItem, boolean force, item *unequipHint) {
     }
     theItem->flags |= ITEM_EQUIPPED;
 
-    itemName(theItem, buf2, true, true, NULL);
+    itemName(theItem, buf2, sizeof(buf2), true, true, NULL);
 
     if (!force) {
         if (previouslyEquippedItem) {
-            itemName(previouslyEquippedItem, buf3, false, false, NULL);
+            itemName(previouslyEquippedItem, buf3, sizeof(buf3), false, false, NULL);
             snprintf(buf1, sizeof(buf1), "Now %s %s instead of your %s.", (theItem->category & WEAPON ? "wielding" : "wearing"), buf2, buf3);
         } else {
             snprintf(buf1, sizeof(buf1), "Now %s %s.", (theItem->category & WEAPON ? "wielding" : "wearing"), buf2);
@@ -7825,7 +7823,7 @@ boolean equipItem(item *theItem, boolean force, item *unequipHint) {
         messageWithColor(buf1, &itemMessageColor, false);
 
         if (theItem->flags & ITEM_CURSED) {
-            itemName(theItem, buf2, false, false, NULL);
+            itemName(theItem, buf2, sizeof(buf2), false, false, NULL);
             switch(theItem->category) {
                 case WEAPON:
                     snprintf(buf1, sizeof(buf1), "you wince as your grip involuntarily tightens around your %s.", buf2);
@@ -7855,7 +7853,7 @@ boolean unequipItem(item *theItem, boolean force) {
         return false;
     }
     if ((theItem->flags & ITEM_CURSED) && !force) {
-        itemName(theItem, buf2, false, false, NULL);
+        itemName(theItem, buf2, sizeof(buf2), false, false, NULL);
         snprintf(buf, sizeof(buf), "you can't; your %s appear%s to be cursed.",
                 buf2,
                 theItem->quantity == 1 ? "s" : "");

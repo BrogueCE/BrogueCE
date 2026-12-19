@@ -266,9 +266,8 @@ boolean canDirectlySeeMonster(const creature *monst) {
     return false;
 }
 
-void monsterName(char *buf, const creature *monst, boolean includeArticle) {
+void monsterName(char *buf, size_t sizeofBuf, const creature *monst, boolean includeArticle) {
     short oldRNG;
-    const size_t sizeofBuf = DCOLS;
 
     if (monst == &player) {
         strcpy(buf, "you");
@@ -562,7 +561,7 @@ void empowerMonster(creature *monst) {
     heal(monst, 100, true);
 
     if (canSeeMonster(monst)) {
-        monsterName(theMonsterName, monst, true);
+        monsterName(theMonsterName, sizeof(theMonsterName), monst, true);
         snprintf(buf, sizeof(buf), "%s looks stronger", theMonsterName);
         combatMessage(buf, &advancementMessageColor);
     }
@@ -617,7 +616,7 @@ creature *cloneMonster(creature *monst, boolean announce, boolean placeClone) {
         pmapAt(newMonst->loc)->flags |= HAS_MONSTER;
         refreshDungeonCell(newMonst->loc);
         if (announce && canSeeMonster(newMonst)) {
-            monsterName(monstName, newMonst, false);
+            monsterName(monstName, sizeof(monstName), newMonst, false);
             snprintf(buf, sizeof(buf), "another %s appears!", monstName);
             message(buf, 0);
         }
@@ -1053,7 +1052,7 @@ static boolean summonMinions(creature *summoner) {
     }
 
     if (canSeeMonster(summoner)) {
-        monsterName(monstName, summoner, true);
+        monsterName(monstName, sizeof(monstName), summoner, true);
         if (monsterText[summoner->info.monsterID].summonMessage[0]) {
             snprintf(buf, sizeof(buf), "%s %s", monstName, monsterText[summoner->info.monsterID].summonMessage);
         } else {
@@ -1891,7 +1890,7 @@ void decrementMonsterStatus(creature *monst) {
                         && inflictDamage(NULL, monst, damage, &orange, true)) {
 
                         if (canSeeMonster(monst)) {
-                            monsterName(buf, monst, true);
+                            monsterName(buf, sizeof(buf), monst, true);
                             snprintf(buf2, sizeof(buf2), "%s burns %s.",
                                     buf,
                                     (monst->info.flags & MONST_INANIMATE) ? "up" : "to death");
@@ -1911,7 +1910,7 @@ void decrementMonsterStatus(creature *monst) {
                     if (monst->status[i] <= 0) {
                         killCreature(monst, false);
                         if (canSeeMonster(monst)) {
-                            monsterName(buf, monst, true);
+                            monsterName(buf, sizeof(buf), monst, true);
                             snprintf(buf2, sizeof(buf2), "%s dissipates into thin air.", buf);
                             messageWithColor(buf2, &white, 0);
                         }
@@ -1924,7 +1923,7 @@ void decrementMonsterStatus(creature *monst) {
                     monst->status[i]--;
                     if (inflictDamage(NULL, monst, monst->poisonAmount, &green, true)) {
                         if (canSeeMonster(monst)) {
-                            monsterName(buf, monst, true);
+                            monsterName(buf, sizeof(buf), monst, true);
                             snprintf(buf2, sizeof(buf2), "%s dies of poison.", buf);
                             messageWithColor(buf2, messageColorFromVictim(monst), 0);
                         }
@@ -2353,7 +2352,7 @@ boolean monsterBlinkToPreferenceMap(creature *monst, short **preferenceMap, bool
 
     if (gotOne) {
         if (canDirectlySeeMonster(monst)) {
-            monsterName(monstName, monst, true);
+            monsterName(monstName, sizeof(monstName), monst, true);
             snprintf(buf, sizeof(buf), "%s blinks", monstName);
             combatMessage(buf, 0);
         }
@@ -2755,7 +2754,7 @@ static void monsterCastSpell(creature *caster, creature *target, enum boltType b
     char buf[200], monstName[100];
 
     if (canDirectlySeeMonster(caster)) {
-        monsterName(monstName, caster, true);
+        monsterName(monstName, sizeof(monstName), caster, true);
         snprintf(buf, sizeof(buf), "%s %s", monstName, boltCatalog[boltIndex].description);
         resolvePronounEscapes(buf, caster);
         combatMessage(buf, 0);
@@ -3211,7 +3210,7 @@ static void moveAlly(creature *monst) {
         if (posEq(monst->loc, monst->targetCorpseLoc)
             && !(monst->bookkeepingFlags & MB_ABSORBING)) {
             if (canSeeMonster(monst)) {
-                monsterName(monstName, monst, true);
+                monsterName(monstName, sizeof(monstName), monst, true);
                 snprintf(buf, sizeof(buf), "%s begins %s the fallen %s.", monstName, monsterText[monst->info.monsterID].absorbing, monst->targetCorpseName);
                 messageWithColor(buf, &goodMessageColor, 0);
             }
@@ -3286,7 +3285,7 @@ static boolean updateMonsterCorpseAbsorption(creature *monst) {
                 monst->status[STATUS_INVISIBLE] = monst->maxStatus[STATUS_INVISIBLE] = 1000; // won't decrease
             }
             if (canSeeMonster(monst)) {
-                monsterName(buf2, monst, true);
+                monsterName(buf2, sizeof(buf2), monst, true);
                 snprintf(buf, sizeof(buf), "%s finished %s the %s.", buf2, monsterText[monst->info.monsterID].absorbing, monst->targetCorpseName);
                 messageWithColor(buf, &goodMessageColor, 0);
                 if (monst->absorptionBolt != BOLT_NONE) {
@@ -4234,7 +4233,7 @@ static void getMonsterDominationText(char *buf, const creature *monst) {
     }
 
     char monstName[COLS], monstNamePossessive[COLS];
-    monsterName(monstName, monst, true);
+    monsterName(monstName, sizeof(monstName), monst, true);
     strcpy(monstNamePossessive, monstName);
     strcat(monstNamePossessive, endswith(monstName,"s") ? "'" : "'s");
 
@@ -4411,8 +4410,8 @@ static boolean staffOrWandEffectOnMonsterDescription(char *newText, const item *
     if ((theItem->category & (STAFF | WAND))
         && tableForItemCategory(theItem->category)[theItem->kind].identified) {
 
-        monsterName(monstName, monst, true);
-        itemName(theItem, theItemName, false, false, NULL);
+        monsterName(monstName, sizeof(monstName), monst, true);
+        itemName(theItem, theItemName, sizeof(theItemName), false, false, NULL);
 
         switch (boltEffectForItem(theItem)) {
             case BE_DAMAGE:
@@ -4527,7 +4526,7 @@ void monsterDetails(char buf[], const creature *monst) {
 
     buf[0] = '\0';
 
-    monsterName(monstName, monst, true);
+    monsterName(monstName, sizeof(monstName), monst, true);
     strcpy(capMonstName, monstName);
     upperCase(capMonstName);
 
@@ -4602,7 +4601,7 @@ void monsterDetails(char buf[], const creature *monst) {
                && rogue.armor->enchant2 == A_IMMUNITY
                && monsterIsInClass(monst, rogue.armor->vorpalEnemy)) {
 
-        itemName(rogue.armor, theItemName, false, false, NULL);
+        itemName(rogue.armor, theItemName, sizeof(theItemName), false, false, NULL);
         snprintf(newText, sizeof(newText), "Your %s renders you immune to %s.\n     ", theItemName, monstName);
     } else if (monst->info.damage.upperBound * monsterDamageAdjustmentAmount(monst) / FP_FACTOR == 0) {
         // The monster has no melee attack. If it casts bolts that deal direct
@@ -4705,7 +4704,7 @@ void monsterDetails(char buf[], const creature *monst) {
 
         i = strlen(buf);
         i = encodeMessageColor(buf, i, &goodMessageColor);
-        itemName(rogue.weapon, theItemName, false, false, NULL);
+        itemName(rogue.weapon, theItemName, sizeof(theItemName), false, false, NULL);
         snprintf(newText, sizeof(newText), "Your %s will slay %s in one stroke.", theItemName, monstName);
     } else if (monst->info.flags & (MONST_INVULNERABLE | MONST_IMMUNE_TO_WEAPONS)) {
         i = strlen(buf);
@@ -4837,7 +4836,7 @@ void monsterDetails(char buf[], const creature *monst) {
     if (monst->carriedItem) {
         i = strlen(buf);
         i = encodeMessageColor(buf, i, &itemMessageColor);
-        itemName(monst->carriedItem, theItemName, true, true, NULL);
+        itemName(monst->carriedItem, theItemName, sizeof(theItemName), true, true, NULL);
         snprintf(newText, sizeof(newText), "%s has %s.", capMonstName, theItemName);
         upperCase(newText);
         strcat(buf, "\n     ");

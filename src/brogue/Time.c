@@ -42,7 +42,7 @@ void exposeCreatureToFire(creature *monst) {
             //updateVision(); // this screws up the firebolt visual effect by erasing it while a message is displayed
             combatMessage("you catch fire", &badMessageColor);
         } else if (canDirectlySeeMonster(monst)) {
-            monsterName(buf, monst, true);
+            monsterName(buf, sizeof(buf), monst, true);
             snprintf(buf2, sizeof(buf2), "%s catches fire", buf);
             combatMessage(buf2, messageColorFromVictim(monst));
         }
@@ -191,7 +191,7 @@ void applyInstantTileEffectsToCreature(creature *monst) {
             return;
         } else { // it's a monster
             if (canSeeMonster(monst)) {
-                monsterName(buf, monst, true);
+                monsterName(buf, sizeof(buf), monst, true);
                 s = tileCatalog[pmap[*x][*y].layers[layerWithFlag(*x, *y, T_LAVA_INSTA_DEATH)]].description;
                 // Skip over articles
                 if (strncmp(s, "a ", 2) == 0) {
@@ -238,7 +238,7 @@ void applyInstantTileEffectsToCreature(creature *monst) {
             refreshDungeonCell((pos){ *x, *y });
         }
         if (canSeeMonster(monst)) {
-            monsterName(buf, monst, true);
+            monsterName(buf, sizeof(buf), monst, true);
             snprintf(buf2, sizeof(buf2), "a pressure plate clicks underneath %s!", buf);
             message(buf2, REQUIRE_ACKNOWLEDGMENT);
         } else if (playerCanSee(*x, *y)) {
@@ -302,7 +302,7 @@ void applyInstantTileEffectsToCreature(creature *monst) {
             }
         } else if (canDirectlySeeMonster(monst)) { // it's a monster
             if (!rogue.automationActive) {
-                monsterName(buf, monst, true);
+                monsterName(buf, sizeof(buf), monst, true);
                 snprintf(buf2, sizeof(buf2), "%s is stuck fast in %s!", buf,
                         tileCatalog[pmap[*x][*y].layers[layerWithFlag(*x, *y, T_ENTANGLES)]].description);
                 message(buf2, 0);
@@ -326,7 +326,7 @@ void applyInstantTileEffectsToCreature(creature *monst) {
             for (layer = 0; layer < NUMBER_TERRAIN_LAYERS && !(tileCatalog[pmap[*x][*y].layers[layer]].flags & T_CAUSES_EXPLOSIVE_DAMAGE); layer++);
             message(tileCatalog[pmap[*x][*y].layers[layer]].flavorText, 0);
             if (rogue.armor && (rogue.armor->flags & ITEM_RUNIC) && rogue.armor->enchant2 == A_DAMPENING) {
-                itemName(rogue.armor, buf2, false, false, NULL);
+                itemName(rogue.armor, buf2, sizeof(buf2), false, false, NULL);
                 snprintf(buf, sizeof(buf), "Your %s pulses and absorbs the damage.", buf2);
                 messageWithColor(buf, &goodMessageColor, 0);
                 autoIdentify(rogue.armor);
@@ -345,7 +345,7 @@ void applyInstantTileEffectsToCreature(creature *monst) {
             if (monst->creatureState == MONSTER_SLEEPING) {
                 monst->creatureState = MONSTER_TRACKING_SCENT;
             }
-            monsterName(buf, monst, true);
+            monsterName(buf, sizeof(buf), monst, true);
 
             // Get explosive layer before damage in case a death DF replaces the explosion
             strcpy(buf3, tileCatalog[pmap[*x][*y].layers[layerWithFlag(*x, *y, T_CAUSES_EXPLOSIVE_DAMAGE)]].description);
@@ -392,7 +392,7 @@ void applyInstantTileEffectsToCreature(creature *monst) {
                     monst->creatureState = MONSTER_TRACKING_SCENT;
                 }
                 flashMonster(monst, &brown, 100);
-                monsterName(buf, monst, true);
+                monsterName(buf, sizeof(buf), monst, true);
                 snprintf(buf2, sizeof(buf2), "%s choke%s and gag%s on the overpowering stench of decay.", buf,
                         (monst == &player ? "": "s"), (monst == &player ? "": "s"));
                 message(buf2, 0);
@@ -410,7 +410,7 @@ void applyInstantTileEffectsToCreature(creature *monst) {
                     monst->creatureState = MONSTER_TRACKING_SCENT;
                 }
                 flashMonster(monst, &confusionGasColor, 100);
-                monsterName(buf, monst, true);
+                monsterName(buf, sizeof(buf), monst, true);
                 snprintf(buf2, sizeof(buf2), "%s %s very confused!", buf, (monst == &player ? "feel": "looks"));
                 message(buf2, 0);
             }
@@ -424,7 +424,7 @@ void applyInstantTileEffectsToCreature(creature *monst) {
 
             if (canDirectlySeeMonster(monst) && !monst->status[STATUS_PARALYZED]) {
                 flashMonster(monst, &pink, 100);
-                monsterName(buf, monst, true);
+                monsterName(buf, sizeof(buf), monst, true);
                 snprintf(buf2, sizeof(buf2), "%s %s paralyzed!", buf, (monst == &player ? "are": "is"));
                 message(buf2, (monst == &player) ? REQUIRE_ACKNOWLEDGMENT : 0);
             }
@@ -448,7 +448,7 @@ void applyInstantTileEffectsToCreature(creature *monst) {
                 monst->creatureState = MONSTER_TRACKING_SCENT;
             }
             flashMonster(monst, &green, 100);
-            monsterName(buf, monst, true);
+            monsterName(buf, sizeof(buf), monst, true);
             snprintf(buf2, sizeof(buf2), "the lichen's grasping tendrils poison %s.", buf);
             messageWithColor(buf2, messageColorFromVictim(monst), 0);
         }
@@ -503,7 +503,7 @@ static void applyGradualTileEffectsToCreature(creature *monst, short ticks) {
                     }
                     theItem = dropItem(theItem);
                     if (theItem) {
-                        itemName(theItem, buf2, false, true, NULL);
+                        itemName(theItem, buf2, sizeof(buf2), false, true, NULL);
                         snprintf(buf, sizeof(buf), "%s float%s away in the current!",
                                 buf2,
                                 (theItem->quantity == 1 ? "s" : ""));
@@ -545,7 +545,7 @@ static void applyGradualTileEffectsToCreature(creature *monst, short ticks) {
             }
             if (inflictDamage(NULL, monst, damage, tileCatalog[pmap[x][y].layers[layer]].backColor, true)) {
                 if (canSeeMonster(monst)) {
-                    monsterName(buf, monst, true);
+                    monsterName(buf, sizeof(buf), monst, true);
                     snprintf(buf2, sizeof(buf2), "%s dies.", buf);
                     messageWithColor(buf2, messageColorFromVictim(monst), 0);
                 }
@@ -870,7 +870,7 @@ static void forceEatFood(void) {
 void burnItem(item *theItem) {
     short x, y;
     char buf1[COLS * 3], buf2[COLS * 3];
-    itemName(theItem, buf1, false, true, NULL);
+    itemName(theItem, buf1, sizeof(buf1), false, true, NULL);
     snprintf(buf2, sizeof(buf2), "%s burn%s up!",
             buf1,
             theItem->quantity == 1 ? "s" : "");
@@ -965,7 +965,7 @@ static void addXPXPToAlly(creature *monst) {
         monst->bookkeepingFlags |= MB_TELEPATHICALLY_REVEALED;
         updateVision(true);
         char theMonsterName[100], buf[200];
-        monsterName(theMonsterName, monst, false);
+        monsterName(theMonsterName, sizeof(theMonsterName), monst, false);
         snprintf(buf, sizeof(buf), "you have developed a telepathic bond with your %s.", theMonsterName);
         messageWithColor(buf, &advancementMessageColor, 0);
     }
@@ -1404,7 +1404,7 @@ void monstersFall(void) {
             y = monst->loc.y;
 
             if (canSeeMonster(monst)) {
-                monsterName(buf, monst, true);
+                monsterName(buf, sizeof(buf), monst, true);
                 snprintf(buf2, sizeof(buf2), "%s plunges out of sight!", buf);
                 messageWithColor(buf2, messageColorFromVictim(monst), 0);
             }
@@ -1824,7 +1824,7 @@ static void processIncrementalAutoID(void) {
 
             theItem->charges--;
             if (theItem->charges <= 0) {
-                itemName(theItem, theItemName, false, false, NULL);
+                itemName(theItem, theItemName, sizeof(theItemName), false, false, NULL);
                 snprintf(buf, sizeof(buf), "you are now familiar enough with your %s to identify it.", theItemName);
                 messageWithColor(buf, &itemMessageColor, 0);
 
@@ -1836,7 +1836,7 @@ static void processIncrementalAutoID(void) {
                 }
                 updateIdentifiableItems();
 
-                itemName(theItem, theItemName, true, true, NULL);
+                itemName(theItem, theItemName, sizeof(theItemName), true, true, NULL);
                 snprintf(buf, sizeof(buf), "%s %s.", (theItem->quantity > 1 ? "they are" : "it is"), theItemName);
                 messageWithColor(buf, &itemMessageColor, 0);
             }
@@ -1889,7 +1889,7 @@ void rechargeItemsIncrementally(short multiplier) {
         } else if ((theItem->category & CHARM) && (theItem->charges > 0)) {
             theItem->charges = clamp(theItem->charges - multiplier, 0, charmRechargeDelay(theItem->kind, theItem->enchant1));
             if (theItem->charges == 0) {
-                itemName(theItem, theItemName, false, false, NULL);
+                itemName(theItem, theItemName, sizeof(theItemName), false, false, NULL);
                 snprintf(buf, sizeof(buf), "your %s has recharged.", theItemName);
                 message(buf, 0);
             }
@@ -1964,7 +1964,7 @@ static void monsterEntersLevel(creature *monst, short n) {
     refreshDungeonCell(monst->loc);
 
     if (pit) {
-        monsterName(monstName, monst, true);
+        monsterName(monstName, sizeof(monstName), monst, true);
         if (!monst->status[STATUS_LEVITATING]) {
             if (inflictDamage(NULL, monst, randClumpedRange(6, 12, 2), &red, false)) {
                 if (canSeeMonster(monst)) {
@@ -2358,7 +2358,7 @@ void playerTurnEnded(void) {
 
                 killCreature(monst, false);
                 if (canSeeMonster(monst)) {
-                    monsterName(buf2, monst, true);
+                    monsterName(buf2, sizeof(buf2), monst, true);
                     snprintf(buf, sizeof(buf), "%s dissipates into thin air", buf2);
                     combatMessage(buf, messageColorFromVictim(monst));
                 }
@@ -2550,7 +2550,7 @@ void playerTurnEnded(void) {
                         oldRNG = rogue.RNG;
                         rogue.RNG = RNG_COSMETIC;
                         //assureCosmeticRNG;
-                        monsterName(buf2, monst, false);
+                        monsterName(buf2, sizeof(buf2), monst, false);
                         snprintf(buf, sizeof(buf), "you %s a%s %s",
                                 playerCanDirectlySee(monst->loc.x, monst->loc.y) ? "see" : "sense",
                                 (isVowelish(buf2) ? "n" : ""),
@@ -2580,7 +2580,7 @@ void playerTurnEnded(void) {
                         && monsterIsInClass(monst, rogue.weapon->vorpalEnemy)) {
 
                         rogue.weapon->flags |= ITEM_RUNIC_HINTED;
-                        itemName(rogue.weapon, buf2, false, false, NULL);
+                        itemName(rogue.weapon, buf2, sizeof(buf2), false, false, NULL);
                         snprintf(buf, sizeof(buf), "the runes on your %s gleam balefully.", buf2);
                         messageWithColor(buf, &itemMessageColor, REQUIRE_ACKNOWLEDGMENT);
                     }
@@ -2590,7 +2590,7 @@ void playerTurnEnded(void) {
                         && monsterIsInClass(monst, rogue.armor->vorpalEnemy)) {
 
                         rogue.armor->flags |= ITEM_RUNIC_HINTED;
-                        itemName(rogue.armor, buf2, false, false, NULL);
+                        itemName(rogue.armor, buf2, sizeof(buf2), false, false, NULL);
                         snprintf(buf, sizeof(buf), "the runes on your %s glow protectively.", buf2);
                         messageWithColor(buf, &itemMessageColor, REQUIRE_ACKNOWLEDGMENT);
                     }

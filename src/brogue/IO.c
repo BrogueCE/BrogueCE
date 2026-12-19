@@ -4551,7 +4551,7 @@ short printMonsterInfo(const creature *monst, short y, boolean dim, boolean high
         if(monst->carriedItem) {
             plotCharWithColor(monst->carriedItem->displayChar, (windowpos) { 1, y }, &itemColor, &black);
         }
-        monsterName(monstName, monst, false);
+        monsterName(monstName, sizeof(monstName), monst, false);
         upperCase(monstName);
 
         if (monst == &player) {
@@ -4831,7 +4831,7 @@ short printItemInfo(const item *theItem, short y, boolean dim, boolean highlight
         plotCharWithColor(itemChar, (windowpos){ 0, y }, &itemForeColor, &itemBackColor);
         printString(":                  ", 1, y, (dim ? &gray : &white), &black, 0);
         if (rogue.playbackOmniscience || !player.status[STATUS_HALLUCINATING]) {
-            itemName(theItem, name, true, true, (dim ? &gray : &white));
+            itemName(theItem, name, sizeof(name), true, true, (dim ? &gray : &white));
         } else {
             describeHallucinatedItem(name);
         }
