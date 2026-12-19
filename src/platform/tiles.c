@@ -760,7 +760,7 @@ void resizeWindow(int width, int height) {
         // create the window (--no-gpu also turns off HiDPI)
         Win = SDL_CreateWindow("Brogue", width, height,
             (SDL_WINDOW_RESIZABLE 
-            | (softwareRendering ? 0 : SDL_WINDOW_ALLOW_HIGHDPI) 
+            | (softwareRendering ? 0 : SDL_WINDOW_HIGH_PIXEL_DENSITY) 
             | (fullScreen ? SDL_WINDOW_FULLSCREEN : 0)));
         if (!Win) sdlfatal(__FILE__, __LINE__);
 
