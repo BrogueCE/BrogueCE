@@ -1783,9 +1783,20 @@ static boolean br95165_cornered_fleeing_monster_attacks(void) {
 // with room to spare while staying far below the ~150 an
 // uncapped population reaches.  The fixed seed makes every
 // census reproducible.
+//
+// This test requires the standard Brogue variant (amulet=26,
+// deepest=40), so the setup function forces that variant before
+// running the test.
 // ============================================================
 
 #define BR46360_DEEP_CENSUS_LIMIT 100
+
+static void br46360_setup(void) {
+    // Force standard Brogue variant for this test
+    gameVariant = VARIANT_BROGUE;
+    initializeGameVariant();
+    restartGame();
+}
 
 static boolean population_matches_the_depth_formula(void) {
     while (currentDepth() < 2) {
@@ -3770,7 +3781,7 @@ const testCase tests_monsters[] = {
 
     { "BR95165_cornered_fleeing_monster_attacks", br95165_setup, br95165_take_turn_step, br95165_cornered_fleeing_monster_attacks },
 
-    { "BR46360_population_matches_the_depth_formula", NULL, NULL, population_matches_the_depth_formula },
+    { "BR46360_population_matches_the_depth_formula", br46360_setup, NULL, population_matches_the_depth_formula },
     { "BR59340_ally_never_negates_player_in_reflection_armor", br59340_player_setup, br59340_player_step, br59340_player_verify },
     { "BR59340_ally_never_negates_an_allied_creature", br59340b_setup, br59340b_step, br59340b_verify },
 

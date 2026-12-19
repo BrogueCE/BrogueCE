@@ -6,4 +6,4 @@ index of rules by subsystem.
 
 Each rule describes an in-game behavior in one or two sentences, without naming data structures,
 functions, or modules, and cites the source lines where that behavior is implemented. All references
-are pinned to commit tag [`v1.16`](https://github.com/tmewett/BrogueCE/blob/v1.16) so they cannot go stale.
+are pinned to commit tag [`v1.16`](https://github.com/BrogueCE/BrogueCE/blob/v1.16) so they cannot go stale.
