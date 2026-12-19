@@ -8,15 +8,15 @@ on:
 jobs:
 
   linux:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-26.04
     steps:
     - name: "Install dependencies"
       run: |
         sudo apt update -y
-        sudo apt install -y libsdl2-dev libsdl2-image-dev
+        sudo apt-get install -y libsdl3-dev libsdl3-image-dev
 
     - name: "Checkout sources"
-      uses: actions/checkout@v3
+      uses: actions/checkout@v7
 
     - name: "Compile"
       run: |
@@ -28,7 +28,7 @@ jobs:
         tar -czvf BrogueCE-linux-x86_64.tar.gz BrogueCE-linux
 
     - name: "Upload artifact"
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: linux-x86_64
         path: BrogueCE-linux-x86_64.tar.gz
@@ -38,32 +38,11 @@ jobs:
     runs-on: macos-15-intel
     steps:
     - name: "Checkout sources"
-      uses: actions/checkout@v3
-
-    - name: "Prepare"
-      run: |
-        make macos/sdl3.rb
-
-    - name: "Cache SDL"
-      uses: actions/cache@v3
-      with:
-        path: sdl3-cellar
-        key: sdl3-macos-x86_64-${{hashFiles('macos/sdl3.rb')}}
+      uses: actions/checkout@v7
 
     - name: "Compile and install dependencies"
       run: |
-        brew update
-        if [ -d sdl3-cellar ]; then
-          cp -r sdl3-cellar $(brew --cellar)/sdl3
-          brew link sdl3
-        else
-          tap_dir="$(brew --repository local/broguece)"
-          mkdir -p "$tap_dir/Formula"
-          cp macos/sdl3.rb "$tap_dir/Formula"
-          brew install --build-from-source local/broguece/sdl3
-          cp -r $(brew --cellar)/sdl3 sdl3-cellar
-        fi
-        brew install sdl2-compat sdl2_image dylibbundler
+        brew install sdl3 sdl3_image pkg-config dylibbundler
 
     - name: "Compile"
       run: |
@@ -84,7 +63,7 @@ jobs:
         zip -rll BrogueCE-macos-x86_64.zip BrogueCE-macos
 
     - name: "Upload artifact"
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: macos-x86_64
         path: BrogueCE-macos-x86_64.zip
@@ -94,31 +73,11 @@ jobs:
     runs-on: macos-15
     steps:
     - name: "Checkout sources"
-      uses: actions/checkout@v3
-
-    - name: "Prepare"
-      run: |
-        make macos/sdl3.rb
-
-    - name: "Cache SDL"
-      uses: actions/cache@v3
-      with:
-        path: sdl3-cellar
-        key: sdl3-macos-arm64-${{hashFiles('macos/sdl3.rb')}}
+      uses: actions/checkout@v7
 
     - name: "Compile and install dependencies"
       run: |
-        if [ -d sdl3-cellar ]; then
-          cp -r sdl3-cellar $(brew --cellar)/sdl3
-          brew link sdl3
-        else
-          tap_dir="$(brew --repository local/broguece)"
-          mkdir -p "$tap_dir/Formula"
-          cp macos/sdl3.rb "$tap_dir/Formula"
-          brew install --build-from-source local/broguece/sdl3
-          cp -r $(brew --cellar)/sdl3 sdl3-cellar
-        fi
-        brew install sdl2-compat sdl2_image dylibbundler
+        brew install sdl3 sdl3_image pkg-config dylibbundler
 
     - name: "Compile"
       run: |
@@ -139,7 +98,7 @@ jobs:
         zip -rll BrogueCE-macos-arm64.zip BrogueCE-macos
 
     - name: "Upload artifact"
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: macos-arm64
         path: BrogueCE-macos-arm64.zip
@@ -149,7 +108,7 @@ jobs:
     runs-on: windows-latest
     steps:
     - name: "Checkout sources"
-      uses: actions/checkout@v3
+      uses: actions/checkout@v7
 
     - name: "Install dependencies"
       run: |
@@ -168,7 +127,7 @@ jobs:
         cp SDL2_image\x86_64-w64-mingw32\bin\SDL2_image.dll BrogueCE-windows
 
     - name: "Upload artifact"
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: windows-x86_64
         path: BrogueCE-windows

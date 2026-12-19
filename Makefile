@@ -6,7 +6,7 @@ cflags := -Isrc/brogue -Isrc/platform -Isrc/variants -std=c99 \
 	-Wall -Wextra -Wpedantic \
 	-Werror=implicit -Wmissing-prototypes -Werror=strict-prototypes \
 	-Wformat -Werror=format-security -Wno-format-truncation -Wno-format-overflow \
-	-Wno-unused-result -Wno-missing-field-initializers
+	-Wno-unused-result -Wno-missing-field-initializers -Wno-parentheses
 libs := -lm
 cppflags := -DDATADIR=$(DATADIR)
 
@@ -45,7 +45,7 @@ ifeq ($(GRAPHICS),YES)
 sources += $(addprefix src/platform/,sdl2-platform.c tiles.c)
 cflags += $(shell $(SDL_CONFIG) --cflags)
 cppflags += -DBROGUE_SDL
-libs += $(shell $(SDL_CONFIG) --libs) -lSDL2_image
+libs += $(shell $(SDL_CONFIG) --libs) -lSDL3_image
 endif
 
 ifeq ($(WEBBROGUE),YES)
