@@ -1153,6 +1153,7 @@ void getCellAppearance(pos loc, enum displayGlyph *returnChar, color *returnFore
             maxLayer = NUMBER_TERRAIN_LAYERS;
         }
 
+        boolean doorBackground = false;
         for (layer = 0; layer < maxLayer; layer++) {
             // Gas shows up as a color average, not directly.
             if (pmapAt(loc)->layers[layer] && layer != GAS) {
@@ -1167,11 +1168,13 @@ void getCellAppearance(pos loc, enum displayGlyph *returnChar, color *returnFore
                     cellForeColor = *(tileCatalog[tile].foreColor);
                     bestFCPriority = tileCatalog[tile].drawPriority;
                 }
-                if (tileCatalog[tile].drawPriority < bestBCPriority
-                    && tileCatalog[tile].backColor) {
+                if (tileCatalog[tile].backColor
+                    && (tileCatalog[tile].drawPriority < bestBCPriority
+                        || (doorBackground && (tileCatalog[tile].mechFlags & TM_EXTINGUISHES_FIRE)))) {
 
                     cellBackColor = *(tileCatalog[tile].backColor);
                     bestBCPriority = tileCatalog[tile].drawPriority;
+                    doorBackground = tile == DOOR || tile == OPEN_DOOR;
                 }
                 if (tileCatalog[tile].drawPriority < bestCharPriority
                     && tileCatalog[tile].displayChar) {
