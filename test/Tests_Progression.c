@@ -124,18 +124,10 @@ static boolean easy_mode_reduces_damage(void) {
 }
 
 // Enabling easy mode through the game's own command asks for confirmation and
-// then announces the cost of the bargain.  The announcement is emitted after
-// the mode changes, so in test mode it reaches the message archive rather than
-// the test message log; read it from there.
+// then announces the cost of the bargain.  Testing mode records the
+// announcement in the test message log.
 static boolean easy_mode_announces_income_tax(void) {
-    boolean announced = false;
-    for (int back = 1; back <= messageArchiveEntryCount(); back++) {
-        if (strstr(messageArchiveEntry(back), "90% income tax") != NULL) {
-            announced = true;
-            break;
-        }
-    }
-    TEST_ASSERT(announced,
+    TEST_ASSERT(messageWasShown("90% income tax"),
                 "enabling easy mode should announce that the player will suffer a 90% income tax");
     return !testFailed;
 }
@@ -153,8 +145,8 @@ static void amulet_altar_fails_setup(void) {
 }
 
 static boolean amulet_fallback_placed(void) {
-    TEST_ASSERT_EQ(currentDepth(), 26,
-                   "the amulet's floor should be depth 26");
+    TEST_ASSERT_EQ(currentDepth(), dungeonAmuletDepth(),
+                   "the player should be on the amulet's floor");
     TEST_ASSERT(!playerIsCarryingAmulet(),
                 "the player should not be carrying the amulet at this point");
     TEST_ASSERT(findFloorItem(AMULET, 0) != NULL,
@@ -165,15 +157,20 @@ static boolean amulet_fallback_placed(void) {
 // Negative test: when an amulet already exists (in the pack), the failed
 // altar must not cause another amulet to be placed on the floor.
 static void amulet_altar_fails_while_carrying_setup(void) {
+    clearPack();
     givePlayerItem(AMULET, 0, 0);
+    TEST_ASSERT(playerIsCarryingAmulet(),
+                "setup: the player should start carrying the amulet");
     descendWithFailedAmuletAltar();
 }
 
 static boolean no_fallback_amulet_when_already_carrying(void) {
-    TEST_ASSERT_EQ(currentDepth(), 26,
-                   "the amulet's floor should be depth 26");
+    TEST_ASSERT_EQ(currentDepth(), dungeonAmuletDepth(),
+                   "the player should be on the amulet's floor");
+    TEST_ASSERT(playerIsCarryingAmulet(),
+                "the player should still carry the amulet");
     TEST_ASSERT_EQ(packUnitCount(AMULET, 0), 1,
-                   "the player should still carry the one amulet");
+                   "the player should still carry exactly one amulet");
     TEST_ASSERT(findFloorItem(AMULET, 0) == NULL,
                 "the fallback should not place an amulet when one already exists");
     return !testFailed;
@@ -193,6 +190,8 @@ static int expectedScore;
 // unique and can be told apart from every other entry in the file.
 static void victory_common_setup(void) {
     clearArena();
+    clearPack();
+    clearHighScores();
     givePlayerItem(AMULET, 0, 0);
     givePlayerGold(victoryGold);
     placeUpStairs(posOffset(getPlayerPos(), 0, -1));
@@ -347,6 +346,8 @@ static void br88672_create_ring(const char *enchantment) {
 }
 
 static void br88672_positive_enchant_setup(void) {
+    clearPack();
+    enterWizardMode();
     br88672_create_ring("1");
 }
 
@@ -363,6 +364,8 @@ static boolean br88672_positive_enchant_not_cursed(void) {
 }
 
 static void br88672_negative_enchant_setup(void) {
+    clearPack();
+    enterWizardMode();
     br88672_create_ring("-3");
 }
 
@@ -839,13 +842,17 @@ static boolean start_clears_messages_and_blacks_out_screen(void) {
 
 #define BR44882_SCORE 44882
 
+static int br44882_rests;
+
 static void br44882_common_setup(void) {
     clearArena();
     clearMonsters();
+    clearPack();
     clearHighScores();
     givePlayerGold(BR44882_SCORE);
     setPlayerHealth(1);
     setPlayerNutrition(0);
+    br44882_rests = 0;
 }
 
 static void br44882_death_setup(void) {
@@ -855,16 +862,24 @@ static void br44882_death_setup(void) {
 static void br44882_playback_death_setup(void) {
     br44882_common_setup();
     enterPlaybackMode();
+    TEST_ASSERT(isInPlaybackMode(),
+                "setup: the playback death test should run in playback mode");
 }
 
 static boolean br44882_starve_step(void) {
-    restOneTurn();
+    if (!isPlayerDead() && br44882_rests < 200) {
+        restOneTurn();
+        br44882_rests++;
+        return true;
+    }
     return false;
 }
 
 static boolean br44882_death_saves_and_displays_scores(void) {
     TEST_ASSERT(isPlayerDead(), "the player should have starved to death");
     TEST_ASSERT(runHasEnded(), "the death should end the run");
+    TEST_ASSERT(playerDeathWasAttributedTo("Starved to death"),
+                "the scored death should be the starvation death");
     TEST_ASSERT(highScoreHasScore(BR44882_SCORE),
                 "a death outside playback should save its score");
     TEST_ASSERT(highScoresWereDisplayed(),
@@ -875,6 +890,8 @@ static boolean br44882_death_saves_and_displays_scores(void) {
 static boolean br44882_playback_death_is_not_scored(void) {
     TEST_ASSERT(isPlayerDead(), "the player should have starved to death");
     TEST_ASSERT(runHasEnded(), "the death should end the run");
+    TEST_ASSERT(playerDeathWasAttributedTo("Starved to death"),
+                "the playback death should be the starvation death");
     TEST_ASSERT(!highScoreHasScore(BR44882_SCORE),
                 "a death during playback must not save a score");
     TEST_ASSERT(!highScoresWereDisplayed(),
@@ -888,24 +905,36 @@ static boolean br44882_playback_death_is_not_scored(void) {
 // ============================================================
 
 static int br74433_score;
+static int br74433_rests;
 
 static void br74433_setup(void) {
     clearArena();
+    clearMonsters();
+    clearPack();
     clearHighScores();
     br74433_score = 74433;
     givePlayerGold(br74433_score);
     setPlayerHealth(1);
     setPlayerNutrition(0);
+    br74433_rests = 0;
 }
 
 static boolean br74433_starve_step(void) {
-    restOneTurn();
+    if (!isPlayerDead() && br74433_rests < 200) {
+        restOneTurn();
+        br74433_rests++;
+        return true;
+    }
     return false;
 }
 
 static boolean br74433_high_score_omits_treasure(void) {
     TEST_ASSERT(isPlayerDead(),
                 "the player should have starved to death");
+    TEST_ASSERT(playerDeathWasAttributedTo("Starved to death"),
+                "the saved death should be attributed to starvation");
+    TEST_ASSERT_EQ(currentDepth(), 1,
+                   "control: the death should occur on depth 1");
     TEST_ASSERT(highScoreHasScore(br74433_score),
                 "the death should save the player's score");
     const char *description = highScoreDescription(br74433_score);
@@ -997,15 +1026,23 @@ static boolean br90833_custom_phrase_death(void) {
 // would not prove the run ended.
 // ============================================================
 
+static int br36967_rests;
+
 static void br36967_setup(void) {
     clearMonsters();
     clearArena();
+    clearPack();
     setPlayerHealth(1);
     setPlayerNutrition(0);
+    br36967_rests = 0;
 }
 
 static boolean br36967_starve_step(void) {
-    restOneTurn();
+    if (!isPlayerDead() && br36967_rests < 200) {
+        restOneTurn();
+        br36967_rests++;
+        return true;
+    }
     return false;
 }
 
@@ -1014,6 +1051,8 @@ static boolean br36967_death_ends_run(void) {
                 "the player should have starved to death");
     TEST_ASSERT(runHasEnded(),
                 "the player's death should end the run");
+    TEST_ASSERT(playerDeathWasAttributedTo("Starved to death"),
+                "the ending run should be the one caused by starvation");
     return !testFailed;
 }
 

@@ -73,6 +73,28 @@ static boolean highScoresDisplayed = false;
 // loop.  That loop only ends when the game ends, so the input hook flags the
 // game as ended as soon as the queue runs dry, giving the pump control back.
 static boolean inputLoopPumpActive = false;
+static boolean normalModeQueuedInput = false;
+
+void enableNormalModeQueuedInput(void) {
+    normalModeQueuedInput = true;
+}
+
+void disableNormalModeQueuedInput(void) {
+    normalModeQueuedInput = false;
+}
+
+boolean normalModeQueuedInputEnabled(void) {
+    return normalModeQueuedInput;
+}
+
+void enableTestingMode(void) {
+    rogue.testingModeActive = true;
+}
+
+void disableTestingMode(void) {
+    rogue.testingModeActive = false;
+}
+
 
 // Snapshot of the whole screen, taken every time the engine asks the test for
 // input.  Full-screen displays (the discoveries screen, the message archive,
@@ -673,8 +695,10 @@ void emitArchivedMessage(const char *msg) {
     // normal-mode pipeline so the archived entry, its repeat count, and the
     // rendered line all behave as they do in a real game.
     enum gameMode savedMode = rogue.mode;
-    rogue.mode = GAME_MODE_NORMAL;
+    boolean savedTestingMode = rogue.testingModeActive;
+    rogue.testingModeActive = false;
     message(msg, 0);
+    rogue.testingModeActive = savedTestingMode;
     rogue.mode = savedMode;
 }
 
@@ -799,6 +823,7 @@ void runTestByName(const char *name) {
             rememberedColorsValid = false;
 
             // Setup
+            enableTestingMode();
             if (currentTest->setup) currentTest->setup();
 
             // Run steps until test ends or game ends
@@ -865,6 +890,10 @@ void injectKeystroke(int key, boolean shift, boolean control) {
     evt.shiftKey = shift;
     evt.controlKey = control;
     executeEvent(&evt);
+}
+
+pos travelCursorTarget(void) {
+    return rogue.cursorLoc;
 }
 
 boolean isKeyboardCursorActive(void) {
@@ -2097,9 +2126,12 @@ void startPlaybackWithRecordedChecks(unsigned int turns) {
         return;
     }
     // Rewind so the replay reads the checks back from the start; the file
-    // length (not the position) records how much is there.
+    // length (not the position) records how much is there.  A test game has
+    // no recording file, so the recording pass never filled the playback
+    // buffer's length; the checks just written are all the replay may read.
     recordingBufferIdx = 0;
     recordingLocation = 0;
+    recordingBufferLength = checkCount * 2;
     seedRandomGenerator(rogue.seed);
 
     saveFileLength = 100000; // so recallChar() never hits end-of-recording
@@ -2108,6 +2140,11 @@ void startPlaybackWithRecordedChecks(unsigned int turns) {
     rogue.howManyTurns = rogue.playerTurnNumber + 2 * turns;
     rogue.playbackPaused = false; // a freshly opened recording plays
     rogue.playbackMode = true;
+    // A recording with no annotation sidecar has no annotations to show;
+    // initRecording() marks that with -1.  This fixture arms playback without
+    // opening a file, so it must say the same: a test game leaves the field
+    // at 0, which would make displayAnnotation() read a missing file.
+    rogue.nextAnnotationTurn = -1;
 }
 
 boolean isInPlaybackMode(void) {
@@ -2332,6 +2369,22 @@ boolean playerIsInDarkness(void) {
 
 boolean playerHasFeat(short feat) {
     return rogue.featRecord[feat] != 0;
+}
+
+int potionEffectMagnitude(short kind) {
+    return potionTable[kind].range.lowerBound;
+}
+
+int dungeonDepthAccelerator(void) {
+    return gameConst->depthAccelerator;
+}
+
+int dungeonAmuletDepth(void) {
+    return gameConst->amuletLevel;
+}
+
+int scrollEnchantMagnitude(void) {
+    return tableForItemCategory(SCROLL)[SCROLL_ENCHANTING].power;
 }
 
 int playerStatusTurns(enum statusEffects status) {
@@ -2612,6 +2665,23 @@ boolean monsterWanderDestinationIsNearestTo(const creature *monst, pos destinati
         }
     }
     return closestIndex == monst->targetWaypointIndex;
+}
+
+boolean wanderRouteExists(const creature *monst, pos from, pos destination) {
+    short closestIndex = -1;
+    short closestDistance = 1000;
+    for (short i = 0; i < rogue.wpCount; i++) {
+        short distance = rogue.wpDistance[i][destination.x][destination.y];
+        if (distance < closestDistance) {
+            closestDistance = distance;
+            closestIndex = i;
+        }
+    }
+    if (closestIndex < 0
+        || rogue.wpDistance[closestIndex][from.x][from.y] >= 30000) {
+        return false;
+    }
+    return nextStep(rogue.wpDistance[closestIndex], from, monst, false) != NO_DIRECTION;
 }
 
 boolean monsterIsFleeing(const creature *monst) {
@@ -3292,6 +3362,12 @@ void setItemCharges(item *theItem, int charges) {
     }
 }
 
+void setItemQuantity(item *theItem, int quantity) {
+    if (theItem != NULL) {
+        theItem->quantity = quantity;
+    }
+}
+
 int itemEnchant(const item *theItem) {
     return theItem->enchant1;
 }
@@ -3851,8 +3927,13 @@ boolean buildGuardedDoorVault(boolean childVaultsDisabled) {
         if (tweakedBlueprints[i].flags & BP_VESTIBULE) {
             // With child vaults available, offer the ordinary locked-door
             // vestibule so the outcome is observable as a locked doorway.
-            tweakedBlueprints[i].frequency =
-                (!childVaultsDisabled && i == MT_LOCKED_DOOR_VESTIBULE) ? 100 : 0;
+            // Find it by its own feature rather than by catalog index, which
+            // differs between variants.
+            const boolean locksDoor = tweakedBlueprints[i].featureCount > 0
+                && tweakedBlueprints[i].feature[0].terrain == LOCKED_DOOR
+                && tweakedBlueprints[i].feature[0].itemCategory == KEY
+                && tweakedBlueprints[i].feature[0].itemKind == KEY_DOOR;
+            tweakedBlueprints[i].frequency = (!childVaultsDisabled && locksDoor) ? 100 : 0;
         }
     }
 
@@ -4355,12 +4436,18 @@ int countUnreachableFloorFrom(pos from) {
         }
     }
 
-    // Dry floor is what has to stay connected; floor drowned in deep water or
-    // split by a chasm is not part of the walkable region to begin with.
+    // Dry floor outside vaults is what has to stay connected; floor drowned in
+    // deep water or split by a chasm is not part of the walkable region to
+    // begin with.  Vault features may deliberately place isolating terrain
+    // (for example a flood room's dormant pools), so their interiors are not
+    // part of the level-placement connectivity guarantee.
     for (int x = 0; x < DCOLS; x++) {
         for (int y = 0; y < DROWS; y++) {
             pos cell = posAt(x, y);
-            if (terrainAt(cell) == FLOOR && countsAsConnected(cell) && !visited[x][y]) {
+            if (terrainAt(cell) == FLOOR
+                && countsAsConnected(cell)
+                && !visited[x][y]
+                && !cellIsVaultInterior(cell)) {
                 unreachable++;
             }
         }

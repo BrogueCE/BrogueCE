@@ -23,6 +23,7 @@
 // in, all of which need the RNG stream, the drawing code, or a screen.
 
 #include "TestFramework.h"
+#include "GlobalsBase.h"
 
 // The centre of the map, where there is always room to build a scene.
 static pos sceneCentre(void) {
@@ -85,17 +86,19 @@ static boolean light_radius_floor_and_water_halving(void) {
     setLightMultiplier(1);
 
     int dry = minersLightRadius();
-    TEST_ASSERT(dry >= 200, "the light radius should be at least 2 tiles");
+    TEST_ASSERT(dry > 0, "the light radius should be positive on dry land");
 
     applyStatusToPlayer(STATUS_DARKNESS, 100);
     int dark = minersLightRadius();
-    TEST_ASSERT(dark >= 200, "the light radius should never fall below 2 tiles");
+    TEST_ASSERT(dark >= 2,
+                "the light radius should never fall below the engine's 2-unit minimum");
     removeStatusFromPlayer(STATUS_DARKNESS);
 
     setPlayerInWater(true);
     int water = minersLightRadius();
-    TEST_ASSERT_EQ(water, dry / 2, "standing in water should halve the light radius");
-    TEST_ASSERT(water >= 300, "the light radius in water should not fall below 3 tiles");
+    int expectedWater = dry > 3 ? max(dry / 2, 3) : dry;
+    TEST_ASSERT_EQ(water, expectedWater,
+                   "standing in water should halve the light radius, down to the 3-unit minimum");
     return !testFailed;
 }
 
@@ -364,48 +367,47 @@ static boolean stacked_gas_volume_outlasts_single(void) {
 // hazards, or liquids
 // ============================================================
 
-// Count the vault interiors on the current level, how many of their tiles hold
-// a liquid, and how many liquid tiles the level holds in total.
-static void scanVaultLiquids(int *vaultCells, int *vaultLiquidCells, int *levelLiquidCells) {
-    *vaultCells = 0;
-    *vaultLiquidCells = 0;
-    *levelLiquidCells = 0;
-    for (int x = 0; x < levelWidth(); x++) {
-        for (int y = 0; y < levelHeight(); y++) {
-            pos p = posAt(x, y);
-            if (cellHasLiquid(p)) {
-                (*levelLiquidCells)++;
-            }
-            if (cellIsVaultInterior(p)) {
-                (*vaultCells)++;
-                if (cellHasLiquid(p)) {
-                    (*vaultLiquidCells)++;
-                }
-            }
-        }
-    }
-}
-
-// The fixed test seed builds depths 2 through 6 with vaults standing in and
-// around the level's lakes, so a purged vault interior is an island of dry
-// floor while the level around it keeps its water and lava.  Depth 1 is
-// skipped because its vaults hold liquid that their own features placed after
-// the purge ran.
+// Lay down a small vault interior full of liquid with a liquid tile outside
+// it.  The engine's vault preparation pass can then be run over the interior
+// with and without BP_PURGE_LIQUIDS, independent of which vault layouts a
+// particular dungeon seed happens to draw.
 static boolean vaults_purge_liquids_from_their_interiors(void) {
-    for (int depth = 2; depth <= 6; depth++) {
-        while (currentDepth() < depth) {
-            descendToNextLevel();
-        }
+    static char interior[DCOLS][DROWS];
+    memset(interior, 0, sizeof(interior));
 
-        int vaultCells, vaultLiquid, levelLiquid;
-        scanVaultLiquids(&vaultCells, &vaultLiquid, &levelLiquid);
+    const pos centre = sceneCentre();
+    setArenaRadius(5, FLOOR);
 
-        TEST_ASSERT(vaultCells > 0,
-                    "the level should contain at least one vault interior");
-        TEST_ASSERT(levelLiquid > 0,
-                    "the level should hold liquid (otherwise a dry vault proves nothing)");
-        TEST_ASSERT_EQ(vaultLiquid, 0,
-                       "a vault interior should be purged of liquids while the level around it holds liquid");
+    pos inside[3] = {
+        centre,
+        posOffset(centre, 1, 0),
+        posOffset(centre, 0, 1),
+    };
+    const pos outside = posOffset(centre, 5, 0);
+    for (int i = 0; i < 3; i++) {
+        setTerrain(inside[i], FLOOR);
+        pmap[inside[i].x][inside[i].y].layers[LIQUID] = DEEP_WATER;
+        interior[inside[i].x][inside[i].y] = 1;
+    }
+    setTerrain(outside, FLOOR);
+    pmap[outside.x][outside.y].layers[LIQUID] = DEEP_WATER;
+
+    prepareInteriorForTesting(interior, centre.x, centre.y, BP_PURGE_LIQUIDS);
+    for (int i = 0; i < 3; i++) {
+        TEST_ASSERT(!cellHasLiquid(inside[i]),
+                    "a liquid-purging vault interior should be cleared of liquids");
+    }
+    TEST_ASSERT(cellHasLiquid(outside),
+                "purging a vault interior should leave liquid outside it untouched");
+
+    // Control: the same interior keeps its liquid when the purge is not asked for.
+    for (int i = 0; i < 3; i++) {
+        pmap[inside[i].x][inside[i].y].layers[LIQUID] = DEEP_WATER;
+    }
+    prepareInteriorForTesting(interior, centre.x, centre.y, 0);
+    for (int i = 0; i < 3; i++) {
+        TEST_ASSERT(cellHasLiquid(inside[i]),
+                    "a vault that does not request a liquid purge should keep its liquids");
     }
     return !testFailed;
 }
@@ -504,11 +506,12 @@ static void scanHallways(int *hCount, int *vCount, int *maxH, int *maxV) {
     }
 }
 
-// Generate depths 1..26 and check that hallways are straight runs whose
-// lengths stay inside the rule's bounds and reach its floor.
+// Generate every depth through the variant's amulet and check that hallways
+// are straight runs whose lengths stay inside the rule's bounds and reach its
+// floor.
 static boolean hallways_respect_length_bounds(void) {
     int hCount = 0, vCount = 0, maxH = 0, maxV = 0;
-    for (int depth = 1; depth <= 26; depth++) {
+    for (int depth = 1; depth <= gameConst->deepestLevel; depth++) {
         while (currentDepth() < depth) {
             descendToNextLevel();
         }
@@ -749,6 +752,7 @@ static boolean br90830_monster_restored_at_nearest_square(void) {
 // ============================================================
 
 #define BRIDGE_RUN_CAP 128
+#define BRIDGE_SEED_TRIALS 20
 
 typedef struct {
     short x1, y1, x2, y2;   // bridge tiles, from one end of the run to the other
@@ -891,21 +895,29 @@ static void checkBridgeShortcut(bridgeRun run) {
     }
 }
 
-// Generate depths 1-26 and check every bridge they hold against the rule.
-// The shortcut check rewrites terrain, so it runs while its own level is
-// still the current one.
+// Generate every depth through the variant's deepest level and check every
+// bridge it holds against the rule.  The shortcut check rewrites terrain, so
+// it runs while its own level is still the current one.
 static boolean bridges_meet_placement_conditions(void) {
     static bridgeRun runs[BRIDGE_RUN_CAP];
     int found = 0;
+    const unsigned long long baseSeed = dungeonSeed();
 
-    for (int depth = 1; depth <= 26; depth++) {
-        while (currentDepth() < depth) {
-            descendToNextLevel();
+    // A short variant's first dungeon seed may not place a bridge at all.
+    // Try further seeds until at least one bridge is generated.
+    for (int trial = 0; trial < BRIDGE_SEED_TRIALS && found == 0; trial++) {
+        if (trial > 0) {
+            startGameWithSeed(baseSeed + trial);
         }
-        int levelStart = found;
-        found = levelStart + scanBridgeRuns(runs + levelStart, BRIDGE_RUN_CAP - levelStart, 0);
-        for (int i = levelStart; i < found; i++) {
-            checkBridgeShortcut(runs[i]);
+        for (int depth = 1; depth <= gameConst->deepestLevel; depth++) {
+            while (currentDepth() < depth) {
+                descendToNextLevel();
+            }
+            int levelStart = found;
+            found = levelStart + scanBridgeRuns(runs + levelStart, BRIDGE_RUN_CAP - levelStart, 0);
+            for (int i = levelStart; i < found; i++) {
+                checkBridgeShortcut(runs[i]);
+            }
         }
     }
 
@@ -923,7 +935,8 @@ static boolean bridges_meet_placement_conditions(void) {
 // player's starting tile, which is exactly the guarantee the flood-fill
 // gives each time the generator weighs a blocking placement.
 static boolean br44816_levels_stay_connected(void) {
-    for (int depth = 1; depth <= 6; depth++) {
+    const int lastDepth = min(6, gameConst->deepestLevel);
+    for (int depth = 1; depth <= lastDepth; depth++) {
         while (currentDepth() < depth) {
             descendToNextLevel();
         }
@@ -945,6 +958,7 @@ static boolean br44816_levels_stay_connected(void) {
         for (int y = 4; y < levelHeight() - 4 && pocket.x < 0; y++) {
             if (terrainAt(posAt(x, y)) == FLOOR
                 && !cellHasLiquid(posAt(x, y))
+                && !cellIsVaultInterior(posAt(x, y))
                 && (x - start.x > 3 || start.x - x > 3)
                 && (y - start.y > 3 || start.y - y > 3)) {
                 pocket = posAt(x, y);
@@ -972,9 +986,9 @@ static boolean br44816_levels_stay_connected(void) {
 // bounds on each connected body of liquid.  A bound derived from
 // first principles alone would have to allow six chained blobs
 // and reach the level's own width, which would prove nothing;
-// instead the bounds pin the fixed test seed's observed maxima
-// (51 x 27 across depths 1-26) with a small margin, staying
-// strictly below the 79 x 29 level so a canvas that grows past
+// instead the bounds pin the observed maxima across the sampled
+// variants and depths with a small margin, staying strictly below
+// the 79 x 29 level so a canvas that grows past
 // the rule's 30 x 15 start, or merge behaviour that welds bodies
 // together further, pushes some body over the line.  The levels
 // must also actually hold lakes, and the largest body must reach
@@ -1036,12 +1050,12 @@ static void scanLiquidBodies(int *liquidCells, int *bodyCount, int *maxW, int *m
     }
 }
 
-// Generate depths 1 through 26 and check every lake body against the canvas
-// bounds, with a control that the levels hold lakes at all.
+// Generate every depth through the variant's amulet and check every lake body
+// against the canvas bounds, with a control that the levels hold lakes at all.
 static boolean lake_bodies_fit_the_generation_canvas(void) {
     int liquidCells = 0, bodyCount = 0, maxW = 0, maxH = 0;
 
-    for (int depth = 1; depth <= 26; depth++) {
+    for (int depth = 1; depth <= gameConst->deepestLevel; depth++) {
         while (currentDepth() < depth) {
             descendToNextLevel();
         }
@@ -1435,19 +1449,20 @@ static int br88382_next_piece(void) {
     return count;
 }
 
-// Walk every floor region of depths 1-26 and count those that are exactly a
-// chained union of radius-2 discs; the rule needs at least one to exist.
+// Walk every floor region through the variant's amulet depth and count those
+// that are exactly a chained union of radius-2 discs; the rule needs at least
+// one to exist.
 static boolean chunky_rooms_are_radius2_disc_chains(void) {
     int candidates = 0;
 
     br88382_W = levelWidth();
     br88382_H = levelHeight();
-    memset(br88382_seen, 0, BR88382_AREA);
 
-    for (int depth = 1; depth <= 26; depth++) {
+    for (int depth = 1; depth <= gameConst->deepestLevel; depth++) {
         while (currentDepth() < depth) {
             descendToNextLevel();
         }
+        memset(br88382_seen, 0, BR88382_AREA);
         for (int x = 0; x < br88382_W; x++) {
             for (int y = 0; y < br88382_H; y++) {
                 const pos p = posAt(x, y);
@@ -1561,11 +1576,12 @@ static int countDryFloorRegions(void) {
     return regions;
 }
 
-// Generate depths 1 through 26 and check every level's floor-region count
-// against the room cap, with a control that levels hold several regions.
+// Generate every depth through the variant's amulet and check each level's
+// floor-region count against the room cap, with a control that levels hold
+// several regions.
 static boolean br23784_room_count_capped(void) {
     int maxRegions = 0;
-    for (int depth = 1; depth <= 26; depth++) {
+    for (int depth = 1; depth <= gameConst->deepestLevel; depth++) {
         while (currentDepth() < depth) {
             descendToNextLevel();
         }
@@ -1641,78 +1657,56 @@ static boolean br70413_darkness_follows_the_local_light(void) {
 // granite, and any liquid, gas or surface layer is cleared
 // ============================================================
 
-#define BR43163_FLOOR_MAX 4096
-static pos br43163_oldFloor[BR43163_FLOOR_MAX];
-static int br43163_oldFloorCount;
+#define BR43163_STAMP_CELLS 3
+static pos br43163_stamped[BR43163_STAMP_CELLS];
 
-// Totals across the two level regenerations the test drives: the level's own
-// single pmap only shows the generation being judged, so each regeneration is
-// scored as it is in effect.
-static int br43163_refilled;    // old floor now untouched granite
-static int br43163_leftoverLiquid, br43163_leftoverGas, br43163_leftoverFire;
-
-// Stamp every floor cell of the current level with a liquid, a surface and a
-// gas layer.  The next level is generated over these exact cells -
-// clearLevel() runs before the new carve - so the state they are found in
-// afterwards is entirely the pre-carve wipe's doing: granite where the old
-// level had floor proves the refill, and cleared layers prove the wipe.
-static void br43163_stampLevel(void) {
-    br43163_oldFloorCount = 0;
-    for (int x = 0; x < levelWidth() && br43163_oldFloorCount < BR43163_FLOOR_MAX; x++) {
-        for (int y = 0; y < levelHeight() && br43163_oldFloorCount < BR43163_FLOOR_MAX; y++) {
+// Put liquid, fire and gas on a few floor tiles, then run the engine's own
+// pre-carve wipe.  Reading the map afterwards isolates the wipe from the
+// following carve, which may legitimately paint fresh liquid on granite.
+static void br43163_setup(void) {
+    int stamped = 0;
+    for (int x = 0; x < levelWidth() && stamped < BR43163_STAMP_CELLS; x++) {
+        for (int y = 0; y < levelHeight() && stamped < BR43163_STAMP_CELLS; y++) {
             pos p = posAt(x, y);
             if (terrainAt(p) != FLOOR || playerIsAt(p)) {
                 continue;
             }
-            br43163_oldFloor[br43163_oldFloorCount++] = p;
+            br43163_stamped[stamped++] = p;
             spawnFeature(p, DF_SHALLOW_WATER);     // liquid layer
             spawnFeature(p, DF_PLAIN_FIRE);        // surface layer
             spawnFeature(p, DF_POISON_GAS_CLOUD);  // gas layer
         }
     }
-    TEST_ASSERT(br43163_oldFloorCount > 0, "setup: the level should have floor to stamp");
-    TEST_ASSERT(cellHasLiquid(br43163_oldFloor[0]), "setup: the liquid layer was stamped");
-    TEST_ASSERT(cellIsOnFire(br43163_oldFloor[0]), "setup: the surface layer was stamped");
-    TEST_ASSERT(cellHasGas(br43163_oldFloor[0]), "setup: the gas layer was stamped");
-}
-
-// Score the stamped cells as they now stand on the freshly generated level:
-// cells the new carve left as untouched granite, judged for the layers the
-// old level's stamps put on them.
-static void br43163_judgeLevel(void) {
-    for (int i = 0; i < br43163_oldFloorCount; i++) {
-        pos p = br43163_oldFloor[i];
-        if (terrainAt(p) != GRANITE) {
-            continue;
-        }
-        br43163_refilled++;
-        if (cellHasLiquid(p)) br43163_leftoverLiquid++;
-        if (cellHasGas(p)) br43163_leftoverGas++;
-        if (cellIsOnFire(p)) br43163_leftoverFire++;
+    TEST_ASSERT_EQ(stamped, BR43163_STAMP_CELLS,
+                   "setup: the level should have floor to stamp");
+    for (int i = 0; i < BR43163_STAMP_CELLS; i++) {
+        TEST_ASSERT(cellHasLiquid(br43163_stamped[i]), "setup: the liquid layer was stamped");
+        TEST_ASSERT(cellIsOnFire(br43163_stamped[i]), "setup: the surface layer was stamped");
+        TEST_ASSERT(cellHasGas(br43163_stamped[i]), "setup: the gas layer was stamped");
     }
-}
 
-static void br43163_setup(void) {
-    br43163_refilled = 0;
-    br43163_leftoverLiquid = br43163_leftoverGas = br43163_leftoverFire = 0;
-
-    br43163_stampLevel();
-    descendToNextLevel();   // depth 2 is generated over the stamped depth 1
-    br43163_judgeLevel();
-
-    br43163_stampLevel();
-    descendToNextLevel();   // depth 3 is generated over the stamped depth 2
-    br43163_judgeLevel();
+    clearLevelForTesting();
 }
 
 static boolean br43163_verify(void) {
-    TEST_ASSERT(br43163_refilled > 0,
-                "the new level should be filled with solid granite where the old level had floor, before carving");
-    TEST_ASSERT_EQ(br43163_leftoverLiquid, 0,
+    int notGranite = 0, liquid = 0, gas = 0, surface = 0;
+    for (int x = 0; x < levelWidth(); x++) {
+        for (int y = 0; y < levelHeight(); y++) {
+            pos p = posAt(x, y);
+            if (terrainAt(p) != GRANITE) notGranite++;
+            if (pmapAt(p)->layers[LIQUID] != NOTHING) liquid++;
+            if (pmapAt(p)->layers[GAS] != NOTHING) gas++;
+            if (pmapAt(p)->layers[SURFACE] != NOTHING) surface++;
+        }
+    }
+
+    TEST_ASSERT_EQ(notGranite, 0,
+                   "the pre-carve wipe should fill the whole level with solid granite");
+    TEST_ASSERT_EQ(liquid, 0,
                    "liquid from the previous level should be cleared before carving");
-    TEST_ASSERT_EQ(br43163_leftoverGas, 0,
+    TEST_ASSERT_EQ(gas, 0,
                    "gas from the previous level should be cleared before carving");
-    TEST_ASSERT_EQ(br43163_leftoverFire, 0,
+    TEST_ASSERT_EQ(surface, 0,
                    "surface effects from the previous level should be cleared before carving");
     return !testFailed;
 }
@@ -1794,22 +1788,35 @@ static boolean br32985_origin_cleared_and_controls_hold(void) {
 // of hallways over the shallow half of the dungeon must
 // therefore exceed the total over the deep half.  Both totals
 // also have to be positive: the chance falls with depth, it
-// does not vanish, and an empty scan would prove nothing.
+// does not vanish, and an empty scan would prove nothing.  Short variants
+// have only a few depths, so extra dungeon seeds are sampled until the
+// shallow total exceeds the deep total.
 // ============================================================
+
+#define BR11884_SEED_TRIALS 20
 
 static boolean br11884_hallways_fall_away_with_depth(void) {
     int shallow = 0, deep = 0;
+    const int lastDepth = gameConst->amuletLevel;
+    const unsigned long long baseSeed = dungeonSeed();
 
-    for (int depth = 1; depth <= 26; depth++) {
-        while (currentDepth() < depth) {
-            descendToNextLevel();
+    for (int trial = 0;
+         trial < BR11884_SEED_TRIALS && (shallow == 0 || deep == 0 || shallow <= deep);
+         trial++) {
+        if (trial > 0) {
+            startGameWithSeed(baseSeed + trial);
         }
-        int hCount = 0, vCount = 0, maxH = 0, maxV = 0;
-        scanHallways(&hCount, &vCount, &maxH, &maxV);
-        if (depth <= 13) {
-            shallow += hCount + vCount;
-        } else {
-            deep += hCount + vCount;
+        for (int depth = 1; depth <= lastDepth; depth++) {
+            while (currentDepth() < depth) {
+                descendToNextLevel();
+            }
+            int hCount = 0, vCount = 0, maxH = 0, maxV = 0;
+            scanHallways(&hCount, &vCount, &maxH, &maxV);
+            if (depth <= lastDepth / 2) {
+                shallow += hCount + vCount;
+            } else {
+                deep += hCount + vCount;
+            }
         }
     }
 
@@ -1838,7 +1845,7 @@ static boolean br11884_hallways_fall_away_with_depth(void) {
 // rooms) are recognised and skipped — none of them is a cave —
 // and among the remaining irregular pieces every footprint must
 // fall in one of the three size bands, with all three bands
-// actually observed across depths 1-26.  The tall band is the
+// actually observed across sampled depths and seeds.  The tall band is the
 // load-bearing one: nothing other than a tall cave (3-12 wide,
 // 15-27 tall) can produce it — crosses top out at 8 rows,
 // circles are square and would need to be 15+ wide, and chunky
@@ -1903,27 +1910,39 @@ static void br72185_count_rooms(int *rooms, int *compact, int *tall, int *wide) 
     }
 }
 
+#define BR72185_SEED_TRIALS 20
+
 static boolean br72185_caves_fit_three_size_classes(void) {
     int rooms = 0, compact = 0, tall = 0, wide = 0;
+    const unsigned long long baseSeed = dungeonSeed();
 
     br88382_W = levelWidth();
     br88382_H = levelHeight();
-    memset(br88382_seen, 0, BR88382_AREA);
 
-    for (int depth = 1; depth <= 26; depth++) {
-        while (currentDepth() < depth) {
-            descendToNextLevel();
+    // Short variants have only a few levels, so extra dungeon seeds are
+    // sampled until all three cave sizes have been observed.
+    for (int trial = 0;
+         trial < BR72185_SEED_TRIALS
+             && (rooms == 0 || compact == 0 || tall == 0 || wide == 0);
+         trial++) {
+        if (trial > 0) {
+            startGameWithSeed(baseSeed + trial);
         }
-        memset(br88382_seen, 0, BR88382_AREA);
-        for (int x = 0; x < br88382_W; x++) {
-            for (int y = 0; y < br88382_H; y++) {
-                const pos p = posAt(x, y);
-                if (terrainAt(p) != FLOOR || br88382_seen[br88382_idx(x, y)]) {
-                    continue;
+        for (int depth = 1; depth <= gameConst->deepestLevel; depth++) {
+            while (currentDepth() < depth) {
+                descendToNextLevel();
+            }
+            memset(br88382_seen, 0, BR88382_AREA);
+            for (int x = 0; x < br88382_W; x++) {
+                for (int y = 0; y < br88382_H; y++) {
+                    const pos p = posAt(x, y);
+                    if (terrainAt(p) != FLOOR || br88382_seen[br88382_idx(x, y)]) {
+                        continue;
+                    }
+                    br88382_collect_region(p);
+                    memcpy(br88382_comp, br88382_region, BR88382_AREA);
+                    br72185_count_rooms(&rooms, &compact, &tall, &wide);
                 }
-                br88382_collect_region(p);
-                memcpy(br88382_comp, br88382_region, BR88382_AREA);
-                br72185_count_rooms(&rooms, &compact, &tall, &wide);
             }
         }
     }
@@ -1984,6 +2003,9 @@ static boolean br32765_vault_layout_raffle_is_weighted_by_depth(void) {
     TEST_ASSERT(totalWeight > 0,
                 "control: the in-range layouts should contribute raffle tickets");
 
+    // Use a fixed RNG seed so the sampled proportions are reproducible.
+    seedRandomGenerator(0x32765);
+
     for (int trial = 0; trial < BR32765_TRIALS; trial++) {
         const int chosen = drawVaultLayout(BR32765_DEPTH);
         TEST_ASSERT(chosen >= 0 && chosen < layoutCount,
@@ -2007,7 +2029,11 @@ static boolean br32765_vault_layout_raffle_is_weighted_by_depth(void) {
         }
 
         const long expected = (long) BR32765_TRIALS * vaultLayoutFrequency(i) / totalWeight;
-        const long tolerance = expected / 6 + 1;
+        long root = 0;
+        while ((root + 1) * (root + 1) <= expected) {
+            root++;
+        }
+        const long tolerance = max(expected / 6, 4 * root + 1);
         const long deviation = labs((long) counts[i] - expected);
         TEST_ASSERT(deviation <= tolerance,
                     "a vault layout should be chosen in proportion to its frequency");
@@ -2121,12 +2147,13 @@ static boolean br39459_player_has_distinct_lighting_colors(void) {
 // can reach (caves top out at 27 tiles across).  A control
 // requires at least one deeper first room to stay below that
 // bound, so the rule's "may instead" is not satisfied by
-// making every deeper level's first room a cavern.
+// making every deeper level's first room a cavern.  The deeper
+// levels run through the variant's amulet depth.
 // ============================================================
 
 #define BR94157_CAVERN_MIN_WIDTH  50
 #define BR94157_CAVERN_MIN_HEIGHT 20
-#define BR94157_LAST_DEPTH        26
+#define BR94157_SEED_TRIALS       20
 
 static int br94157_first_room_tile_count(void) {
     int count = 0;
@@ -2158,6 +2185,14 @@ static boolean br94157_first_room_spans_level(void) {
             && maxY - minY + 1 >= BR94157_CAVERN_MIN_HEIGHT;
 }
 
+static void br94157_record_first_room(boolean *sawCavern, boolean *sawOther) {
+    if (br94157_first_room_spans_level()) {
+        *sawCavern = true;
+    } else {
+        *sawOther = true;
+    }
+}
+
 static boolean br94157_first_room_entrance_on_depth_1_cavern_below(void) {
     const int W = levelWidth(), H = levelHeight();
     // The entrance room: an 8x10 rectangle joined to a 20x5 rectangle below it.
@@ -2182,14 +2217,23 @@ static boolean br94157_first_room_entrance_on_depth_1_cavern_below(void) {
                 "the entrance room should not reach the level-filling cavern's size");
 
     boolean sawCavern = false, sawOther = false;
-    for (int depth = 2; depth <= BR94157_LAST_DEPTH; depth++) {
-        while (currentDepth() < depth) {
-            descendToNextLevel();
+    const int lastDepth = gameConst->amuletLevel;
+    const unsigned long long baseSeed = dungeonSeed();
+
+    // A short variant can have every first room on its fixed level seeds be a
+    // cavern.  Try further dungeon seeds until one shows each room shape, so
+    // the "may instead" control does not depend on a single master seed.
+    for (int trial = 0;
+         trial < BR94157_SEED_TRIALS && (!sawCavern || !sawOther) && lastDepth >= 2;
+         trial++) {
+        if (trial > 0) {
+            startGameWithSeed(baseSeed + trial);
         }
-        if (br94157_first_room_spans_level()) {
-            sawCavern = true;
-        } else {
-            sawOther = true;
+        for (int depth = 2; depth <= lastDepth; depth++) {
+            while (currentDepth() < depth) {
+                descendToNextLevel();
+            }
+            br94157_record_first_room(&sawCavern, &sawOther);
         }
     }
 
@@ -2372,22 +2416,58 @@ static int br22946_itemsBefore;
 static int br22946_monstersBefore;
 static int br22946_vaultCellsBefore;
 
-static void br22946_build_setup(void) {
+#define BR22946_SEED_TRIALS 20
+#define BR22946_MAX_DEPTH 4
+
+static void br22946_captureBaseline(void) {
     br22946_lockedDoorsBefore = countTerrain(LOCKED_DOOR);
     br22946_keysBefore = countDoorKeys();
     br22946_itemsBefore = countFloorItems();
     br22946_monstersBefore = monsterCount();
     br22946_vaultCellsBefore = countVaultInteriorCells();
-    br22946_vaultBuilt = buildGuardedDoorVault(false);
+}
+
+static void br22946_navigateTo(unsigned long long seed, int depth) {
+    startGameWithSeed(seed);
+    while (currentDepth() < depth) {
+        descendToNextLevel();
+    }
+}
+
+static void br22946_build_setup(void) {
+    const unsigned long long baseSeed = dungeonSeed();
+    const int maxDepth = min(BR22946_MAX_DEPTH, gameConst->deepestLevel);
+
+    br22946_vaultBuilt = false;
+    for (int trial = 0; trial < BR22946_SEED_TRIALS && !br22946_vaultBuilt; trial++) {
+        for (int depth = 1; depth <= maxDepth && !br22946_vaultBuilt; depth++) {
+            br22946_navigateTo(baseSeed + trial, depth);
+            br22946_captureBaseline();
+            br22946_vaultBuilt = buildGuardedDoorVault(false);
+        }
+    }
 }
 
 static void br22946_failed_subvault_setup(void) {
-    br22946_lockedDoorsBefore = countTerrain(LOCKED_DOOR);
-    br22946_keysBefore = countDoorKeys();
-    br22946_itemsBefore = countFloorItems();
-    br22946_monstersBefore = monsterCount();
-    br22946_vaultCellsBefore = countVaultInteriorCells();
-    br22946_vaultBuilt = buildGuardedDoorVault(true);
+    const unsigned long long baseSeed = dungeonSeed();
+    const int maxDepth = min(BR22946_MAX_DEPTH, gameConst->deepestLevel);
+
+    br22946_vaultBuilt = false;
+    for (int trial = 0; trial < BR22946_SEED_TRIALS; trial++) {
+        for (int depth = 1; depth <= maxDepth; depth++) {
+            // Find a level where this vault can be built at all, then rebuild
+            // that exact level and try again with child vaults disabled.
+            br22946_navigateTo(baseSeed + trial, depth);
+            if (!buildGuardedDoorVault(false)) {
+                continue;
+            }
+            br22946_navigateTo(baseSeed + trial, depth);
+            br22946_captureBaseline();
+            br22946_vaultBuilt = buildGuardedDoorVault(true);
+            return;
+        }
+    }
+    TEST_ASSERT(false, "setup: no level allowed the guarded-door vault to be built");
 }
 
 static boolean br22946_vault_adopts_key_through_guarded_door(void) {

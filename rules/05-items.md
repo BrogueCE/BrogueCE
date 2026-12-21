@@ -390,7 +390,7 @@ BR34795
 Putting on armor takes a number of turns based on its weight before it fully counts toward your defense. [Items.c:7745-7753](https://github.com/BrogueCE/BrogueCE/blob/66231522a04d5fc71f91e338582e295b1c680ab7/src/brogue/Items.c#L7745-L7753)
 ----
 BR69687
-Using an unidentified item automatically identifies its kind, announced as "(It must be ...)"; scrolls and potions identify on use. [Items.c:5978-6006](https://github.com/BrogueCE/BrogueCE/blob/66231522a04d5fc71f91e338582e295b1c680ab7/src/brogue/Items.c#L5978-L6006) [Items.c:7225-7228](https://github.com/BrogueCE/BrogueCE/blob/66231522a04d5fc71f91e338582e295b1c680ab7/src/brogue/Items.c#L7225-L7228)
+Using an unidentified item automatically identifies its kind, announced as "(It must be ...)"; scrolls and potions identify on use. A staff of healing or wand of domination used on a monster already at full health has no visible effect and does not identify itself. [Items.c:5978-6006](https://github.com/BrogueCE/BrogueCE/blob/66231522a04d5fc71f91e338582e295b1c680ab7/src/brogue/Items.c#L5978-L6006) [Items.c:7225-7228](https://github.com/BrogueCE/BrogueCE/blob/66231522a04d5fc71f91e338582e295b1c680ab7/src/brogue/Items.c#L7225-L7228) [Items.c:4546-4572](https://github.com/BrogueCE/BrogueCE/blob/66231522a04d5fc71f91e338582e295b1c680ab7/src/brogue/Items.c#L4546-L4572) [Items.c:4639-4648](https://github.com/BrogueCE/BrogueCE/blob/66231522a04d5fc71f91e338582e295b1c680ab7/src/brogue/Items.c#L4639-L4648)
 ----
 BR63185
 A potion of detect magic reveals whether each magical item on the level and in your pack is of good or bad magic. [Items.c:7341-7388](https://github.com/BrogueCE/BrogueCE/blob/66231522a04d5fc71f91e338582e295b1c680ab7/src/brogue/Items.c#L7341-L7388)
@@ -471,7 +471,7 @@ BR64096
 A tunneling bolt destroys walls along its path, losing magnitude with each wall it breaches. [Items.c:4918-4920](https://github.com/BrogueCE/BrogueCE/blob/66231522a04d5fc71f91e338582e295b1c680ab7/src/brogue/Items.c#L4918-L4920) [Items.c:5061-5078](https://github.com/BrogueCE/BrogueCE/blob/66231522a04d5fc71f91e338582e295b1c680ab7/src/brogue/Items.c#L5061-L5078)
 ----
 BR61428
-A wand of domination may bind a monster to your will, or the monster resists. [Items.c:4523-4548](https://github.com/BrogueCE/BrogueCE/blob/66231522a04d5fc71f91e338582e295b1c680ab7/src/brogue/Items.c#L4523-L4548)
+A wand of domination may bind a monster to your will, or a wounded monster may resist; a monster already at full health cannot be bound and the attempt does not identify the wand. [Items.c:4546-4572](https://github.com/BrogueCE/BrogueCE/blob/66231522a04d5fc71f91e338582e295b1c680ab7/src/brogue/Items.c#L4546-L4572)
 ----
 BR72496
 A wand of plenty duplicates a monster, splitting its health between the two. [Items.c:4623-4638](https://github.com/BrogueCE/BrogueCE/blob/66231522a04d5fc71f91e338582e295b1c680ab7/src/brogue/Items.c#L4623-L4638)

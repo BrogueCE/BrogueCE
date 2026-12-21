@@ -412,22 +412,35 @@ static boolean dragonslayer_earned(void) {
 // BR86062 — a blow that kills the player ends the game
 // ============================================================
 
+static int br86062_rests;
+
 static void player_death_setup(void) {
     clearArena();
+    clearPack();
     setPlayerHealth(1);
     applyStatusToPlayer(STATUS_PARALYZED, 30);
     targetPos = posOffset(getPlayerPos(), 1, 0);
-    spawnMonster(MK_OGRE, targetPos);   // TODO: Random monsters
+    spawnMonster(MK_OGRE, targetPos);
     revealCell(targetPos);
+    br86062_rests = 0;
 }
 
-static boolean rest_once_step(void) {
-    restOneTurn();
+static boolean br86062_wait_for_death_step(void) {
+    // The ogre's blow can miss against armor, so wait for a lethal blow
+    // instead of assuming the first turn kills.
+    if (!isPlayerDead() && br86062_rests < 200) {
+        restOneTurn();
+        br86062_rests++;
+        return true;
+    }
     return false;
 }
 
 static boolean game_ended(void) {
+    TEST_ASSERT(isPlayerDead(), "the ogre should have killed the player");
     TEST_ASSERT(rogue.gameHasEnded, "the player's death should end the game");
+    TEST_ASSERT(playerDeathWasAttributedTo("ogre"),
+                "the ended game should be the one caused by the ogre's blow");
     return !testFailed;
 }
 
@@ -599,7 +612,13 @@ static void br78777_enchant4_setup(void) {
 // stuck player is always hit, so both hit rolls the steal depends on land.
 static void steal_weapon_stack_setup(void) {
     clearArena();
-    removePackFood();
+    // Leave a single 15-dart stack as the only steal candidate, so the
+    // random choice cannot pick an item from a variant's starting kit.
+    clearPack();
+    item *darts = givePlayerItem(WEAPON, DART, 0);
+    setItemQuantity(darts, 15);
+    TEST_ASSERT_EQ(packUnitCount(WEAPON, DART), 15,
+                   "setup: the pack should start with fifteen darts");
     applyStatusToPlayer(STATUS_STUCK, 100);
     monst = placeHostileMonster(MK_MONKEY, posOffset(getPlayerPos(), 1, 0));
     monsterAttacksPlayer(monst);
@@ -637,12 +656,15 @@ static boolean confused_monkey_steals_nothing(void) {
 // candidate: a non-weapon stack must lose exactly one item, not half.
 static void steal_consumable_stack_setup(void) {
     clearArena();
-    removePackFood();
-    removePackItems(WEAPON, DART);
+    // Leave a single four-potion stack as the only steal candidate, so the
+    // random choice cannot pick an item from a variant's starting kit.
+    clearPack();
     givePlayerItem(POTION, POTION_LIFE, 0);
     givePlayerItem(POTION, POTION_LIFE, 0);
     givePlayerItem(POTION, POTION_LIFE, 0);
     givePlayerItem(POTION, POTION_LIFE, 0);
+    TEST_ASSERT_EQ(packUnitCount(POTION, POTION_LIFE), 4,
+                   "setup: the pack should start with four potions");
     applyStatusToPlayer(STATUS_STUCK, 100);
     monst = placeHostileMonster(MK_MONKEY, posOffset(getPlayerPos(), 1, 0));
     monsterAttacksPlayer(monst);
@@ -1154,7 +1176,7 @@ const testCase tests_combat[] = {
     { "BR82949_weakening_attack_weakens_player",weakening_setup,         wait_until_hurt,         player_was_weakened },
     { "BR61676_exploding_attacker_dies",        kamikaze_setup,          kamikaze_step,           bloat_was_destroyed },
     { "BR57747_killing_dragon_earns_feat",      dragonslayer_setup,      attack_once_step,        dragonslayer_earned },
-    { "BR86062_player_death_ends_game",         player_death_setup,          rest_once_step,          game_ended },
+    { "BR86062_player_death_ends_game",         player_death_setup,          br86062_wait_for_death_step, game_ended },
     { "BR29616_steal_takes_half_a_weapon_stack", steal_weapon_stack_setup,    NULL,                    weapon_stack_loses_half_and_monkey_flees },
     { "BR29616_confused_creature_steals_nothing", confused_monkey_steals_setup, NULL,                  confused_monkey_steals_nothing },
     { "BR29616_steal_takes_one_from_other_stack", steal_consumable_stack_setup, NULL,                   consumable_stack_loses_one },

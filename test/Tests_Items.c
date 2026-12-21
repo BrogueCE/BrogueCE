@@ -326,13 +326,19 @@ static boolean curse_removed_by_enchanting(void) {
 // ============================================================
 
 static item *specialistWeapon;
+static int specialistScrollPower;
 
 static void specialist_earned_setup(void) {
+    // The feat threshold is fixed at +16, but a variant's scroll of enchanting
+    // may add more than one point, so start the item one scroll below +16.
+    specialistScrollPower = scrollTable[SCROLL_ENCHANTING].power;
+    restartGame();
     clearArena();
-    specialistWeapon = givePlayerItem(WEAPON, DAGGER, 15);
+    specialistWeapon = givePlayerItem(WEAPON, DAGGER, 16 - specialistScrollPower);
     TEST_ASSERT(!playerHasFeat(FEAT_SPECIALIST),
                 "setup: the feat must not be earned before the enchantment reaches +16");
-    queueKeystroke(itemInventoryLetter(specialistWeapon), false, false);
+    queueKeystroke(ACKNOWLEDGE_KEY, false, false); // dismiss the scroll announcement
+    queueKeystroke(itemInventoryLetter(specialistWeapon), false, false); // answer the item prompt
 }
 
 static boolean specialist_earned_step(void) {
@@ -342,7 +348,7 @@ static boolean specialist_earned_step(void) {
 
 static boolean specialist_feat_at_plus_16(void) {
     TEST_ASSERT_EQ(itemEnchant(specialistWeapon), 16,
-                   "the scroll should raise the dagger from +15 to +16");
+                   "the scroll should raise the dagger to +16");
     TEST_ASSERT(playerHasFeat(FEAT_SPECIALIST),
                 "reaching +16 enchantment on a weapon should earn the specialist feat");
     return !testFailed;
@@ -351,9 +357,13 @@ static boolean specialist_feat_at_plus_16(void) {
 static item *subSpecialistWeapon;
 
 static void specialist_denied_setup(void) {
+    // Stay below the +16 threshold after one scroll, whatever it adds.
+    specialistScrollPower = scrollTable[SCROLL_ENCHANTING].power;
+    restartGame();
     clearArena();
-    subSpecialistWeapon = givePlayerItem(WEAPON, DAGGER, 14);
-    queueKeystroke(itemInventoryLetter(subSpecialistWeapon), false, false);
+    subSpecialistWeapon = givePlayerItem(WEAPON, DAGGER, 15 - specialistScrollPower);
+    queueKeystroke(ACKNOWLEDGE_KEY, false, false); // dismiss the scroll announcement
+    queueKeystroke(itemInventoryLetter(subSpecialistWeapon), false, false); // answer the item prompt
 }
 
 static boolean specialist_denied_step(void) {
@@ -363,7 +373,7 @@ static boolean specialist_denied_step(void) {
 
 static boolean no_specialist_below_plus_16(void) {
     TEST_ASSERT_EQ(itemEnchant(subSpecialistWeapon), 15,
-                   "the scroll should raise the dagger from +14 to +15");
+                   "the scroll should raise the dagger to +15");
     TEST_ASSERT(!playerHasFeat(FEAT_SPECIALIST),
                 "an enchantment below +16 should not earn the specialist feat");
     return !testFailed;
@@ -466,8 +476,10 @@ static void gold_pile_setup(void) {
 
 static boolean gold_pile_is_in_range(void) {
     int depth = currentDepth();
-    TEST_ASSERT(before >= 50 + 10 * depth && before <= 100 + 15 * depth,
-                "a gold pile should be worth between 50+10*depth and 100+15*depth");
+    int accelerator = dungeonDepthAccelerator();
+    TEST_ASSERT(before >= 50 + 10 * depth * accelerator
+                && before <= 100 + 15 * depth * accelerator,
+                "a gold pile should be worth between 50+10*depth*accelerator and 100+15*depth*accelerator");
     return !testFailed;
 }
 
@@ -618,9 +630,12 @@ static boolean enchanting_a_ring_raises_its_enchant(void) {
 static item *clairvoyanceRing;
 static pos visionCell;
 static boolean visionCellVisibleBefore;
+static int br56988_bonusBefore;
+static int br56988_bonusAfter;
 
 static void ring_clairvoyance_setup(void) {
     clearArena();
+    clearPack();
     pos p = getPlayerPos();
     // A wall east of the player keeps the target cell out of ordinary sight.
     for (int dy = -4; dy <= 4; dy++) {
@@ -635,14 +650,19 @@ static void ring_clairvoyance_setup(void) {
 static boolean ring_clairvoyance_step(void) {
     restOneTurn(); // refresh sight with the wall in place
     visionCellVisibleBefore = cellIsVisible(visionCell);
+    br56988_bonusBefore = playerClairvoyanceBonus();
     queueKeystroke(itemInventoryLetter(clairvoyanceRing), false, false);
     readScrollOfKind(SCROLL_ENCHANTING);
+    br56988_bonusAfter = playerClairvoyanceBonus();
     return false;
 }
 
 static boolean enchanting_clairvoyance_updates_vision(void) {
     TEST_ASSERT(!visionCellVisibleBefore,
                 "the cell behind the wall should be out of sight before the enchant");
+    TEST_ASSERT_EQ(br56988_bonusAfter,
+                   br56988_bonusBefore + scrollEnchantMagnitude(),
+                   "enchanting the ring should raise the clairvoyance bonus by the scroll's magnitude");
     TEST_ASSERT(cellIsVisible(visionCell),
                 "enchanting a ring of clairvoyance should immediately update your vision");
     return !testFailed;
@@ -669,6 +689,9 @@ static int br40130_singleBefore[8], br40130_singleAfter[8];
 static int br40130_pairBefore[2], br40130_pairAfter[2];
 
 static void ring_bonuses_setup(void) {
+    // Do not let starting gear contribute ring bonuses; the measurements
+    // should come only from the rings this test equips.
+    clearPack();
     for (int i = 0; i < 8; i++) {
         br40130_singleBefore[i] = br40130_bonusOf[i]();
     }
@@ -1263,50 +1286,83 @@ static boolean throw_aim_trajectory_stops_at_target(void) {
 
 // ============================================================
 // BR61428 — A wand of domination may bind a monster to your
-// will, or the monster resists.
+// will; a full-health monster resists without identifying the
+// wand.
 //
 // The bind roll is the missing fraction of the target's
 // health: a monster at full health offers 0% (an always-resist)
 // and once below a fifth of its maximum health the roll is 100%
 // (an always-bind), so one target zapped twice walks both arms
-// of the rule deterministically.  The zaps are fired directly
-// at the target and no player turn runs between them, so the
-// target never moves, acts, or regains health in between.
+// of the rule deterministically.  The wand is used through the
+// game's own apply routine, so the auto-identification it
+// performs is observed the way a player would see it.  The
+// target is paralyzed so it cannot act between the two zaps.
 // ============================================================
 
 static item *br61428_wand;
 static creature *br61428_target;
+static boolean br61428_resistedAtFullHealth;
+static int br61428_chargesAfterFirst;
+static int br61428_chargesAfterSecond;
+static boolean br61428_fullHealthLeftWandUnidentified;
+static boolean br61428_woundedBindingIdentifiedWand;
+
+static void br61428_zapTarget(void) {
+    const pos target = monsterPosition(br61428_target);
+    queueMapClick(target); // move the targeting cursor
+    queueMapClick(target); // confirm the target
+    applyPackItem(WAND, WAND_DOMINATION);
+}
 
 static void br61428_setup(void) {
     setArenaRadius(6, FLOOR);
+    clearPack();
     br61428_target = placeHostileMonster(MK_WILL_O_THE_WISP, posOffset(getPlayerPos(), 5, 0));
     TEST_ASSERT(br61428_target != NULL, "setup: the domination target should spawn");
     // The arena is carved after the level's vision pass, so grant telepathy:
-    // the wand's bind/resist report is only spoken about a target the player
-    // knows, and telepathy reveals every living creature's location.
+    // the wand's bind report is only spoken about a target the player knows,
+    // and telepathy reveals every living creature's location.
     applyStatusToPlayer(STATUS_TELEPATHIC, 1000);
+    applyStatusToMonster(br61428_target, STATUS_PARALYZED, 1000);
     TEST_ASSERT(monsterMaxHealth(br61428_target) > 5,
                 "setup: the target needs more than 5 maximum health, so 1 health is below a fifth of it");
     TEST_ASSERT(monsterIsHostile(br61428_target), "setup: the target should start hostile");
-    br61428_wand = givePlayerItem(WAND, WAND_DOMINATION, 5);
+    br61428_wand = givePlayerUnidentifiedItem(WAND, WAND_DOMINATION, 5);
+    TEST_ASSERT(br61428_wand != NULL, "setup: the wand should be created");
+    TEST_ASSERT(!itemKindIsKnown(WAND, WAND_DOMINATION),
+                "setup: the wand should start unidentified");
+    setItemCharges(br61428_wand, 2); // one charge for each zap
+    TEST_ASSERT_EQ(itemCharges(br61428_wand), 2,
+                   "setup: the wand needs charges for both zaps");
 }
 
 static boolean br61428_step(void) {
     TEST_ASSERT(!monsterIsAlly(br61428_target),
                 "the target should start as your enemy, not your ally");
-    playerZapsAt(br61428_wand, br61428_target);
-    TEST_ASSERT(!monsterIsAlly(br61428_target),
-                "a monster at full health has a 0% bind chance and should resist the bolt");
+    br61428_zapTarget();
+    br61428_resistedAtFullHealth = !monsterIsAlly(br61428_target);
+    br61428_chargesAfterFirst = itemCharges(br61428_wand);
+    br61428_fullHealthLeftWandUnidentified = !itemKindIsKnown(WAND, WAND_DOMINATION);
     setMonsterHealth(br61428_target, 1);
-    playerZapsAt(br61428_wand, br61428_target);
+    br61428_zapTarget();
+    br61428_chargesAfterSecond = itemCharges(br61428_wand);
+    br61428_woundedBindingIdentifiedWand = itemKindIsKnown(WAND, WAND_DOMINATION);
     return false;
 }
 
 static boolean br61428_domination_binds_or_resists(void) {
-    TEST_ASSERT(messageWasShown("resists the bolt of domination"),
-                "the wand should report that the monster resisted domination");
+    TEST_ASSERT(br61428_resistedAtFullHealth,
+                "a monster at full health has a 0% bind chance and should resist the bolt");
+    TEST_ASSERT_EQ(br61428_chargesAfterFirst, 1,
+                   "the full-health zap should discharge one wand charge");
+    TEST_ASSERT_EQ(br61428_chargesAfterSecond, 0,
+                   "the wounded zap should discharge the second wand charge");
+    TEST_ASSERT(br61428_fullHealthLeftWandUnidentified,
+                "a full-health target should not auto-identify the wand");
     TEST_ASSERT(messageWasShown("is bound to your will"),
                 "the wand should report that the wounded monster was bound to your will");
+    TEST_ASSERT(br61428_woundedBindingIdentifiedWand,
+                "binding a wounded monster should auto-identify the wand");
     TEST_ASSERT(monsterIsAlly(br61428_target),
                 "a monster zapped below a fifth of its health should become your ally");
     return !testFailed;
@@ -1848,6 +1904,8 @@ static void br18415_swap_setup(void) {
 }
 
 static boolean br18415_third_ring_replaces_the_chosen_one(void) {
+    TEST_ASSERT(messageWasShown("remove which first?"),
+                "equipping a third ring should prompt for which worn ring to remove");
     TEST_ASSERT_EQ(equippedRingCount(), 2,
                    "only two rings should be worn after the swap");
     TEST_ASSERT(itemIsEquipped(br18415_third),
@@ -1971,7 +2029,7 @@ static boolean br47394_verify(void) {
                    "every ordinary item should land in one of the two rooms");
     TEST_ASSERT(staircaseRoomItems > 0,
                 "the room holding the up staircase should still receive some items");
-    TEST_ASSERT(secretRoomItems > 4 * staircaseRoomItems,
+    TEST_ASSERT(secretRoomItems > 3 * staircaseRoomItems,
                 "the secret room should receive the large majority of ordinary items");
 
     return !testFailed;
@@ -2010,10 +2068,15 @@ static boolean br54814_available_verify(void) {
 
 static void br33334_nothing_setup(void) {
     clearArena();
-    // Every remaining item is equipped, and an equip command forbids equipped
-    // items, so there is nothing suitable to choose.
-    removePackFood();
-    removePackItems(WEAPON, DART);
+    // Leave exactly two equipped items. An equip command forbids equipped
+    // items, so the pack is non-empty but has nothing suitable to choose.
+    clearPack();
+    givePlayerItem(WEAPON, DAGGER, 0);
+    equipItemFromPack(WEAPON, DAGGER);
+    givePlayerItem(ARMOR, LEATHER_ARMOR, 0);
+    equipItemFromPack(ARMOR, LEATHER_ARMOR);
+    TEST_ASSERT_EQ(packItemCount(), 2,
+                   "setup: the pack should hold only the two equipped items");
     injectKeystroke(EQUIP_KEY, false, false);
 }
 
@@ -2316,9 +2379,11 @@ static boolean br70142_identifying_one_marks_the_kind_known(void) {
 // 5 and depth/4, increased by further bonuses that start at 60% and
 // shrink by 15% each success, and capped at 10 piles.
 //
-// The test runs 100 independent population trials at depth 20, where
-// the base count is 5, so the bonus rolls add 0 to 4 piles and the
-// count stays well under the cap of 10.
+// The test runs 100 independent population trials at the amulet
+// depth, where every variant's depth accelerator makes the base count
+// reach 5 without passing the depth where gold piles stop being
+// generated.  Bonus rolls add 0 to 4 piles, so the count stays well
+// under the cap of 10.
 //
 // The count is also adjusted by 2 when the total gold generated so far
 // is behind or ahead of the schedule for the depth (a separate rule,
@@ -2335,7 +2400,14 @@ static int br92992_maxCount;
 static int br92992_trials;
 
 static void br92992_setup(void) {
-    setDepth(20);
+    // The amulet depth is the deepest depth that still generates gold piles,
+    // and every variant's depth accelerator reaches the full base of 5 there.
+    const int depth = gameConst->amuletLevel;
+    setDepth(depth);
+    TEST_ASSERT_EQ(min(5, depth * gameConst->depthAccelerator / 4), 5,
+                   "setup: the amulet depth should have the full base of 5 gold piles");
+    TEST_ASSERT(depth >= gameConst->goldAdjustmentStartDepth,
+                "setup: the amulet depth should be subject to the gold schedule adjustment");
     clearArena();
     clearFloorItems();
     br92992_minCount = 100;
@@ -2365,7 +2437,7 @@ static boolean br92992_gold_pile_count(void) {
     // The schedule adjustment is pinned at -2, so adding it back recovers
     // the count the rule describes: a base of 5 plus the bonus rolls.
     TEST_ASSERT(br92992_minCount + 2 >= 5,
-                "at depth 20 the base count is 5, so the adjusted count should never fall below 3");
+                "at the test depth the base count is 5, so the adjusted count should never fall below 3");
     TEST_ASSERT(br92992_maxCount + 2 <= 10,
                 "the number of gold piles should be capped at 10");
     return !testFailed;

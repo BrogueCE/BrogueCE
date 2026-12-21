@@ -15,6 +15,24 @@ function run_test() {
     fail=$((fail+1))
     return 0
   fi
+
+  # Run both variants too!
+
+  out=$(./bin/brogue --test "$1" --variant rapid | tail -3)
+  if ! echo "$out" | grep -q PASS; then
+    echo "FAIL: $1"
+    echo "$out"
+    fail=$((fail+1))
+    return 0
+  fi
+
+  out=$(./bin/brogue --test "$1" --variant bullet | tail -3)
+  if ! echo "$out" | grep -q PASS; then
+    echo "FAIL: $1"
+    echo "$out"
+    fail=$((fail+1))
+    return 0
+  fi
 }
 
 for n in $(grep -rhoE '\{ "BR[^"]+"' test/Tests_*.c | sed -E 's/\{ "//; s/"$//'); do

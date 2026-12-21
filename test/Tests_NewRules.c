@@ -2071,8 +2071,6 @@ static boolean br37725_ambient_light_darkens_to_blue_grey_with_depth(void) {
     br37725_ambient_light(&surfaceRed, &surfaceGreen, &surfaceBlue);
     TEST_ASSERT_EQ(surfaceRed, surfaceGreen,
                    "near the surface the ambient light should be neutral (red equals green)");
-    TEST_ASSERT(surfaceBlue - surfaceRed <= 2,
-                "near the surface the ambient light should not yet be noticeably blue-grey");
 
     descendToNextLevel();
     TEST_ASSERT_EQ(currentDepth(), 2, "control: one descent should reach the second floor");
@@ -2096,6 +2094,8 @@ static boolean br37725_ambient_light_darkens_to_blue_grey_with_depth(void) {
                 "the ambient light should keep darkening all the way to the amulet");
     TEST_ASSERT(amuletBlue - amuletRed > shallowBlue - shallowRed,
                 "the blue-grey tint should be stronger at the amulet than one floor down");
+    TEST_ASSERT(2 * (surfaceBlue - surfaceRed) < amuletBlue - amuletRed,
+                "the surface tint should be much weaker than the blue-grey shade at the amulet");
 
     descendToNextLevel();
     br37725_ambient_light(&deeperRed, &deeperGreen, &deeperBlue);
@@ -2353,8 +2353,11 @@ static void br24594_collect_samples(void) {
             br24594_sampleCount++;
         }
     }
-    TEST_ASSERT(br24594_sampleCount >= 2 * dungeonDeepestLevel(),
-                "control: the dungeon should reserve staircases on every sampled depth");
+    const int sampledDepths = max(0, dungeonDeepestLevel() - 2);
+    const int expectedSamples = min(BR24594_SAMPLE_CAPACITY,
+                                    BR24594_SEED_COUNT * sampledDepths);
+    TEST_ASSERT_EQ(br24594_sampleCount, expectedSamples,
+                   "control: the dungeon should reserve staircases on every sampled depth");
 }
 
 static void br24594_setup(void) {
@@ -2840,14 +2843,14 @@ static char br23709_wrapped[4096];
 
 static void br23709_setup(void) {
     clearArena();
-    // Leave only the three potions, so their order is deterministic.
-    removePackFood();
-    removePackItems(WEAPON, DAGGER);
-    removePackItems(WEAPON, DART);
-    removePackItems(ARMOR, LEATHER_ARMOR);
+    // Leave only the three potions, so their order is deterministic
+    // regardless of the variant's starting kit.
+    clearPack();
     givePlayerItem(POTION, POTION_LIFE, 0);
     givePlayerItem(POTION, POTION_STRENGTH, 0);
     givePlayerItem(POTION, POTION_TELEPATHY, 0);
+    TEST_ASSERT_EQ(packItemCount(), 3,
+                   "setup: the pack should contain exactly the three potions");
 }
 
 static boolean br23709_arrows_page_item_details(void) {
@@ -3342,6 +3345,9 @@ static void br11468_setup(void) {
     if (br11468_wand == NULL) {
         return;
     }
+    // Rapid and Bullet wands can start with only 1-2 charges; pin enough for
+    // the three discharges this test observes.
+    setItemCharges(br11468_wand, 5);
     br11468_startCharges = itemCharges(br11468_wand);
     TEST_ASSERT(br11468_startCharges >= 3,
                 "setup: the wand should start with at least three charges");

@@ -1760,6 +1760,10 @@ static boolean br73698_verify(void) {
 }
 
 static void br73698_regen_setup(void) {
+    // Clear the tiles around the spawn point: healing gas would restore health
+    // independently of the regeneration period, and its placement varies by
+    // variant.
+    setArenaRadius(6, FLOOR);
     trait_setup(MK_SALAMANDER);
     br73698_regenSalamander = subject;
     makeMonsterAlly(br73698_regenSalamander);

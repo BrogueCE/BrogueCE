@@ -614,8 +614,8 @@ Nutrition drops by 1 each turn.
   [Time.c:1983-1987](https://github.com/BrogueCE/BrogueCE/blob/66231522a04d5fc71f91e338582e295b1c680ab7/src/brogue/Time.c#L1983-L1987)
 ----
 BR32966
-Nutrition does not drain while you are paralyzed.
-  [Time.c:1981-1982](https://github.com/BrogueCE/BrogueCE/blob/66231522a04d5fc71f91e338582e295b1c680ab7/src/brogue/Time.c#L1981-L1982)
+While you are paralyzed, nutrition still drains, but only on a 20% chance per periodic update.
+  [Time.c:2013-2018](https://github.com/BrogueCE/BrogueCE/blob/66231522a04d5fc71f91e338582e295b1c680ab7/src/brogue/Time.c#L2013-L2018)
 ----
 BR32984
 Carrying the Amulet of Yendor slows the nutrition drain to one turn in five.

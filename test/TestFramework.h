@@ -54,6 +54,9 @@ pos posOffset(pos origin, int dx, int dy);
 void injectKeystroke(int key, boolean shift, boolean control);
 void injectMouseClick(pos loc, boolean rightClick, boolean control, boolean shift);
 
+// The square the travel command is currently targeting, or INVALID_POS when
+// no target has been chosen.
+pos travelCursorTarget(void);
 // Whether the keyboard cursor is currently turned on (Return/Enter toggles it
 // on; movement, space or escape turns it off again).
 boolean isKeyboardCursorActive(void);
@@ -107,6 +110,15 @@ unsigned long long dungeonSeed(void);
 // Framework internal: pop the next queued keystroke.  Returns false if none is
 // pending.  Used by the engine's input loop while in test mode.
 boolean testNextInputEvent(rogueEvent *evt);
+
+// Route input through the queued keystrokes even outside GAME_MODE_TEST, so a
+// test can run normal-mode code that would otherwise wait on a real console.
+void enableNormalModeQueuedInput(void);
+void disableNormalModeQueuedInput(void);
+boolean normalModeQueuedInputEnabled(void);
+
+void enableTestingMode(void);
+void disableTestingMode(void);
 
 // ---------------------------------------------
 // Messages
@@ -417,6 +429,14 @@ boolean cellIsVaultInterior(pos loc);
 boolean cellIsHallway(pos loc);
 // Whether the tile's liquid layer holds a liquid (water, lava, and so on).
 boolean cellHasLiquid(pos loc);
+// Run the engine's vault-interior preparation pass over `interior` with the
+// given blueprint flags, so a test can observe a purge without generating a
+// level that happens to draw such a vault.
+void prepareInteriorForTesting(char interior[DCOLS][DROWS], short originX,
+                               short originY, unsigned long flags);
+// Run the engine's pre-carve level wipe: fill every tile with granite and
+// clear all liquid, gas, surface, machine and remembered state.
+void clearLevelForTesting(void);
 // Whether the lighting pass last marked the tile as being in shadow.  Every
 // tile starts each lighting recomputation in shadow; lights that dispel
 // shadows clear the flag from the tiles they reach (and from their own
@@ -500,6 +520,18 @@ void removePackItems(short category, short kind);
 void clearPack(void);
 
 // Numeric status details, for rules about exact counters and amounts.
+// The fixed magnitude a potion applies, from the variant's potion table.
+int potionEffectMagnitude(short kind);
+
+// The variant's depth accelerator, used by depth-scaled item magnitudes.
+int dungeonDepthAccelerator(void);
+
+// The depth of the amulet floor in this variant.
+int dungeonAmuletDepth(void);
+
+// How many enchantment points a scroll of enchanting grants in this variant.
+int scrollEnchantMagnitude(void);
+
 int playerStatusTurns(enum statusEffects status);
 int playerWeaknessAmount(void);
 int playerPoisonConcentration(void);
@@ -574,6 +606,9 @@ boolean monsterIsTrackingPlayer(const creature *monst);
 // monster heading for a remembered location.  False when the monster is not
 // wandering or has no destination.
 boolean monsterWanderDestinationIsNearestTo(const creature *monst, pos destination);
+// Whether the waypoint system can route a wandering monster from `from`
+// toward `destination` using the waypoint nearest that destination.
+boolean wanderRouteExists(const creature *monst, pos from, pos destination);
 boolean monsterIsFleeing(const creature *monst);
 int monsterHealth(const creature *monst);
 void setMonsterHealth(creature *monst, int hp);
@@ -811,6 +846,8 @@ int itemQuantity(const item *theItem);
 int itemCharges(const item *theItem);
 // Overwrite how many charges (uses) a staff or wand has left.
 void setItemCharges(item *theItem, int charges);
+// Set a stack's unit count.
+void setItemQuantity(item *theItem, int quantity);
 int itemEnchant(const item *theItem);
 char itemInventoryLetter(const item *theItem);
 short itemKind(const item *theItem);

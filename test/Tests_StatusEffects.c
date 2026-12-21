@@ -747,17 +747,26 @@ static boolean nutrition_decreased(void) {
 }
 
 // ============================================================
-// BR24204 — a paralyzed player expends no nutrition
+// BR24204 — a paralyzed player still expends nutrition, at a 20% rate
+//
+// The new version rolls the 20% chance on each periodic update while
+// paralyzed instead of skipping the drain entirely.  Seeding the RNG and
+// keeping the player paralyzed for the whole window make the run
+// reproducible; an every-turn drain would leave 900, so the lower bound
+// separates the 20% rate from a full drain.
 // ============================================================
 
-static void paralyzed_no_nutrition_setup(void) {
-    applyStatusToPlayer(STATUS_PARALYZED, 50);
+static void paralyzed_nutrition_setup(void) {
+    seedRandomGenerator(1);
+    applyStatusToPlayer(STATUS_PARALYZED, 1000);
     setPlayerNutrition(1000);
 }
 
-static boolean nutrition_unchanged(void) {
-    TEST_ASSERT_EQ(playerNutrition(), 1000,
-                   "a paralyzed player should not expend nutrition");
+static boolean nutrition_drained_while_paralyzed(void) {
+    TEST_ASSERT(playerNutrition() < 1000,
+                   "a paralyzed player should still expend nutrition");
+    TEST_ASSERT(playerNutrition() > 900,
+                   "a paralyzed player should expend nutrition at only a 20% rate, not every turn");
     return !testFailed;
 }
 
@@ -1361,11 +1370,15 @@ static boolean br25391_step(void) {
 }
 
 static boolean br25391_fire_immunity_counter_set(void) {
-    TEST_ASSERT_EQ(br25391_charmHigh, 18,
+    // Using a charm ends a turn, costing the freshly set counter one tick.
+    TEST_ASSERT_EQ(br25391_charmHigh,
+                   charmEffectDuration(CHARM_FIRE_IMMUNITY, 3) - 1,
                    "a +3 charm of fire immunity should set the counter to its scaled duration");
-    TEST_ASSERT_EQ(br25391_charmLow, 11,
+    TEST_ASSERT_EQ(br25391_charmLow,
+                   charmEffectDuration(CHARM_FIRE_IMMUNITY, 1) - 1,
                    "a +1 charm of fire immunity should set a shorter scaled duration");
-    TEST_ASSERT_EQ(br25391_potionTurns, 150,
+    TEST_ASSERT_EQ(br25391_potionTurns,
+                   potionEffectMagnitude(POTION_FIRE_IMMUNITY),
                    "a potion of fire immunity should set the counter to its rolled duration");
     return !testFailed;
 }
@@ -1944,7 +1957,7 @@ const testCase tests_status_effects[] = {
 
     { "BR25686_nutrition_starts_full",          NULL,                           NULL, nutrition_is_full },
     { "BR49432_nutrition_decrements",           nutrition_decreases_setup,      rest_one_turn_step, nutrition_decreased },
-    { "BR24204_no_nutrition_while_paralyzed",   paralyzed_no_nutrition_setup,   wait_10_turns_step, nutrition_unchanged },
+    { "BR24204_nutrition_drains_while_paralyzed", paralyzed_nutrition_setup,     wait_100_turns_step, nutrition_drained_while_paralyzed },
     { "BR80877_starvation_costs_health",        starvation_setup,               rest_one_turn_step, starved_one_point },
     { "BR32368_hunger_threshold_warning",       hunger_warning_setup,           rest_one_turn_step, hunger_warning_shown },
 

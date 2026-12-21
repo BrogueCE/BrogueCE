@@ -429,6 +429,8 @@ static void plate_depress_setup(void) {
     clearArena();
     platePos = posOffset(player.loc, 1, 0);
     setTerrain(platePos, MACHINE_PRESSURE_PLATE);
+    TEST_ASSERT(terrainAt(platePos) == MACHINE_PRESSURE_PLATE,
+                "setup: the pressure plate should start armed");
 }
 
 static boolean plate_depress_step(void) {
@@ -437,7 +439,13 @@ static boolean plate_depress_step(void) {
 }
 
 static boolean plate_is_depressed(void) {
-    TEST_ASSERT(isTrapTriggered(platePos), "the pressure plate should be depressed");
+    TEST_ASSERT_POS_EQ(player.loc, platePos,
+                       "stepping right should put the player on the pressure plate");
+    // Some variants promote the plate to its used form and clear the
+    // depressed flag in the same turn; both states mean it was depressed.
+    TEST_ASSERT(isTrapTriggered(platePos)
+                || terrainAt(platePos) == MACHINE_PRESSURE_PLATE_USED,
+                "the pressure plate should be depressed");
     return !testFailed;
 }
 
@@ -481,8 +489,10 @@ static boolean rest_a_few_turns_step(void) {
     return false;
 }
 
-static boolean player_was_killed(void) {
+static boolean lava_death_verify(void) {
     TEST_ASSERT(rogue.gameHasEnded || isPlayerDead(), "standing in lava should be fatal");
+    TEST_ASSERT(playerDeathWasAttributedTo("Killed by lava"),
+                "the death should be attributed to the lava");
     return !testFailed;
 }
 
@@ -1017,14 +1027,16 @@ static boolean nearby_square_marked_trap_free(void) {
 
 static pos exploreStart;
 static pos trapFreeRoute[4];
-static pos unfamiliarRoute[2];
+static pos unfamiliarRoute[3];
 static pos exploreGoal;
 
 static void trap_free_explore_setup(void) {
     // The exploration penalty for unfamiliar squares rises with depth: at
-    // depth 15 an explored-but-unfamiliar square costs 30 to explore
-    // (10 + (15 - 5) * 2), while a square known to be trap-free costs a flat 10.
-    setDepth(15);
+    // depth 10 an explored-but-unfamiliar square costs 20 to explore
+    // (10 + (10 - 5) * 2), while a square known to be trap-free costs a flat 10.
+    // Depth 10 is valid in Brogue and Rapid; Bullet tops out at 5 but the
+    // pathing cost only reads the number, and depth 10 is safe there too.
+    setDepth(10);
 
     // Rebuild the level as solid granite so that the only walkable ground is
     // the experiment itself.  This also clears every floor item's cell flag,
@@ -1043,26 +1055,32 @@ static void trap_free_explore_setup(void) {
     exploreStart = getPlayerPos();
 
     // Two corridors lead from the player to a single unexplored goal square:
-    //   route A (west, south, east): four squares; the player walks each one
-    //     before exploring, which marks them known to be trap-free (4 x 10 = 40).
-    //   route B (east, south): two squares never stood on (2 x 30 = 60).
-    // The granite square directly south of the start keeps the goal out of
-    // sight from the start and from the first two squares of route A.
-    trapFreeRoute[0] = posOffset(exploreStart, -1,  0);
-    trapFreeRoute[1] = posOffset(exploreStart, -1,  1);
-    trapFreeRoute[2] = posOffset(exploreStart, -1,  2);
-    trapFreeRoute[3] = posOffset(exploreStart,  0,  2);
+    //   route A (down, then east four times): four squares; the player walks
+    //     each one before exploring, marking them known to be trap-free
+    //     (4 x 10 = 40).
+    //   route B (east three times): three squares never stood on
+    //     (3 x 20 = 60 at this depth).
+    // Route A reaches the goal diagonally, so the floor square beside the
+    // goal keeps that diagonal open.  If trap-free squares were priced like
+    // unfamiliar ones (20 here), route A would cost 80 and route B 60, so
+    // the choice distinguishes the flat 10.
+    trapFreeRoute[0] = posOffset(exploreStart,  0,  1);
+    trapFreeRoute[1] = posOffset(exploreStart,  1,  1);
+    trapFreeRoute[2] = posOffset(exploreStart,  2,  1);
+    trapFreeRoute[3] = posOffset(exploreStart,  3,  1);
     unfamiliarRoute[0] = posOffset(exploreStart,  1,  0);
-    unfamiliarRoute[1] = posOffset(exploreStart,  1,  1);
-    exploreGoal = posOffset(exploreStart, 1, 2);
+    unfamiliarRoute[1] = posOffset(exploreStart,  2,  0);
+    unfamiliarRoute[2] = posOffset(exploreStart,  3,  0);
+    exploreGoal = posOffset(exploreStart, 4, 0);
 
     setTerrain(exploreStart, FLOOR);
     for (int i = 0; i < 4; i++) {
         setTerrain(trapFreeRoute[i], FLOOR);
     }
-    for (int i = 0; i < 2; i++) {
+    for (int i = 0; i < 3; i++) {
         setTerrain(unfamiliarRoute[i], FLOOR);
     }
+    setTerrain(posOffset(exploreStart, 4, 1), FLOOR);
     setTerrain(exploreGoal, FLOOR);
 
     // Everything except the goal square is known, so the goal is the only
@@ -1079,14 +1097,14 @@ static void trap_free_explore_setup(void) {
 
     // Standing on a square marks it known to be trap-free; walk only route A,
     // then retrace back to the start so the player begins where both routes do.
-    moveLeft();   // start -> A[0]
-    moveDown();   // A[0] -> A[1]
-    moveDown();   // A[1] -> A[2]
+    moveDown();   // start -> A[0]
+    moveRight();  // A[0] -> A[1]
+    moveRight();  // A[1] -> A[2]
     moveRight();  // A[2] -> A[3]
     moveLeft();   // A[3] -> A[2]
-    moveUp();     // A[2] -> A[1]
-    moveUp();     // A[1] -> A[0]
-    moveRight();  // A[0] -> start
+    moveLeft();   // A[2] -> A[1]
+    moveLeft();   // A[1] -> A[0]
+    moveUp();     // A[0] -> start
 
     // The walk may have brought the goal into view; it must be unexplored
     // when the exploration starts.
@@ -1100,7 +1118,7 @@ static boolean trap_free_explore_step(void) {
         TEST_ASSERT(cellIsKnownTrapFree(trapFreeRoute[i]),
                     "setup: a walked square should be known to be trap-free");
     }
-    for (int i = 0; i < 2; i++) {
+    for (int i = 0; i < 3; i++) {
         TEST_ASSERT(!cellIsKnownTrapFree(unfamiliarRoute[i]),
                     "setup: an un-walked square should not be known to be trap-free");
     }
@@ -1122,7 +1140,7 @@ static boolean trap_free_route_was_taken(void) {
         }
     }
     TEST_ASSERT(onTrapFreeRoute,
-                "auto-explore should prefer the corridor of trap-free squares (flat 10 each) over the equally useful but unfamiliar corridor (30 each at this depth)");
+                "auto-explore should prefer the corridor of trap-free squares (flat 10 each) over the equally useful but unfamiliar corridor (20 each at this depth)");
     return !testFailed;
 }
 
@@ -2481,10 +2499,9 @@ static boolean br70260_monster_falls_damaged_to_level_below(void) {
     descendToNextLevel();
     TEST_ASSERT_EQ(currentDepth(), 2, "the player should now be on depth 2");
 
-    creature *below = findMonster(MK_OGRE);
-    TEST_ASSERT(below != NULL,
-                "the fallen monster should reappear on the level below");
-    TEST_ASSERT_EQ(monsterHealth(below), healthAfterFall,
+    TEST_ASSERT_EQ(monsterDepth(br70260_subject), currentDepth(),
+                   "the same fallen monster should reappear on the level below");
+    TEST_ASSERT_EQ(monsterHealth(br70260_subject), healthAfterFall,
                    "the monster below should be the one that fell, still damaged");
     return !testFailed;
 }
@@ -2499,6 +2516,7 @@ static boolean br70260_monster_falls_damaged_to_level_below(void) {
 
 static pos br17834_startPos;
 static pos br17834_targetPos;
+static pos br17834_cursorBefore;
 
 static void br17834_own_square_setup(void) {
     clearArena();
@@ -2507,6 +2525,7 @@ static void br17834_own_square_setup(void) {
     // own square.
     placeDownStairs(br17834_startPos);
     setPlayerPos(br17834_startPos);
+    br17834_cursorBefore = travelCursorTarget();
 }
 
 static boolean br17834_own_square_step(void) {
@@ -2517,6 +2536,8 @@ static boolean br17834_own_square_step(void) {
 static boolean br17834_own_square_reports_already_there(void) {
     TEST_ASSERT(messageWasShown("you are already there."),
                 "choosing your own square should report that you are already there");
+    TEST_ASSERT_POS_EQ(travelCursorTarget(), br17834_cursorBefore,
+                       "choosing your own square should not become a cursor target");
     TEST_ASSERT_POS_EQ(getPlayerPos(), br17834_startPos,
                        "choosing your own square should not move the player");
     return !testFailed;
@@ -2535,6 +2556,8 @@ static boolean br17834_explored_step(void) {
     // without moving; the second accepts that target and travel steps onto
     // the staircase, descending.
     injectKeystroke(DESCEND_KEY, false, false);
+    TEST_ASSERT_POS_EQ(travelCursorTarget(), br17834_targetPos,
+                       "the first command should set the explored square as the cursor target");
     TEST_ASSERT_POS_EQ(getPlayerPos(), br17834_startPos,
                        "the first command should move the cursor, not the player");
     TEST_ASSERT_EQ(currentDepth(), 1,
@@ -2551,11 +2574,14 @@ static boolean br17834_explored_target_is_travelled_to(void) {
     return !testFailed;
 }
 
+static pos br17834_unexploredCursorBefore;
+
 static void br17834_unexplored_setup(void) {
     clearArena();
     br17834_startPos = getPlayerPos();
     br17834_targetPos = posOffset(br17834_startPos, 2, 0);
     placeDownStairs(br17834_targetPos);
+    br17834_unexploredCursorBefore = travelCursorTarget();
     clearMessages();
 }
 
@@ -2567,6 +2593,8 @@ static boolean br17834_unexplored_step(void) {
 static boolean br17834_unexplored_reports_failure(void) {
     TEST_ASSERT(messageWasShown("I see no way down."),
                 "choosing an unexplored square should print the failure message");
+    TEST_ASSERT_POS_EQ(travelCursorTarget(), br17834_unexploredCursorBefore,
+                       "an unexplored square should not become a cursor target");
     TEST_ASSERT_POS_EQ(getPlayerPos(), br17834_startPos,
                        "choosing an unexplored square should not move the player");
     return !testFailed;
@@ -2712,9 +2740,15 @@ static boolean br28134_burning_verify(void) {
 
 static void br28134_burn_death_setup(void) {
     clearArena();
+    // Death tests must not inherit starting gear that could grant fire
+    // immunity and prevent the flames from killing the player.
+    clearPack();
+    TEST_ASSERT_EQ(playerStatusTurns(STATUS_IMMUNE_TO_FIRE), 0,
+                   "setup: the player should not start immune to fire");
     setPlayerHealth(1);
     // Long enough that the flames cannot burn out before the damage kills.
     applyStatusToPlayer(STATUS_BURNING, 100);
+    TEST_ASSERT(isPlayerBurning(), "setup: the player should be burning");
 }
 
 static boolean br28134_burn_death_step(void) {
@@ -2919,6 +2953,8 @@ static pos br38077_startPos;
 
 static void br38077_setup(void) {
     clearArena();
+    clearPack();
+    // The sealed exit only exists on the top level.
     setDepth(1);
     br38077_depthBefore = currentDepth();
     br38077_startPos = getPlayerPos();
@@ -3211,7 +3247,7 @@ const testCase tests_movement[] = {
     { "BR34157_passable_discovery_counts",           br34157_setup,      br34157_step,             br34157_verify },
     { "BR39970_pressure_plate_depresses",      plate_depress_setup,    plate_depress_step,       plate_is_depressed },
     { "BR22348_pressure_plate_resets",         plate_depress_setup,    plate_reset_step,         plate_reset },
-    { "BR24837_lava_kills",                    lava_kills_setup,       rest_a_few_turns_step,    player_was_killed },
+    { "BR24837_lava_kills",                    lava_kills_setup,       rest_a_few_turns_step,    lava_death_verify },
     { "BR51947_deep_water_submerges",          deep_water_setup,       deep_water_step,          player_is_submerged },
     { "BR91575_web_traps_creature",            web_setup,              web_step,                 player_is_webbed },
     { "BR24700_web_struggle_broken_on_final_move", web_struggle_setup,   web_struggle_step,        player_frees_self_from_web },

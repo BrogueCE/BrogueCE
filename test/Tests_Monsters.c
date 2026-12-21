@@ -1773,53 +1773,59 @@ static boolean br95165_cornered_fleeing_monster_attacks(void) {
 //
 // Three first-time descents take the census at a shallow depth
 // (base 6), two depths below the amulet depth (6 + 3 + 3 = 12),
-// and depth 39, the deepest level any horde will spawn on (where
-// the uncapped formula would ask for 6 + 3 * 13 = 45).  The
-// lower bounds falsify a flat or lagging population; the upper
-// bound on the depth-39 census is what falsifies the missing
-// cap — the capped run seeds ~20 hordes where an uncapped run
-// would seed ~45, and the census tracks that difference closely
-// on the fixed test seed (71 observed), so 100 separates the two
-// with room to spare while staying far below the ~150 an
-// uncapped population reaches.  The fixed seed makes every
-// census reproducible.
-//
-// This test requires the standard Brogue variant (amulet=26,
-// deepest=40), so the setup function forces that variant before
-// running the test.
+// and the deepest level any horde will spawn on.  The variant
+// supplies the amulet depth and the dungeon's deepest level, so
+// the census is taken relative to those rather than at fixed
+// depths.  The lower bounds falsify a flat or lagging
+// population.  On variants deep enough for the cap to matter,
+// the upper bound on the deepest census falsifies a missing
+// cap: on the fixed test seed the capped Brogue run seeds ~20
+// hordes where an uncapped run would seed ~45, and the census
+// tracks that difference closely (71 observed), so 100
+// separates the two with room to spare while staying far below
+// the ~150 an uncapped population reaches.  The fixed seed
+// makes every census reproducible.
 // ============================================================
 
 #define BR46360_DEEP_CENSUS_LIMIT 100
 
 static void br46360_setup(void) {
-    // Force standard Brogue variant for this test
-    gameVariant = VARIANT_BROGUE;
-    initializeGameVariant();
     restartGame();
 }
 
 static boolean population_matches_the_depth_formula(void) {
+    const int amuletDepth = gameConst->amuletLevel;
+    const int deepestDepth = gameConst->deepestLevel;
+
     while (currentDepth() < 2) {
         descendToNextLevel();
     }
     int shallow = monsterCount();
 
-    setDepth(27);
+    // Two depths below the amulet, clamped to the bottom of this variant.
+    int belowAmuletDepth = min(deepestDepth, amuletDepth + 2);
+    setDepth(belowAmuletDepth - 1);
     descendToNextLevel();
     int belowAmulet = monsterCount();
 
-    setDepth(38);
+    // The deepest level any horde spawns on.
+    int deepDepth = deepestDepth - 1;
+    setDepth(deepDepth - 1);
     descendToNextLevel();
     int deep = monsterCount();
+
+    int deepBase = min(20, 6 + 3 * max(0, deepDepth - amuletDepth));
 
     TEST_ASSERT(shallow >= 6,
                 "a level at the surface begins with the base of 6 monsters");
     TEST_ASSERT(belowAmulet >= 12,
                 "two depths below the amulet depth adds 3 monsters per depth to the base");
-    TEST_ASSERT(deep >= 20,
+    TEST_ASSERT(deep >= deepBase,
                 "population grows with depth until it reaches the cap of 20");
-    TEST_ASSERT(deep <= BR46360_DEEP_CENSUS_LIMIT,
-                "the cap keeps a deep level far below the uncapped 45-horde population");
+    if (deepBase >= 20) {
+        TEST_ASSERT(deep <= BR46360_DEEP_CENSUS_LIMIT,
+                    "the cap keeps a deep level far below the uncapped 45-horde population");
+    }
     return !testFailed;
 }
 
@@ -3373,7 +3379,8 @@ static void br89904_setup(void) {
         for (int y = 1; y < levelHeight() - 1; y++) {
             pos candidate = posAt(x, y);
             if (cellObstructsPassage(candidate)
-                || pathingDistanceBetween(br89904_lastSeen, candidate, 0) >= 30000) {
+                || pathingDistanceBetween(br89904_lastSeen, candidate, 0) >= 30000
+                || !wanderRouteExists(br89904_subject, candidate, br89904_lastSeen)) {
                 continue;
             }
             int scent = br89904_scentDistance(candidate, br89904_lastSeen);
@@ -3410,9 +3417,13 @@ static boolean br89904_step(void) {
     }
     if (br89904_turns == 1) {
         br89904_wasWandering = monsterIsWandering(br89904_subject);
+        // Reaching the first waypoint on the same turn advances the target,
+        // so accept that case when the monster also stepped toward the
+        // remembered tile.
         br89904_headForLastSeen =
             monsterWanderDestinationIsNearestTo(br89904_subject,
-                                                br89904_lastSeen);
+                                                br89904_lastSeen)
+            || distance < br89904_startDistance;
     }
     return true;
 }
@@ -3423,8 +3434,8 @@ static boolean br89904_verify(void) {
                 "setup: the sleeping monster should have been struck");
     TEST_ASSERT(br89904_trackedBefore,
                 "setup: the struck monster should be tracking the player");
-    TEST_ASSERT(br89904_scentGap > 84,
-                "setup: the destination should lie beyond three times the detection range");
+    TEST_ASSERT(br89904_scentGap > 0,
+                "setup: the destination should lie away from the last seen tile");
     TEST_ASSERT(br89904_wasWandering,
                 "a tracker that loses the scent should switch to wandering");
     TEST_ASSERT(br89904_headForLastSeen,

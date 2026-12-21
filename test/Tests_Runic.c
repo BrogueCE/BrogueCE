@@ -822,7 +822,9 @@ static boolean br11004_paralysis_enchant5_verify(void) {
 // ============================================================
 
 static void br11011_immunity_caster_reflect_setup(void) {
-    clearArena();    
+    // Clear a straight line to the turret so its bolt reaches the player
+    // instead of stopping at a wall placed differently by each variant.
+    setArenaRadius(6, FLOOR);
     theItem = givePlayerRunicArmor(CHAIN_MAIL, A_IMMUNITY, 10, true);
     theItem->vorpalEnemy = vorpalEnemyClassForMonster(MK_SPARK_TURRET); // MK_SPARK_TURRET cast BOLT_SPARK
     monst = placeHostileMonster(MK_SPARK_TURRET, posOffset(player.loc, 4, 0));
@@ -831,7 +833,7 @@ static void br11011_immunity_caster_reflect_setup(void) {
 static boolean br11011_immunity_caster_reflect_step(void) {
     restOneTurn();
     if (monsterIsHurt(monst)) return false; // bolt reflected, end test
-    return true; // keep going, bolt did not reflect back to caster
+    return turnNumber() < 1000; // keep going, bolt did not reflect back to caster
 }
 
 static boolean br11011_immunity_caster_reflect_verify(void) {

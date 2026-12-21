@@ -273,8 +273,8 @@ A paralyzed creature takes no action on its turn.
 [Monsters.c:3340-3349](https://github.com/BrogueCE/BrogueCE/blob/66231522a04d5fc71f91e338582e295b1c680ab7/src/brogue/Monsters.c#L3340-L3349) [Time.c:2456-2462](https://github.com/BrogueCE/BrogueCE/blob/66231522a04d5fc71f91e338582e295b1c680ab7/src/brogue/Time.c#L2456-L2462)
 ----
 BR24204
-The player expends nutrition at only a 20% rate while paralyzed, so it drops on roughly one turn in five instead of every turn.
-[Time.c:2021-2026](https://github.com/BrogueCE/BrogueCE/blob/66231522a04d5fc71f91e338582e295b1c680ab7/src/brogue/Time.c#L2021-L2026)
+The player still expends nutrition while paralyzed, but at only a 20% rate: it drops on roughly one turn in five instead of every turn.
+[Time.c:2013-2018](https://github.com/BrogueCE/BrogueCE/blob/66231522a04d5fc71f91e338582e295b1c680ab7/src/brogue/Time.c#L2013-L2018)
 ----
 BR74294
 The paralysis counter decreases by 1 per periodic update.
@@ -405,8 +405,8 @@ Nutrition starts at 2150 for the player (the stomach size).
 [Rogue.h:1122-1124](https://github.com/BrogueCE/BrogueCE/blob/66231522a04d5fc71f91e338582e295b1c680ab7/src/brogue/Rogue.h#L1122-L1124) [Monsters.c:3925](https://github.com/BrogueCE/BrogueCE/blob/66231522a04d5fc71f91e338582e295b1c680ab7/src/brogue/Monsters.c#L3925)
 ----
 BR49432
-Nutrition decreases by 1 per periodic update, except that while the player carries the Amulet it decreases only on a 20% chance.
-[Time.c:1980-1989](https://github.com/BrogueCE/BrogueCE/blob/66231522a04d5fc71f91e338582e295b1c680ab7/src/brogue/Time.c#L1980-L1989)
+Nutrition decreases by 1 per periodic update, except that while the player carries the Amulet of Yendor or is paralyzed it decreases only on a 20% chance.
+[Time.c:2011-2029](https://github.com/BrogueCE/BrogueCE/blob/66231522a04d5fc71f91e338582e295b1c680ab7/src/brogue/Time.c#L2011-L2029)
 ----
 BR80877
 At 0 nutrition the player loses 1 health per turn and dies of starvation when health reaches 0.

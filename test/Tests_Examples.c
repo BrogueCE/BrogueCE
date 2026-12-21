@@ -35,12 +35,17 @@ static void water_setup(void) {
     givePlayerItem(WEAPON,PIKE,0);
 }
 
+static pos br20087_trapLoc;
+
 static void trap_setup(void) {
     floor_setup();
+    clearMonsters();
 
     // Place pressure plate trap next to player
-    pos trapLoc = {player.loc.x + 1, player.loc.y};
-    setTerrain(trapLoc, MACHINE_PRESSURE_PLATE);
+    br20087_trapLoc = (pos){player.loc.x + 1, player.loc.y};
+    setTerrain(br20087_trapLoc, MACHINE_PRESSURE_PLATE);
+    TEST_ASSERT(terrainAt(br20087_trapLoc) == MACHINE_PRESSURE_PLATE,
+                "setup: the pressure plate should start armed");
 }
 
 static void gas_setup(void) {
@@ -180,7 +185,13 @@ static boolean trap_not_triggered(void) {
 }
 
 static boolean trap_triggered(void) {
-    TEST_ASSERT(isTrapTriggered(player.loc), "Pressure plate should be depressed");
+    TEST_ASSERT_POS_EQ(player.loc, br20087_trapLoc,
+                       "stepping right should put the player on the pressure plate");
+    // Some variants promote the plate to its used form and clear the
+    // depressed flag in the same turn; both states mean it was triggered.
+    TEST_ASSERT(isTrapTriggered(br20087_trapLoc)
+                || terrainAt(br20087_trapLoc) == MACHINE_PRESSURE_PLATE_USED,
+                "Pressure plate should be depressed");
     return !testFailed;
 }
 
