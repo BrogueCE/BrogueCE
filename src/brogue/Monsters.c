@@ -4353,14 +4353,35 @@ static void getMonsterAbilitiesText(const creature *monst, char *abilitiesText, 
         }
     }
 
+    const char *transformationText = NULL;
+    if (monst->info.abilityFlags & MA_ENTER_SUMMONS) {
+        switch (monst->info.monsterID) {
+            case MK_VAMPIRE:
+                transformationText = "transforms into vampire bats";
+                break;
+            case MK_PHYLACTERY:
+                transformationText = "transforms into a lich";
+                break;
+            case MK_PHOENIX_EGG:
+                transformationText = "transforms into a phoenix";
+                break;
+            default:
+                break;
+        }
+    }
+
     for (int i=0; i<32; i++) {
         if ((monst->info.abilityFlags & (Fl(i)))
             && monsterAbilityCatalog[i].description[0]) {
+            if (transformationText && Fl(i) == MA_CAST_SUMMON) {
+                continue;
+            }
             if ((includeNegatable && monsterAbilityCatalog[i].isNegatable)
                 || (includeNonNegatable && !monsterAbilityCatalog[i].isNegatable)) {
 
                 strcat(buf, "&");
-                strcat(buf, monsterAbilityCatalog[i].description);
+                strcat(buf, transformationText && Fl(i) == MA_ENTER_SUMMONS
+                    ? transformationText : monsterAbilityCatalog[i].description);
             }
         }
     }
