@@ -2430,13 +2430,16 @@ typedef struct gameConstants {
 enum gameMode {
     GAME_MODE_NORMAL,
     GAME_MODE_WIZARD,
-    GAME_MODE_EASY,
-    GAME_MODE_TEST    // Special mode for testing Brogue logic
+    GAME_MODE_EASY
 };
 
 // these are basically global variables pertaining to the game state and player's unique variables:
 typedef struct playerCharacter {
     enum gameMode mode;                     // in wizard/easy mode
+
+#ifdef BROGUE_TESTING
+    boolean testingModeActive;
+#endif
 
     short depthLevel;                   // which dungeon level are we on
     short deepestLevel;

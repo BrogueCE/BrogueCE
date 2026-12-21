@@ -1045,6 +1045,13 @@ static void prepareInteriorWithMachineFlags(char interior[DCOLS][DROWS], short o
     }
 }
 
+#ifdef BROGUE_TESTING
+void prepareInteriorForTesting(char interior[DCOLS][DROWS], short originX,
+                               short originY, unsigned long flags) {
+    prepareInteriorWithMachineFlags(interior, originX, originY, flags, 0);
+}
+#endif
+
 typedef struct machineData {
     // Our boolean grids:
     char interior[DCOLS][DROWS];    // This is the master grid for the machine. All area inside the machine are set to true.
@@ -2906,6 +2913,12 @@ static void clearLevel(void) {
         }
     }
 }
+
+#ifdef BROGUE_TESTING
+void clearLevelForTesting(void) {
+    clearLevel();
+}
+#endif
 
 // Scans the map in random order looking for a good place to build a bridge.
 // If it finds one, it builds a bridge there, halts and returns true.

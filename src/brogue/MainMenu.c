@@ -1147,6 +1147,9 @@ void mainBrogueJunction(void) {
                         // the caller supplied an explicit --seed.
                         rogue.nextGameSeed = 20221016;
                     }
+                    // Record the messages the start-up sequence emits, such as
+                    // the welcome message, before runTestByName() runs.
+                    enableTestingMode();
                     initializeRogue(rogue.nextGameSeed);
                     startLevel(rogue.depthLevel, 1);
 

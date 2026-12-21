@@ -112,6 +112,7 @@ int main(int argc, char *argv[])
     enum graphicsModes initialGraphics = graphicsMode;
     
     int i;
+    boolean explicitGameMode = false;
     for (i = 1; i < argc; i++) {
         if (strcmp(argv[i], "--scores") == 0) {
             // just dump the scores and quit!
@@ -175,11 +176,31 @@ int main(int argc, char *argv[])
 
         if (strcmp(argv[i], "--variant") == 0) {
             if (i + 1 < argc) {
-                if (!strcmp("rapid_brogue", argv[i + 1])) {
+                if (!strcmp("rapid_brogue", argv[i + 1]) || !strcmp("rapid", argv[i + 1])) {
                     gameVariant = VARIANT_RAPID_BROGUE;
                 }
-                if (!strcmp("bullet_brogue", argv[i + 1])) {
+                if (!strcmp("bullet_brogue", argv[i + 1]) || !strcmp("bullet", argv[i + 1])) {
                     gameVariant = VARIANT_BULLET_BROGUE;
+                }
+                if (!strcmp("brogue", argv[i + 1]) || !strcmp("normal", argv[i + 1]) || !strcmp("normal_brogue", argv[i + 1])) {
+                    gameVariant = VARIANT_BROGUE;
+                }
+                i++;
+                continue;
+            }
+        }
+
+        if (strcmp(argv[i], "--mode") == 0) {
+            if (i + 1 < argc) {
+                explicitGameMode = true;
+                if (!strcmp("easy", argv[i + 1])) {
+                    rogue.mode = GAME_MODE_EASY;
+                }
+                if (!strcmp("normal", argv[i + 1]) || !strcmp("brogue", argv[i + 1])) {
+                    rogue.mode = GAME_MODE_NORMAL;
+                }
+                if (!strcmp("wizard", argv[i + 1])) {
+                    rogue.mode = GAME_MODE_WIZARD;
                 }
                 i++;
                 continue;
@@ -333,7 +354,11 @@ int main(int argc, char *argv[])
                 strncpy(rogue.nextGamePath, argv[i + 1], BROGUE_FILENAME_MAX);
                 rogue.nextGamePath[BROGUE_FILENAME_MAX - 1] = '\0';
                 rogue.nextGame = NG_TEST;
-                rogue.mode = GAME_MODE_TEST;
+                if (!explicitGameMode) {
+                    // Tests assume the normal starting kit unless --mode says
+                    // otherwise; do not inherit wizard or easy from config.
+                    rogue.mode = GAME_MODE_NORMAL;
+                }
                 i++;
                 continue;
             }

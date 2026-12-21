@@ -2100,12 +2100,16 @@ void startPlaybackWithRecordedChecks(unsigned int turns) {
     }
 
     // Recording pass, from a fresh generator state.
+    const pos recordingStart = player.loc;
     recordingBufferIdx = 0;
     recordingLocation = 0;
     seedRandomGenerator(rogue.seed);
     for (unsigned int i = 0; i < turns; i++) {
         injectKeystroke((i % 2) ? DOWNLEFT_KEY : UPRIGHT_KEY, false, false);
     }
+    // The recording pass moves the player.  Put them back where the recorded
+    // turn began so the replay starts from the state the checks describe.
+    setPlayerPos(recordingStart);
 
     // Collect the recorded out-of-sync checks (one per turn, interleaved
     // with the recorded keystrokes, which the replay never reads) and write

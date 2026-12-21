@@ -193,7 +193,7 @@ void initializeRogue(uint64_t seed) {
     item *theItem;
     boolean playingback, playbackFF, playbackPaused, displayStealthRangeMode;
     boolean trueColorMode;
-    boolean hideSeed;
+    boolean hideSeed, testingModeActive;
     short oldRNG, playbackDelay;
     char currentGamePath[BROGUE_FILENAME_MAX];
     enum gameMode mode;
@@ -203,6 +203,7 @@ void initializeRogue(uint64_t seed) {
     playbackFF = rogue.playbackFastForward;
     mode = rogue.mode;
     hideSeed = rogue.hideSeed;
+    testingModeActive = rogue.testingModeActive;
     displayStealthRangeMode = rogue.displayStealthRangeMode;
     trueColorMode = rogue.trueColorMode;
     playbackDelay = rogue.playbackDelayPerTurn;
@@ -219,6 +220,7 @@ void initializeRogue(uint64_t seed) {
     rogue.playbackFastForward = playbackFF;
     rogue.mode = mode;
     rogue.hideSeed = hideSeed;
+    rogue.testingModeActive = testingModeActive;
     rogue.displayStealthRangeMode = displayStealthRangeMode;
     rogue.trueColorMode = trueColorMode;
     rogue.playbackDelayPerTurn = playbackDelay;
@@ -972,7 +974,7 @@ static void freeGlobalDynamicGrid(short ***grid) {
 void freeCreature(creature *monst) {
 
     // Don't free anything while testing (so we can inspect killed creatures, etc.)
-    if (rogue.mode == GAME_MODE_TEST) return;
+    if (rogue.testingModeActive) return;
 
     freeGlobalDynamicGrid(&(monst->mapToMe));
     freeGlobalDynamicGrid(&(monst->safetyMap));
@@ -1246,7 +1248,7 @@ void gameOver(char *killedBy, boolean useCustomPhrasing) {
     rogue.gameExitStatusCode = EXIT_STATUS_SUCCESS;
 
 #ifdef BROGUE_TESTING
-    if (rogue.mode == GAME_MODE_TEST) {
+    if (rogue.testingModeActive) {
         // Headless test mode: let tests assert on the death cause.
         if (killedBy != NULL && killedBy[0]) {
             recordTestMessage(killedBy);

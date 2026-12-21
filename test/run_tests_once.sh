@@ -8,7 +8,7 @@ fail=0; total=0
 SECONDS=0
 
 function run_test() {
-  out=$(./bin/brogue --test "$1" | tail -3)
+  out=$(./bin/brogue --test "$1" --variant brogue | tail -3)
   if ! echo "$out" | grep -q PASS; then
     echo "FAIL: $1"
     echo "$out"

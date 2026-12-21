@@ -2398,7 +2398,7 @@ void nextBrogueEvent(rogueEvent *returnEvent, boolean textInput, boolean colorsD
     short pauseDuration;
 
 #ifdef BROGUE_TESTING
-    if (rogue.mode == GAME_MODE_TEST) {
+    if (rogue.testingModeActive || normalModeQueuedInputEnabled()) {
         // Headless test mode: never touch the console.  Answer prompts from the
         // test's queued input, or escape if the queue is empty so nothing blocks.
         if (!testNextInputEvent(returnEvent)) {
@@ -2753,7 +2753,7 @@ boolean getInputTextString(char *inputText,
     SavedDisplayBuffer rbuf;
 
 #ifdef BROGUE_TESTING
-    if (rogue.mode == GAME_MODE_TEST) {
+    if (rogue.testingModeActive) {
         // Headless test mode: let tests read the text a prompt opened with.
         recordTestTextInputDefault(defaultEntry);
     }
@@ -2934,7 +2934,7 @@ void flashMessage(char *message, short x, short y, int time, const color *fColor
 
 void flashTemporaryAlert(char *message, int time) {
 #ifdef BROGUE_TESTING
-    if (rogue.mode == GAME_MODE_TEST) {
+    if (rogue.testingModeActive) {
         // The flash is erased before the next input request, so record its
         // text for tests that need to observe the alert.
         recordTestFlashAlert(message);
@@ -3420,7 +3420,7 @@ void temporaryMessage(const char *msg, unsigned long flags) {
     short i, j;
 
 #ifdef BROGUE_TESTING
-    if (rogue.mode == GAME_MODE_TEST) {
+    if (rogue.testingModeActive) {
         // Headless test mode: suppress display but let tests assert on the text.
         if (msg != NULL && msg[0]) {
             recordTestMessage(msg);
@@ -3495,7 +3495,7 @@ void message(const char *msg, unsigned long flags) {
     boolean newMessage;
 
 #ifdef BROGUE_TESTING
-    if (rogue.mode == GAME_MODE_TEST) {
+    if (rogue.testingModeActive) {
         // Headless test mode: suppress display but let tests assert on the text.
         if (msg != NULL && msg[0]) {
             recordTestMessage(msg);
@@ -4347,7 +4347,7 @@ void printHighScores(boolean hiliteMostRecent) {
     }
 
 #ifdef BROGUE_TESTING
-    if (rogue.mode == GAME_MODE_TEST) {
+    if (rogue.testingModeActive) {
         recordHighScoresDisplayed();
     }
 #endif
@@ -5032,7 +5032,7 @@ short printTextBox(char *textBuf, short x, short y, short width,
     short x2, y2, lineCount, i, bx, by, padLines;
 
 #ifdef BROGUE_TESTING
-    if (rogue.mode == GAME_MODE_TEST && textBuf != NULL) {
+    if (rogue.testingModeActive && textBuf != NULL) {
         recordTestMessage(textBuf);
     }
 #endif
