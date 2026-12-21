@@ -61,7 +61,7 @@ Removing armor resets the donning counter to 0 immediately.
 ----
 BR49074
 Each time a creature is weakened, its weakness increases by 1, up to a maximum of 10.
-[Items.c:3830-3833](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L3830-L3833)
+[Items.c:3865-3868](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L3865-L3868)
 ----
 BR37038
 When a creature that is already weakened is weakened again, the Weakened status lasts for the longer of its remaining time and the new duration.
@@ -154,7 +154,7 @@ The player must confirm before diving into a chasm, and levitation removes the c
 ----
 BR51927
 Monsters choosing a path treat lava, chasms, and deep water as impassable when their remaining levitation or fire immunity is too short to reach the location and still return to safety.
-[Movement.c:1804-1824](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Movement.c#L1804-L1824)
+[Movement.c:1813-1833](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Movement.c#L1813-L1833)
 ----
 BR93528
 A liquid-bound monster cannot attack a levitating opponent.
@@ -194,7 +194,7 @@ When the haste counter reaches 0 the creature's normal movement and attack speed
 ----
 BR28481
 Applying slow to a hasted creature immediately ends the haste effect.
-[Items.c:3907-3910](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L3907-L3910)
+[Items.c:3954-3957](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L3954-L3957)
 ----
 BR25804
 Applying haste to a slowed creature immediately ends the slow effect.
@@ -217,8 +217,8 @@ A confused player's chosen movement direction is replaced with a random valid di
 [Movement.c:894-907](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Movement.c#L894-L907)
 ----
 BR88965
-The game warns before a confused player's random step could carry them into lava.
-[Movement.c:867-892](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Movement.c#L867-L892)
+When the player is confused and has no more than one turn of levitation or fire immunity remaining, attempting to move prompts "Risk stumbling into lava?" if a known adjacent passable lava tile could be chosen by the random stumble. Cancelling that prompt aborts the move before the random direction is chosen.
+[Movement.c:876-907](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Movement.c#L876-L907)
 ----
 BR67805
 A confused monster moves in a random valid direction instead of its intended direction, unless it is entranced.
@@ -334,7 +334,7 @@ Being stuck ends immediately for the player who is no longer standing on an enta
 ----
 BR65527
 Nausea gas sets the nausea counter to at least 20 on a non-inanimate, non-invulnerable, non-submerged creature.
-[Time.c:371-389](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Time.c#L371-L389)
+[Time.c:384-400](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Time.c#L384-L400)
 ----
 BR93338
 A nauseous monster has a 25% chance each move to vomit instead of acting, consuming its turn.
@@ -433,8 +433,8 @@ A creature under magical fear flees; the only enabled way to apply it is to set 
 [Combat.c:326-328](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Combat.c#L326-L328) [Combat.c:1052-1055](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Combat.c#L1052-L1055)
 ----
 BR60087
-The code path that would set a long magical-fear duration (150 to 225) is disabled, so meaningful fear durations in practice come only from the on-attack setting of 1.
-[Items.c:4047-4074](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L4047-L4074)
+When a fleeing monster cannot move along a safe escape path and is adjacent to an enemy, it attacks that enemy instead of standing helplessly.
+[Monsters.c:3514-3523](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L3514-L3523)
 ----
 BR50793
 An entrancement bolt sets the entranced counter on a non-inanimate monster (a scaled staff duration) and wakes it.
@@ -482,7 +482,7 @@ Shielding sets the shield value to the larger of the current value and a scaled 
 ----
 BR68621
 The shield loses one twentieth of its maximum value per periodic update and is cleared completely once it reaches 0.
-[Time.c:2070-2075](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Time.c#L2070-L2075) [Monsters.c:1949-1954](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L1949-L1954)
+[Time.c:2118-2122](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Time.c#L2118-L2122) [Monsters.c:1955-1959](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L1955-L1959)
 ----
 BR97727
 Invisibility sets the counter to a scaled duration, and a creature that is inherently invisible keeps it permanently.
@@ -494,7 +494,7 @@ A creature that is inanimate, invulnerable, or already invisible cannot be made 
 ----
 BR27438
 An invisible creature is hidden from observers unless it is standing in gas, though teammates can always see each other.
-[Monsters.c:194-219](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L194-L219)
+[Monsters.c:217-233](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L217-L233)
 ----
 BR77492
 While the player is invisible the stealth range is fixed at 1 regardless of lighting or armor.
@@ -510,7 +510,7 @@ When the player's invisibility wears off, the message "you are no longer invisib
 ----
 BR40479
 A monster that stops being invisible while it is in your view reappears on the map.
-[Monsters.c:1960-1968](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L1960-L1968)
+[Monsters.c:1966-1974](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L1966-L1974)
 ----
 BR80706
 Aggravation sets the counter to its radius when applied at the player's location.
@@ -526,7 +526,7 @@ Aggravation weakens by one point each turn, shrinking the extra distance at whic
 ----
 BR91554
 Applying aggravation wakes every sleeping creature within its radius that can reach the location and alerts non-allied creatures that are not following you.
-[Items.c:3372-3382](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L3372-L3382)
+[Items.c:3407-3419](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L3407-L3419)
 ----
 BR10268
 A non-allied creature that is not following you and is caught in aggravation stops keeping its distance and stops avoiding corridors.

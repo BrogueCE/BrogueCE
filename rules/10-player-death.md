@@ -9,7 +9,7 @@ When a monster's bolt spell reduces the player to zero health, the player dies a
 ----
 BR10003
 When a bolt you cast is reflected back at you and reduces you to zero health, the player dies and the game ends, attributed to the reflected bolt.
-  [Items.c:4418-4426](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L4418-L4426)
+  [Items.c:4441-4448](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L4441-L4448)
 ----
 BR10004
 When a cursed ring of transference activates it harms the player, possibly killing them.

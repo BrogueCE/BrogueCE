@@ -22,7 +22,7 @@ BR65633
 **Submerges.** While in suitable terrain the creature can sink beneath the surface,
   becoming effectively hidden until it strikes. A submerged creature cannot be targeted
   by bolts; it surfaces when it attacks (and a grabbing creature stays hidden on the turn
-  it first seizes its prey). Reference: [Rogue.h 2079](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Rogue.h#L2079) and [Rogue.h 2152](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Rogue.h#L2152), [Monsters.c 1977-1991](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L1977-L1991).
+  it first seizes its prey). Reference: [Rogue.h 2077](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Rogue.h#L2077) and [Rogue.h 2151](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Rogue.h#L2151), [Monsters.c 1983-1996](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L1983-L1996).
 ----
 BR99362
 **Immobile.** The creature cannot move or make ordinary melee attacks; it can only
@@ -61,7 +61,7 @@ BR48675
 ----
 BR67941
 **Never sleeps.** The creature begins awake and hunting rather than asleep when it
-  is first placed. Reference: [Monsters.c 111](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L111).
+  is first placed. Reference: [Rogue.h 2072](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Rogue.h#L2072), [Monsters.c 125-126](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L125-L126).
 ----
 BR46423
 **Always hunting.** The creature is never asleep or idly wandering; it is
@@ -81,7 +81,7 @@ BR48373
 BR16717
 **Acts only when activated.** The creature never takes a turn on its own; it
   springs to life (and acts) only when the magical machine it guards is triggered.
-  Reference: [Rogue.h 2086](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Rogue.h#L2086), [Monsters.c 3333-3338](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L3333-L3338).
+  Reference: [Rogue.h 2084](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Rogue.h#L2084), [Time.c 1089-1107](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Time.c#L1089-L1107), [Time.c 2508-2516](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Time.c#L2508-L2516).
 ----
 BR85956
 **Never fails to use its special ability.** Whenever the creature is eligible to
@@ -90,7 +90,7 @@ BR85956
 ----
 BR39641
 **Casts spells slowly.** After casting a spell, the creature must wait twice as long
-  as after an ordinary attack before acting again, so it can cast only half as often. Reference: [Monsters.c 3130-3131](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L3130-L3131), [Monsters.c 3389-3390](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L3389-L3390).
+  as after an ordinary attack before acting again, so it can cast only half as often. Reference: [Monsters.c 3127-3129](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L3127-L3129), [Monsters.c 3391-3393](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L3391-L3393).
 ----
 BR21958
 **Inanimate.** The creature is an object rather than a living thing: it is immune
@@ -108,7 +108,7 @@ BR95842
 ----
 BR37585
 **Corrodes the weapon that strikes it.** When your weapon strikes the creature in
-  melee, it weakens by one enchantment, unless it is protected or is a slaying weapon matched to the creature; it never weakens below -10. Reference: [Rogue.h 2066](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Rogue.h#L2066), [Combat.c 1239-1256](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Combat.c#L1239-L1256).
+  melee, it weakens by one enchantment, unless it is protected or is a slaying weapon matched to the creature; it never weakens below -11. Reference: [Rogue.h 2064](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Rogue.h#L2064), [Combat.c 1236-1253](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Combat.c#L1236-L1253).
 ----
 BR13523
 **Immune to fire.** While its fire immunity holds, flame does not harm the
@@ -156,8 +156,9 @@ BR32322
   Reference: [Rogue.h 2108](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Rogue.h#L2108), [Combat.c 420-424](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Combat.c#L420-L424).
 ----
 BR80252
-**Corrodes armor.** A successful hit damages the victim's armor, reducing its
-  enchantment. Reference: [Rogue.h 2110](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Rogue.h#L2110), [Combat.c 397-409](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Combat.c#L397-L409).
+**Corrodes armor.** Each successful hit on the player drains one point of
+  enchantment from the player's armor, weakening it; armor that is protected from
+  corrosion is spared. Reference: [Rogue.h 2109](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Rogue.h#L2109), [Combat.c 396-408](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Combat.c#L396-L408).
 ----
 BR45824
 **Deals its damage as poison.** Instead of immediate harm, the attack poisons the
@@ -168,9 +169,7 @@ BR32139
   blows do less damage. Reference: [Rogue.h 2118](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Rogue.h#L2118), [Combat.c 487-492](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Combat.c#L487-L492).
 ----
 BR54374
-**Grabs and holds its victim.** The first contact seizes the victim's legs, pinning
-  it in place so it cannot move away; the creature then attacks the held prey. Reference:
-  [Rogue.h 2112](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Rogue.h#L2112), [Combat.c 1074-1094](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Combat.c#L1074-L1094).
+**Grabs and holds its victim.** A seizing monster's first adjacent attack immobilizes its target instead of dealing damage. A seized player or monster cannot move away while the seizer remains adjacent and holding it. Reference: [Rogue.h 2111](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Rogue.h#L2111), [Combat.c 1071-1090](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Combat.c#L1071-L1090), [Movement.c 1029-1055](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Movement.c#L1029-L1055), [Monsters.c 3796-3808](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L3796-L3808).
 ----
 BR15511
 **Explodes rather than attacking.** The creature never lands a melee attack: the
@@ -179,7 +178,7 @@ BR15511
 BR83324
 **Recovers health from the damage it deals.** The creature heals itself for a
   large fraction of every point of damage it inflicts — a monster recovers 90% and an
-  allied version 40%. Reference: [Rogue.h 2117](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Rogue.h#L2117), [Combat.c 1566-1588](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Combat.c#L1566-L1588).
+  allied version 40%. Reference: [Rogue.h 2116](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Rogue.h#L2116), [Combat.c 1562-1578](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Combat.c#L1562-L1578).
 ----
 BR97180
 **Splits in two when struck.** Every time it is hit (up to a large cap) the
@@ -194,7 +193,7 @@ BR12637
 BR43379
 **Strikes up to two enemies in a line.** The attack thrusts through the first
   enemy and can also hit a second one directly behind it, like a spear. Reference:
-  [Rogue.h 2119](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Rogue.h#L2119), [Movement.c 695-753](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Movement.c#L695-L753), [Monsters.c 3819-3824](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L3819-L3824).
+  [Rogue.h 2118](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Rogue.h#L2118), [Movement.c 704-792](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Movement.c#L704-L792), [Monsters.c 3824-3825](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L3824-L3825).
 ----
 BR97260
 **Strikes every adjacent enemy at once.** One swing hits all enemies surrounding
@@ -402,11 +401,11 @@ erratically** (BR10411), **flees near death** (BR51688), and **grabs and holds i
 [Globals.c 1063-1064](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Globals.c#L1063-L1064)
 ----
 BR30412
-**Ogre Totem.** Health 70, defense 0, accuracy 0, damage 0; no regeneration; normal
-movement but **attacks very slowly** (attack speed 400). An **immobile** (BR99362), **never-
-sleeping** (BR67941), **inanimate** (BR21958) totem that **will not follow between levels** (BR30757)
-and **cannot be entangled** (BR91557). It **heals its allies** (BR47059) and **slows its enemies**
-(BR32475). It glows. [Globals.c 1065-1066](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Globals.c#L1065-L1066)
+**Ogre Totem.** Health 70, defense 0, accuracy 0, damage 0; it does not regenerate,
+moves normally but **attacks very slowly** (attack speed 400), and is an **immobile** (BR99362),
+**never-sleeping** (BR67941), **inanimate** (BR21958) totem that **will not follow between levels** (BR30757)
+and **cannot be entangled** (BR91557). It **heals its allies** (BR47059), **slows its enemies**
+(BR32475), and glows. [Globals.c 1046-1047](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Globals.c#L1046-L1047)
 ----
 BR83467
 **Spider.** Health 20, defense 70, accuracy 90, damage 3–4; regenerates every 20
@@ -520,7 +519,7 @@ BR88545
 (1 health every turn); **moves twice as fast as normal** (speed 50); normal attack speed.
 A **large** creature **bound to liquid** (BR60148) that **moves at full speed in water** (BR47597),
 **submerges** (BR65633), **moves erratically** (BR10411), **never sleeps** (BR67941), and **flees near
-death** (BR51688). It **grabs and holds its victim** (BR54374). [Globals.c 1102-1103](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Globals.c#L1102-L1103)
+death** (BR51688). It **grabs and holds its victim** (BR54374). [Globals.c 1083-1084](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Globals.c#L1083-L1084)
 ----
 BR62417
 **Lich.** A lich has 35 health, 80 defense, 175 accuracy, and deals 2–6 damage with its melee attack. [Globals.c 1104-1105](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Globals.c#L1104-L1105)
@@ -532,7 +531,7 @@ BR14613
 **Lich.** A lich moves and attacks at the normal rate. [Globals.c 1104-1105](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Globals.c#L1104-L1105)
 ----
 BR29015
-**Lich.** A lich is a large creature. [Globals.c 1104-1105](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Globals.c#L1104-L1105)
+**Lich.** A lich is a large creature. [Globals.c 1085-1086](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Globals.c#L1085-L1086)
 ----
 BR31399
 **Lich.** A lich keeps its distance from enemies instead of closing to melee range. [Globals.c 1104-1105](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Globals.c#L1104-L1105), [Monsters.c 2962-2977](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L2962-L2977)
@@ -581,7 +580,7 @@ normal movement but **attacks slowly** (attack speed 250). An **immobile** (BR99
 It **hurls fire bolts** (BR60584). It glows. [Globals.c 1112-1113](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Globals.c#L1112-L1113)
 ----
 BR69414
-**Imp.** Health 35, defense 90, accuracy 225, damage 4–9. [Globals.c 1114-1115](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Globals.c#L1114-L1115)
+**Imp.** Health 35, defense 90, accuracy 225, damage 4–9. [Globals.c 1095-1096](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Globals.c#L1095-L1096)
 ----
 BR11556
 An imp regains 1 health every 10 turns. [Globals.c 1114-1115](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Globals.c#L1114-L1115)
@@ -655,7 +654,7 @@ BR67777
 **moves twice as fast as normal** (speed 50); normal attack speed. An **inanimate** (BR21958),
 **never-sleeping** (BR67941), **flying** (BR39474) sword that **will not follow between levels** (BR30757),
 **cannot be entangled** (BR91557), and **dies if negated** (BR49476). It glows.
-[Globals.c 1139-1140](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Globals.c#L1139-L1140)
+[Globals.c 1120-1121](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Globals.c#L1120-L1121)
 ----
 BR41375
 **Stone Guardian.** Health 1000, defense 0, accuracy 200, damage 12–17; no
@@ -752,7 +751,7 @@ It glows. [Globals.c 1159-1160](https://github.com/BrogueCE/BrogueCE/blob/v1.16/
 ----
 BR98992
 **Phoenix Egg.** A phoenix egg has 50 health.
-[Globals.c 1161](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Globals.c#L1161)
+[Globals.c 1140](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Globals.c#L1140)
 ----
 BR57045
 **Mangrove Dryad.** Health 70, defense 60, accuracy 175, damage 2–8; regenerates

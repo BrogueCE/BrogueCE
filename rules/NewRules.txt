@@ -79,7 +79,7 @@ Note: Grid.c:403-411 walks the four side-neighbours in the fixed order north, so
 BR30208
 "A new game begins with no rings worn: both ring slots are empty."
 Citation: [RogueMain.c:399-400](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/RogueMain.c#L399-L400)
-Note: RogueMain.c:399-400 clears both ring slots during game initialization. BR18415 states that at most two rings can be worn, and BR75391 states that a debug build's extra rings are placed in the pack, but no rule in rules/* says that neither ring slot is occupied when a new game starts. ID BR30208 is unique across rules/ and test/.
+Note: RogueMain.c:399-400 clears both ring slots during game initialization. BR18415 states that at most two rings can be worn, and BR75391 states that wizard mode's extra rings are placed in the pack, but no rule in rules/* says that neither ring slot is occupied when a new game starts. ID BR30208 is unique across rules/ and test/.
 ----
 BR35323
 "A new game begins with no equipment swap pending, so using the swap-back command before any equipment has been swapped reports that there is nothing to swap."

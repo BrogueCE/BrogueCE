@@ -36,7 +36,7 @@ function validate_random_rules() {
     writeToLog "validate_random_rules"
 
     # Pick random rule IDs and validate they meet rule requirements
-    RULES=$($TOOL_PATH/pick_1_random_rule.sh)
+    RULES=$($TOOL_PATH/pick_3_random_rules.sh)
     writeToLog "$RULES"
 
 PRMPT="OBJECTIVE

@@ -18,7 +18,7 @@ BR63373
 While you are telepathic you know the location of every non-inanimate monster on the level. [Monsters.c:166-177](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L166-L177)
 ----
 BR44440
-An entranced monster is always revealed to you. [Monsters.c:166-177](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L166-L177)
+An entranced monster is always revealed to you. [Monsters.c:185-186](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L185-L186)
 ----
 BR44597
 While you are hallucinating and not telepathic, monsters you can see are displayed under the name of a randomly chosen monster kind. [Monsters.c:262-273](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L262-L273)
@@ -36,7 +36,7 @@ BR52199
 A monster already tracking you keeps tracking you while you are outside its detection range 97% of the time, and always loses you once you are more than three times its detection range away. [Monsters.c:1662-1671](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L1662-L1671)
 ----
 BR20368
-Immobile monsters such as totems and turrets are aware of you only while you are within their detection range, and otherwise stand inert as though asleep. [Monsters.c:1656-1661](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L1656-L1661), [Monsters.c:1725-1734](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L1725-L1734)
+Immobile monsters such as totems and turrets become aware of you whenever you are within their detection range and otherwise stand inert as though asleep. [Monsters.c:1675-1678](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L1675-L1678), [Monsters.c:1742-1751](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L1742-L1751)
 ----
 BR66955
 A monster that is always hunting knows where you are regardless of distance and never returns to a wandering or sleeping state. [Monsters.c:1656-1657](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L1656-L1657), [Monsters.c:1716-1721](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L1716-L1721)
@@ -93,7 +93,7 @@ BR47247
 Animate monsters, and monsters that enter their summons, get the weapon they wield auto-identified. [Monsters.c:157-159](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L157-L159)
 ----
 BR46360
-A level begins populated with 6 monsters, plus 3 more for each depth below the amulet depth, up to a maximum of 20. [Monsters.c:1071-1084](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L1071-L1084), [Monsters.c:502-536](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L502-L536)
+A level begins populated with 6 monsters, plus 3 more for each depth below the amulet depth, up to a maximum of 20. [Monsters.c:1088-1101](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L1088-L1101), [Monsters.c:516-550](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L516-L550)
 ----
 BR47424
 A further 60% chance repeats to add a few extra monsters, and each group arrives as a horde. [Monsters.c:1071-1084](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L1071-L1084)
@@ -102,7 +102,7 @@ BR47873
 Horde types are chosen randomly, weighted by spawn frequency, within the depth and its required and forbidden flags. [Monsters.c:502-536](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L502-L536)
 ----
 BR85945
-Hordes created below depth 1 have a 10% chance to be drawn from 1-5 depths deeper, never past the amulet depth; horde types excluded from out-of-depth spawning are not chosen that way. [Monsters.c:782-796](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L782-L796)
+Below depth 1, a horde has a 10% chance to be drawn as though from 1 to 5 levels deeper, but never more than half the current depth deeper, and the bonus is dropped at or past the amulet level. Horde types that never spawn out of depth are not chosen that way. [Monsters.c:804-812](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L804-L812), [Monsters.c:523-527](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L523-L527)
 ----
 BR48210
 A horde type is re-rolled so that a horde is never placed in terrain it does not match. [Monsters.c:798-818](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L798-L818)
@@ -126,7 +126,7 @@ BR48349
 A horde whose leader is a sacrifice target is marked for sacrifice and glows with a special light. [Monsters.c:874-877](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L874-L877)
 ----
 BR48497
-A thief horde's leader does not flee before it has seen you. [Monsters.c:879-882](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L879-L882)
+A thief horde's leader does not flee before it has seen you. [Monsters.c:895-898](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L895-L898)
 ----
 BR48627
 Any monster already standing on a horde's spawn square is quietly killed. [Monsters.c:884-887](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L884-L887)
@@ -153,7 +153,7 @@ BR79511
 Summons created by an ally are your allies as well and are marked so that they cannot be resurrected later. [Monsters.c:736-739](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L736-L739)
 ----
 BR72651
-A monster that lives inside its summons vanishes off the map and rides within one of the creatures it calls; if it manages to summon nothing, it stays in place instead. [Monsters.c:989-992](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L989-L992), [Monsters.c:1047-1057](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L1047-L1057)
+A monster that lives inside its summons vanishes off the map before summoning and rides within one of the creatures it calls; if it manages to summon nothing, it is put back in place instead. [Monsters.c:1006-1011](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L1006-L1011), [Monsters.c:1064-1074](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L1064-L1074)
 ----
 BR15949
 A hostile summoner that does not always summon and does not possess its summons calls minions of its own kind on about half of its opportunities when it has none, and only 1 in (3n² + 2) when it has n. [Monsters.c:2409-2458](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L2409-L2458), [Monsters.c:978-996](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L978-L996)
@@ -210,7 +210,7 @@ BR51611
 If you see a monster pass through a secret door, you discover it. [Monsters.c:3696-3701](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L3696-L3701)
 ----
 BR91940
-While hunting you, a monster that is part of a group and avoids fighting in corridors will not step from a square with fewer than two openings into a corridor or junction (a square with two or more openings), unless it is enraged and at half health or less. It refuses the step only while its current square is not harmful to it. [Monsters.c:1493-1502](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L1493-L1502)
+While hunting you, a monster that is part of a group and avoids fighting in corridors will not step from a square with fewer than two openings into a corridor or junction (a square with two or more openings), unless it is enraged and at half health or less. It refuses the step only while its current square is not harmful to it. [Monsters.c:1510-1518](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L1510-L1518)
 ----
 BR51745
 A monster may step onto an adjacent unfriendly monster it is willing to fight, but avoids that square if the attack would be futile. [Monsters.c:1347-1361](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L1347-L1361)
@@ -222,7 +222,7 @@ BR52591
 When a monster's direct step toward its goal is blocked, it tries the two cardinal directions and then shifted off-axis steps; if every candidate square is blocked it does not move at all. [Monsters.c:1545-1575](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L1545-L1575)
 ----
 BR76496
-A monster can move through a teammate that follows it or that has fewer hit points than it does, swapping places with it. [Monsters.c:3638-3672](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L3638-L3672), [Monsters.c:3833-3861](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L3833-L3861)
+A monster can swap places with a teammate in its destination square if that teammate follows it or has fewer hit points, unless either creature's condition or the teammate's type prevents being passed through. [Monsters.c:3642-3677](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L3642-L3677), [Monsters.c:3831-3867](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L3831-L3867)
 ----
 BR70440
 A monster will not move through an enemy, through its own leader, or through you. [Monsters.c:3638-3672](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L3638-L3672)
@@ -237,7 +237,7 @@ BR53265
 A wandering monster travels between checkpoints, choosing ones it has not recently visited and clearing roughly half of them at a time. [Monsters.c:1221-1242](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L1221-L1242), [Monsters.c:3603-3632](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L3603-L3632)
 ----
 BR52896
-A wandering monster picks a new checkpoint when its path is blocked. [Monsters.c:3603-3622](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L3603-L3622)
+A wandering monster that has no valid path toward its current checkpoint marks that checkpoint finished, chooses a new one, and if still pathless moves randomly. [Monsters.c:1238-1258](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L1238-L1258), [Monsters.c:3610-3625](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L3610-L3625)
 ----
 BR98439
 Burning monsters avoid terrain that could burn or explode and harm them. [Monsters.c:1434-1440](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L1434-L1440)
@@ -282,7 +282,7 @@ BR29646
 A fleeing monster that is not permanently fleeing stops fleeing and resumes hunting once the feared enemy is at least 3 squares away. [Monsters.c:1783-1788](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L1783-L1788)
 ----
 BR27256
-A monster that panics near death begins fleeing when its health drops to a quarter or less and returns to the fight once it has healed back to three quarters or more. [Monsters.c:1774-1782](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L1774-L1782), [Monsters.c:1803-1814](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L1803-L1814)
+A monster that panics near death begins fleeing when its health drops to a quarter or less and returns to the fight once it has healed back to three quarters or more. [Monsters.c:1791-1799](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L1791-L1799), [Monsters.c:1818-1827](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L1818-L1827)
 ----
 BR54211
 A permanently fleeing thief that loses the item it stole returns to normal behaviour, as an ally if it follows you and otherwise hunting. [Monsters.c:1789-1801](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L1789-L1801)
@@ -291,13 +291,13 @@ BR95165
 A cornered fleeing monster attacks rather than stand still. [Monsters.c:3512-3525](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L3512-L3525)
 ----
 BR70006
-A monster stays 6 or more squares from a weapon-immune or invulnerable enemy that can move, but not from an immobile one. [Monsters.c:2954-2964](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L2954-L2964)
+A monster stays 6 or more squares from a weapon-immune or invulnerable enemy that can move, but not from an immobile one. [Monsters.c:2951-2956](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L2951-L2956)
 ----
 BR54493
 Within 3 squares a monster will not charge a self-destructing enemy or one that keeps its distance. [Monsters.c:2972-2977](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L2972-L2977)
 ----
 BR54560
-A hunting poisonous monster turns and flees rather than charge a target that is already fatally poisoned, once that target is within 2 squares. [Monsters.c:2979-2983](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L2979-L2983), [Monsters.c:1771-1773](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L1771-L1773)
+A hunting poisonous monster turns and flees rather than charge a target that is already fatally poisoned, once that target is within 2 squares. [Monsters.c:2976-2980](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L2976-L2980), [Monsters.c:1788-1790](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L1788-L1790)
 ----
 BR83734
 A hunting monster follows the rising scent gradient toward you. [Monsters.c:2843-2863](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L2843-L2863)
@@ -354,7 +354,7 @@ BR57291
 A monster will not target you with discord, nor target an already-discordant creature. [Monsters.c:2664-2670](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L2664-L2670)
 ----
 BR57407
-A monster will not heal a creature that is already at full health. [Monsters.c:2739-2742](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L2739-L2742)
+A monster will not heal a creature that is already at full health. [Monsters.c:2735-2739](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L2735-L2739)
 ----
 BR57424
 Monsters never cast tunneling or obstruction. [Monsters.c:2744-2747](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L2744-L2747)
@@ -381,7 +381,7 @@ BR59028
 A terrain-effect bolt is not cast if it would entangle an already-entangled creature or have no effect on the target. [Monsters.c:2646-2662](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L2646-L2662)
 ----
 BR59057
-Against enemies, negation is cast to strip haste, telepathy or protection, to destroy a creature that dies if negated, to strip a revenant's immunity to weapons, to drop a fire-immune or levitating target into lava or a chasm, or to dispel an ally's discord. [Monsters.c:2673-2693](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L2673-L2693)
+Against enemies, negation is cast to strip haste, telepathy or protection, to destroy a creature that dies if negated, to strip a revenant's immunity to weapons, to drop a fire-immune or levitating target into lava, deep water or a chasm, or to dispel an ally's discord. [Monsters.c:2673-2693](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L2673-L2693)
 ----
 BR59340
 Allies will not negate a player knowingly wearing identified reflection armor, nor ever destroy an allied creature. [Monsters.c:2694-2704](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L2694-L2704)
@@ -402,7 +402,7 @@ BR60808
 A monster tries to summon before using a bolt. [Monsters.c:2809-2813](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L2809-L2813)
 ----
 BR61366
-A monster's spell is announced by name when you can see it. [Monsters.c:2759-2763](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L2759-L2763)
+A monster's spell is announced by name when you can see it. [Monsters.c:2756-2760](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L2756-L2760)
 ----
 BR61446
 If a monster's spell kills you, the death screen names the monster. [Monsters.c:2771-2773](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L2771-L2773)
@@ -411,7 +411,7 @@ BR80604
 A fleeing monster that can blink has a 30% chance — every time if it never holds back its ability — to blink toward greater safety and end its turn. [Monsters.c:3492-3499](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L3492-L3499), [Monsters.c:2394-2407](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L2394-L2407), [Monsters.c:2290-2361](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L2290-L2361)
 ----
 BR61713
-A hunting monster that can blink has a 30% chance each turn — every time if it never holds back its ability — to blink up the scent trail toward you and end its turn. [Monsters.c:3423-3430](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L3423-L3430)
+A hunting monster that can blink has a 30% chance each turn — every time if it never holds back its ability — to blink up the scent trail toward you and end its turn. [Monsters.c:3431-3445](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L3431-L3445)
 ----
 BR61728
 An allied monster that can blink teleports toward the nearest enemy, using a distance map it constructs. [Monsters.c:3158-3205](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L3158-L3205)
@@ -420,7 +420,7 @@ BR61736
 A levitating, liquid-bound, submerged, or web-shooting monster attacks you directly when you are in its field of view. [Monsters.c:3462-3467](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L3462-L3467)
 ----
 BR61833
-A hunting monster adjacent to an enemy that is your ally, and not adjacent to you, attacks that ally. [Monsters.c:3445-3460](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L3445-L3460)
+A hunting monster adjacent to an enemy that is your ally, and not adjacent to you, attacks that ally. [Monsters.c:3447-3461](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L3447-L3461)
 ----
 BR62492
 A wandering monster standing in harmful terrain spends its turn escaping it. [Monsters.c:3531-3553](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L3531-L3553)
@@ -459,7 +459,7 @@ BR64170
 An immobile monster can act only by casting a spell; otherwise it waits at attack speed. [Monsters.c:3387-3395](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L3387-L3395)
 ----
 BR64623
-A hunting eel or kraken charges only while you are in water. [Monsters.c:3430-3433](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L3430-L3433)
+A hunting eel or kraken charges only while you are in water. [Monsters.c:3431-3435](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L3431-L3435)
 ----
 BR64668
 An always-hunting monster that has given up on your scent paths straight toward you. [Monsters.c:3468-3473](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L3468-L3473)

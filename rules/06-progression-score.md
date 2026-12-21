@@ -24,7 +24,7 @@ A new game resets the accumulated gold and the total gold generated so far to 0.
 ----
 BR59025
 A new game resets the player turn count and the absolute turn count to 0.
-[RogueMain.c:379-380](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/RogueMain.c#L379-L380)
+[RogueMain.c:381-382](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/RogueMain.c#L381-L382)
 ----
 BR74104
 The player starts with 12 strength.
@@ -47,8 +47,8 @@ The player starts with uncursed non-runic leather armor that is immediately equi
 [RogueMain.c:437-442](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/RogueMain.c#L437-L442)
 ----
 BR75391
-In a debug build the player additionally starts with a clairvoyance ring, an awareness ring, a powerful runic dagger and runic leather armor, five high-charge staves, and four wands.
-[RogueMain.c:451-531](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/RogueMain.c#L451-L531)
+In wizard mode the player additionally starts with a clairvoyance ring, an awareness ring, a powerful runic dagger and runic leather armor, five high-charge staves, and four wands.
+[RogueMain.c:455-535](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/RogueMain.c#L455-L535)
 ----
 BR78012
 The welcome message tells the player to retrieve the Amulet of Yendor from a specific floor of the dungeon and escape with it, naming that floor with an ordinal number.
@@ -73,7 +73,7 @@ Descent is capped at the dungeon's deepest level: while there, any attempt to mo
 ----
 BR11461
 Monsters near the player that are able to use stairs will follow the player to the next level, approaching the stairs after a delay based on their distance.
-[RogueMain.c:590-628](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/RogueMain.c#L590-L628)
+[RogueMain.c:592-628](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/RogueMain.c#L592-L628)
 ----
 BR71115
 When the player leaves a level, its map, items, and monsters are saved; returning to it restores that saved state.
@@ -115,8 +115,8 @@ A victory screen tallies the carried gold plus the value of every carried item t
 [RogueMain.c:1300-1306](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/RogueMain.c#L1300-L1306)
 ----
 BR44153
-The victory high-score description records whether the player escaped or mastered the dungeon and reports lumenstones carried as none, one, or a count (e.g. "with 3 lumenstones").
-[RogueMain.c:1349-1356](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/RogueMain.c#L1349-L1356)
+A victory is written into the high score list as "Escaped the Dungeons of Doom!" or "Mastered the Dungeons of Doom!", followed by "with a lumenstone!" for one carried lumenstone or "with 3 lumenstones!" for a larger count.
+[RogueMain.c:1371-1378](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/RogueMain.c#L1371-L1378)
 ----
 BR87073
 A victory saves a high score only when not in wizard mode and not during playback.
@@ -171,7 +171,7 @@ The death high-score text reports the score as gold, phrased "with treasure wort
 ----
 BR74433
 The high-score entry saved on death describes only the killer and depth, omitting the treasure amount.
-[RogueMain.c:1186-1188](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/RogueMain.c#L1186-L1188)
+[RogueMain.c:1181-1192](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/RogueMain.c#L1181-L1192)
 ----
 BR86443
 In easy mode the final score is divided by ten, both on death and on victory.
@@ -194,11 +194,10 @@ Both endings mark the game as having ended with a success exit status.
 ----
 BR80910
 Easy mode is enabled from an in-game confirmation prompt.
-[RogueMain.c:1411-1415](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/RogueMain.c#L1411-L1415)
+[RogueMain.c:1415-1419](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/RogueMain.c#L1415-L1419)
 ----
 BR88010
-While easy mode is active the player takes only 20% as much damage.
-[RogueMain.c:1420](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/RogueMain.c#L1420)
+While easy mode is active, positive damage dealt to the player is reduced to one fifth, with a minimum of 1 damage. [Combat.c:1556-1560](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Combat.c#L1556-L1560)
 ----
 BR90722
 Enabling easy mode announces that the player will suffer a 90% income tax.
@@ -259,7 +258,7 @@ A wizard-created item is added to the pack and announced by name.
 ----
 BR34341
 A wizard-created gem records the current depth as its origin.
-[Wizard.c:475-477](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Wizard.c#L475-L477)
+[Wizard.c:474-476](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Wizard.c#L474-L476)
 ----
 BR27330
 Wizard mode allows the player to create an arbitrary monster from the catalog, excluding the lich and the phoenix.
@@ -284,7 +283,7 @@ A wizard-created turret can only be placed on a wall.
 ----
 BR13174
 A wizard-created monster that is not a turret can only be placed on an unobstructed location.
-[Wizard.c:390-392](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Wizard.c#L390-L392)
+[Wizard.c:389-391](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Wizard.c#L389-L391)
 ----
 BR15672
 Choosing an invalid location for a wizard-created monster discards the monster.

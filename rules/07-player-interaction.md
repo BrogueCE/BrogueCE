@@ -60,7 +60,7 @@ Resetting the "recent" game statistics asks "Reset recent stats?" first.
 BR50163
 A general alert is shown as a box with a single OK button; it is
 dismissed with Return or space.
-[MainMenu.c:640-650](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/MainMenu.c#L640-L650)
+[MainMenu.c:641-651](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/MainMenu.c#L641-L651)
 ---
 ----
 BR50315
@@ -236,8 +236,8 @@ BR44457
 The sidebar lists your character first, then creatures, then items, then
 notable terrain, each from closest to farthest, in two passes: what you see directly
 first, then what you only sense indirectly.
-[IO.c:3771-3791](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/IO.c#L3771-L3791)
-[IO.c:3793-3861](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/IO.c#L3793-L3861)
+[IO.c:3774-3794](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/IO.c#L3774-L3794)
+[IO.c:3796-3864](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/IO.c#L3796-L3864)
 ----
 BR63184
 The bottom line of the sidebar is reserved for the current dungeon depth.
@@ -295,11 +295,9 @@ effects.
 [IO.c:4629-4661](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/IO.c#L4629-L4661)
 ----
 BR19836
-A monster's current behavior is labeled in the sidebar, e.g. (Sleeping),
-(Ally), (Fleeing), (Wandering), (Hunting), (Captive), (Helpless), (Off balance),
-(Guarding), or (Worshiping); a hallucinating player instead sees a random silly
-label such as (Dancing) or (Gibbering).
-[IO.c:4719-4753](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/IO.c#L4719-L4753)
+A monster's current behavior is labeled in the sidebar as Captive, Helpless, Sleeping, Ally, Fleeing, Worshiping, Guarding, Wandering, Off balance, or Hunting. While hallucinating, the player instead sees a random silly label such as Dancing, Singing, or Quivering.
+[IO.c:4562-4579](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/IO.c#L4562-L4579)
+[IO.c:4789-4817](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/IO.c#L4789-L4817)
 ----
 BR23017
 Poison that would kill the target before it wears off is labeled "Fatal
@@ -326,8 +324,8 @@ The player's own sidebar entry shows the stealth range.
 ----
 BR27301
 In the player's sidebar entry, armor is shown with a "?" if the worn
-armor is unidentifiable.
-[IO.c:4676-4689](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/IO.c#L4676-L4689)
+armor is unidentified.
+[IO.c:4680-4693](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/IO.c#L4680-L4693)
 ----
 BR56096
 The player's entry is tagged "(invisible)", "(dark)", or "(lit)"
@@ -387,10 +385,8 @@ wands.
 [IO.c:4248-4261](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/IO.c#L4248-L4261)
 ----
 BR27870
-In the discovered-items screen, identified kinds are shown by name, while
-unidentified kinds show a good/bad magic marker and the percentage chance of
-generating that kind.
-[IO.c:4158-4184](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/IO.c#L4158-L4184)
+In the discovered-items screen, identified kinds are shown with their item symbol and name, while unidentified kinds are gray and show the percentage chance of generating that kind. Unidentified kinds with good or bad magic polarity also show the corresponding magic marker.
+[IO.c:4217-4242](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/IO.c#L4217-L4242) [Items.c:7445-7494](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L7445-L7494)
 ----
 BR99608
 The discovered-items screen closes on any key or click.
@@ -415,7 +411,7 @@ Game Stats (`G`).
 BR30507
 A new seeded game prompts "Generate dungeon with seed number:", accepting
 up to 20 digits.
-[MainMenu.c:1156-1161](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/MainMenu.c#L1156-L1161)
+[MainMenu.c:1157-1162](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/MainMenu.c#L1157-L1162)
 ----
 BR88652
 The previous game's seed is offered as the default in the seed prompt.
@@ -429,7 +425,7 @@ game.
 BR76508
 A seed too large for the numeric range is clamped to the maximum value,
 18446744073709551615 (2^64 − 1).
-[MainMenu.c:1163-1166](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/MainMenu.c#L1163-L1166)
+[MainMenu.c:1164-1166](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/MainMenu.c#L1164-L1166)
 ----
 BR97169
 The Change Variant dialog describes and lets the player pick Rapid
@@ -612,7 +608,7 @@ text is shown in a box with a "--MORE--" acknowledgment before playback resumes.
 BR21015
 Starting to view a recording pauses playback and shows "recording
 paused. Press space to play."; resuming shows "recording unpaused.".
-[Recordings.c:809-825](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Recordings.c#L809-L825)
+[Recordings.c:820-832](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Recordings.c#L820-L832)
 ---
 ----
 BR77744
@@ -705,6 +701,7 @@ easy mode, hide color effects, display stealth range, enable graphics, view feat
 view discovered items, view the dungeon seed, and help, in addition to save and
 quit.
 [IO.c:170-362](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/IO.c#L170-L362)
+[IO.c:380-396](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/IO.c#L380-L396)
 ----
 BR70026
 In a filename or numeric text prompt, the Delete key removes the last
@@ -738,7 +735,7 @@ attack, with control or shift to run.
 BR53953
 The dungeon seed is reported in the message area along with the turn
 number, game mode (if not normal), and version.
-[IO.c:4390-4406](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/IO.c#L4390-L4406)
+[IO.c:4394-4410](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/IO.c#L4394-L4410)
 ----
 BR78309
 If the seed is hidden it is reported as "HIDDEN".

@@ -56,8 +56,8 @@ Note: Grid.c:382-383 is the birth branch of cellularAutomataRound inside createB
 ----
 BR93785
 "A floor tile with enough neighbouring floor tiles remains floor when a dungeon feature is shaped, so solid floor inside the feature is not carved away."
-Citation: [Grid.c:384-386](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Grid.c#L384-L386)
-Note: Grid.c:384-386 keeps an existing floor tile when the number of neighbouring floor tiles matches the shaping rule, preserving solid floor inside the feature. No rule in rules/* describes this survival behavior. ID BR93785 is unique across rules/ and test/NewRules.txt.
+Citation: [Grid.c:389-392](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Grid.c#L389-L392)
+Note: Grid.c:389-392 keeps an existing floor tile when the number of neighbouring floor tiles matches the shaping rule, preserving solid floor inside the feature. No rule in rules/* describes this survival behavior. ID BR93785 is unique across rules/ and test/NewRules.txt.
 
 ----
 BR11497
@@ -236,8 +236,8 @@ Note: MainMenu.c:1271-1273 is the High Scores case: it resets the pending action
 ----
 BR39926
 "Before each attempt at generating a dungeon feature's blob, the working area is wiped completely empty, so no tiles left over from a previous attempt can leak into the next one."
-Citation: [Grid.c:432-434](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Grid.c#L432-L434)
-Note: Grid.c:432-434 is the start of createBlobOnGrid's do-loop (within the cited Grid.c:418-441 block): every generation attempt clears the buffer with fillGrid(grid, 0) before seeding, so a discarded attempt leaves no residue behind. Existing rules cover only the cellular automata round itself (BR13087, BR21409, BR93785, BR36680) and contiguous-region measurement (BR10340); no rule in rules/* describes this per-attempt clearing. ID BR39926 is unique across rules/ and test/.
+Citation: [Grid.c:447-449](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Grid.c#L447-L449), [Grid.c:56-64](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Grid.c#L56-L64)
+Note: Grid.c:447-449 is the start of createBlobOnGrid's do-loop (the loop body runs through Grid.c:542-544): every generation attempt clears the buffer with fillGrid(grid, 0) at Grid.c:449 before seeding, so a discarded attempt leaves no residue behind; fillGrid at Grid.c:56-64 overwrites every square of the grid it is given. Existing rules cover only the cellular automata round itself (BR13087, BR21409, BR93785, BR36680) and contiguous-region measurement (BR10340); no rule in rules/* describes this per-attempt clearing. ID BR39926 is unique across rules/ and test/.
 
 ----
 BR13355
@@ -296,14 +296,14 @@ Note: MainMenu.c:445-449 appends the Wizard Mode heading and its full descriptio
 ----
 BR41599
 "When the game has ended, the current turn is abandoned immediately: no further turns are processed, so nothing in the dungeon — no monsters, no hunger, no counters — changes after the game is over."
-Citation: [Time.c:2256-2258](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Time.c#L2256-L2258)
-Note: Time.c:2256-2258 is the check at the top of the turn loop: each iteration begins by testing whether the game has ended and returns at once if so, skipping the rest of that iteration; identical end-of-game exits also sit mid-turn at Time.c:2380-2382, Time.c:2432-2434, Time.c:2479-2481, and Time.c:2575-2577. The death rules (BR10001-BR10011, BR86062) and quit rule BR56397 say when the game ends, but no rule in rules/* describes turn processing stopping afterward. ID BR41599 is unique across rules/.
+Citation: [Time.c:2295-2298](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Time.c#L2295-L2298)
+Note: Time.c:2295-2298 is the check at the top of the turn loop: each iteration begins by testing whether the game has ended and returns at once if so, skipping the rest of that iteration; identical end-of-game exits also sit mid-turn at Time.c:2432-2434, Time.c:2484-2486, Time.c:2531-2533, and Time.c:2627-2629. The death rules (BR10001-BR10011, BR86062) and quit rule BR56397 say when the game ends, but no rule in rules/* describes turn processing stopping afterward. ID BR41599 is unique across rules/.
 
 ----
 BR29087
 "Turns spent paralyzed pass in the dungeon but are not counted in your run's turn total, so the turn count recorded for the run is lower than the number of turns that actually elapsed."
-Citation: [Time.c:2260-2262](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Time.c#L2260-L2262), [platformdependent.c:496](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/platform/platformdependent.c#L496)
-Note: Time.c:2260-2262 increments the player's turn count only when paralysis is not in effect, so a turn spent paralyzed adds nothing to the count, and platformdependent.c:496 stores that same player turn count as the run's turn total in the run history. BR77317 says turns keep passing while you are paralyzed and BR59025 says the count is reset to 0 in a new game, but no rule in rules/* describes that paralyzed turns are left out of the recorded turn total. ID BR29087 is unique across rules/.
+Citation: [Time.c:2300-2302](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Time.c#L2300-L2302), [platformdependent.c:519](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/platform/platformdependent.c#L519)
+Note: Time.c:2300-2302 increments the player's turn count only when paralysis is not in effect, so a turn spent paralyzed adds nothing to the count, and platformdependent.c:519 stores that same player turn count as the run's turn total in the run history. BR77317 says turns keep passing while you are paralyzed and BR59025 says the count is reset to 0 in a new game, but no rule in rules/* describes that paralyzed turns are left out of the recorded turn total. ID BR29087 is unique across rules/.
 
 ----
 BR39683
@@ -470,8 +470,8 @@ Note: Buttons.c:282-288 picks between two waits during the flash: 50 millisecond
 ----
 BR31297
 "Each game begins with a fixed stock of 100 items set aside for monsters to be generated carrying, and every monster generated with an item takes one from that stock; the stock is never replenished, so once those 100 items have been handed out no further monsters are ever generated carrying anything."
-Citation: [GlobalsBase.c:51](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/GlobalsBase.c#L51), [RogueMain.c:335-343](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/RogueMain.c#L335-L343), [Monsters.c:147-150](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L147-L150)
-Note: GlobalsBase.c:51 declares the pool; RogueMain.c:335-343 stocks it exactly once when a game is initialized, generating MAX_ITEMS_IN_MONSTER_ITEMS_HOPPER = 100 items (Rogue.h:1147), and Monsters.c:147-148 removes the drawn item when a monster is generated carrying it — nothing ever puts an item back, so the pool only shrinks. BR46783 says a monster may be generated carrying an item drawn from this pool and BR53451 describes the "carries an item" trait, but neither describes the one-time 100-item stock or its exhaustion, and no other rule in rules/* does. ID BR31297 is unique across rules/ and test/.
+Citation: [GlobalsBase.c:51](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/GlobalsBase.c#L51), [Rogue.h:1165](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Rogue.h#L1165), [RogueMain.c:336-344](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/RogueMain.c#L336-L344), [Monsters.c:155-164](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L155-L164)
+Note: GlobalsBase.c:51 declares the pool; RogueMain.c:336-344 stocks it exactly once when a game is initialized, generating MAX_ITEMS_IN_MONSTER_ITEMS_HOPPER = 100 items (Rogue.h:1165), and Monsters.c:161-162 removes the drawn item when a monster is generated carrying it — nothing ever puts an item back, so the pool only shrinks. BR46783 says a monster may be generated carrying an item drawn from this pool and BR53451 describes the "carries an item" trait, but neither describes the one-time 100-item stock or its exhaustion, and no other rule in rules/* does. ID BR31297 is unique across rules/ and test/.
 
 ----
 BR19196
@@ -561,7 +561,7 @@ Note: Wizard.c:126-132 offers runic buttons only for a weapon with no quiver num
 BR24625
 "When the runic chooser appears for a weapon created in wizard mode, a hammer, war axe, pike, or broadsword is offered only the mercy and plenty runics, while any other weapon is offered every runic."
 Citation: [Wizard.c:118-130](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Wizard.c#L118-L130)
-Note: Wizard.c:119-124 limits the offered buttons for hammers, war axes, pikes, and broadswords to the runics beyond the good ones — mercy and plenty (Globals.c:1588-1599, indices 8-9 of the ten weapon runics, matching NUMBER_GOOD_WEAPON_ENCHANT_KINDS at Rogue.h:838) — and adds the same offset to the player's selection at Wizard.c:155; Wizard.c:126-130 offers all ten runics for any other weapon with no quiver number. BR36714 cites Wizard.c:106-173 but describes only that a runic can be given and the vorpal-target step; BR58106 and BR58888 concern how dungeon-generated items gain runics, not this chooser's contents, so no rule in rules/* describes the heavy-weapon restriction. ID BR24625 is unique across all rule files.
+Note: Wizard.c:119-124 limits the offered buttons for hammers, war axes, pikes, and broadswords to the runics beyond the good ones — mercy and plenty (Globals.c:1588-1599, indices 8-9 of the ten weapon runics, matching NUMBER_GOOD_WEAPON_ENCHANT_KINDS at Rogue.h:838) — and adds the same offset to the player's selection at Wizard.c:155; Wizard.c:126-130 offers all ten runics for any other weapon with no quiver number. BR36714 cites Wizard.c:152-157 but describes only that a runic can be given and the vorpal-target step; BR58106 and BR58888 concern how dungeon-generated items gain runics, not this chooser's contents, so no rule in rules/* describes the heavy-weapon restriction. ID BR24625 is unique across all rule files.
 
 ----
 BR25587
@@ -603,7 +603,7 @@ Note: Buttons.c:113 guards the per-character plot at Buttons.c:114 with a displa
 BR12483
 "Every screen cell a button covers is marked with that button's opacity when the menu is drawn as an overlay, so a translucent button lets the screen behind it show through rather than blocking it; buttons appear at 95% opacity in menus such as the actions menu and the inventory, and at 75% along the bottom row."
 Citation: [Buttons.c:115-118](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Buttons.c#L115-L118)
-Note: Buttons.c:115-118 stores the button's opacity in each covered cell of the overlay buffer (direct-to-screen drawing has no buffer, so no opacity is recorded there); buttons get translucent opacities at IO.c:189 and IO.c:454 (95 and 75) and Items.c:2875 (95), and hovering or pressing applies the opacity twice to make the button more see-through (Buttons.c:73-76), all blending when the overlay is composited. BR30288 describes 95% opacity only for the whole help-screen overlay citing IO.c, and no rule in rules/* describes button cells carrying opacity. ID BR12483 is unique across all rule files.
+Note: Buttons.c:115-118 stores the button's opacity in each covered cell of the overlay buffer (direct-to-screen drawing has no buffer, so no opacity is recorded there); buttons get translucent opacities at IO.c:188 and IO.c:453 (95 and 75) and Items.c:2910 (95), and hovering or pressing applies the opacity twice to make the button more see-through (Buttons.c:73-76), all blending when the overlay is composited. BR30288 describes 95% opacity only for the whole help-screen overlay citing IO.c, and no rule in rules/* describes button cells carrying opacity. ID BR12483 is unique across all rule files.
 
 ----
 BR14317
@@ -650,8 +650,8 @@ Note: IO.c:3109-3110 detects a quotation mark immediately followed by a period o
 ----
 BR40849
 "The color codes that tint parts of a message are skipped while sentences are fixed up, so a message's colors are never disturbed and the first visible letter of a line is still the one that gets capitalized."
-Citation: [IO.c:3107-3108](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/IO.c#L3107-L3108)
-Note: IO.c:3107-3108 jumps over a color escape sequence without examining its bytes, so neither the capitalization (IO.c:3116-3118) nor the quotation-ordering swap (IO.c:3109-3113) can treat a color code as text; without the skip, a line whose first visible letter follows a color change would not be capitalized and the color sequence itself could be rewritten. BR31995 covers only choosing message color by importance; no rule in rules/* describes color codes being left untouched while messages are formatted for display. ID BR40849 is unique across all rule files.
+Citation: [IO.c:3110-3111](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/IO.c#L3110-L3111), [IO.c:3117-3121](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/IO.c#L3117-L3121)
+Note: IO.c:3110-3111 jumps over a color escape sequence without examining its bytes, so neither the capitalization (IO.c:3117-3121) nor the quotation-ordering swap (IO.c:3112-3116) can treat a color code as text; without the skip, a line whose first visible letter follows a color change would not be capitalized and the color sequence itself could be rewritten. BR31995 covers only choosing message color by importance; no rule in rules/* describes color codes being left untouched while messages are formatted for display. ID BR40849 is unique across all rule files.
 
 ----
 BR15615
@@ -680,14 +680,14 @@ Note: In Globals.c:1094-1110 the blood field of each monster entry holds the sub
 ----
 BR24821
 "A thrown item's flight ends as soon as it reaches a non-submerged creature's square: any item thrown along a line occupied by a creature — a potion, a scroll, food, a missed weapon — stops at that creature and resolves there (shatters, bursts, or lands) instead of flying past it."
-Citation: [Items.c:6124-6147](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L6124-L6147)
-Note: Items.c:6124-6126 detects a non-submerged creature on the projectile's path and the break at Items.c:6146 exits the cell loop at that square, after which the potion shatter (Items.c:6202-6274), incendiary dart burst (Items.c:6275-6281), or floor drop (Items.c:6283-6287) all resolve at the creature's location; a weapon that scores a hit instead consumes itself first (Items.c:6140-6145, covered by BR15388). Rules BR77762, BR36664, and BR16839 describe what happens at the impact point but none states that a creature arrests a thrown item's flight. ID BR24821 is unique across all rule files.
+Citation: [Items.c:6150-6178](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L6150-L6178), [Items.c:6232-6316](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L6232-L6316)
+Note: Items.c:6154-6156 detects a non-submerged creature on the projectile's path and the break at Items.c:6176 exits the cell loop at that square, after which the potion shatter (Items.c:6232-6304), incendiary dart burst (Items.c:6305-6312), or floor drop (Items.c:6313-6316) all resolve at the creature's location; a weapon that scores a hit instead consumes itself first (Items.c:6170-6175, covered by BR15388). Rules BR77762, BR36664, and BR16839 describe what happens at the impact point but none states that a creature arrests a thrown item's flight. ID BR24821 is unique across all rule files.
 
 ----
 BR16923
 "A submerged creature is passed over by a thrown item: the item neither strikes nor stops at a creature that is submerged, and continues along its path as if the creature were not there."
-Citation: [Items.c:6124-6147](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L6124-L6147)
-Note: The guard at Items.c:6126 (`!(monst->bookkeepingFlags & MB_SUBMERGED)`) wraps the whole creature-hit block — the weapon strike at Items.c:6140-6145 and the flight-ending break at Items.c:6146, closed by the brace at Items.c:6147 — so for a submerged creature the loop simply continues to the next cell. Existing submerged rules (BR92702, BR97021, BR90851, BR47057) cover hiding, vision, explosions, and fire, but none covers thrown items. ID BR16923 is unique across all rule files.
+Citation: [Items.c:6154-6178](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L6154-L6178)
+Note: The guard at Items.c:6156 (`!(monst->bookkeepingFlags & MB_SUBMERGED)`) wraps the whole creature-hit block, Items.c:6156-6177 — the weapon strike at Items.c:6170-6175 and the flight-ending break at Items.c:6176, closed by the brace at Items.c:6177 — so for a submerged creature the loop simply continues to the next cell. Existing submerged rules (BR92702, BR97021, BR90851, BR47057) cover hiding, vision, explosions, and fire, but none covers thrown items. ID BR16923 is unique across all rule files.
 
 ----
 BR24544
@@ -837,7 +837,7 @@ Note: Time.c:1134-1136 gates the block on the promotion not being a fire promoti
 BR39424
 "During playback of a recording, no travel path is drawn from the player to the cursor."
 Citation: [IO.c:617-653](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/IO.c#L617-L653)
-Note: IO.c:617 gates the entire path-drawing block (IO.c:617-653, which contains the destination and route computation) on not playing back, so during playback no route is computed or highlighted. The comment at IO.c:78 likewise records that "There are no cursor paths during playback." BR92554 covers the playback examine prompt and BR15841/BR37867 cover path drawing during normal play. ID BR39424 is unique across rules/ and test/.
+Note: IO.c:617 gates the entire path-drawing block (IO.c:617-653, which contains the destination and route computation) on not playing back, so during playback no route is computed or highlighted. The comment at IO.c:82 likewise records that "There are no cursor paths during playback." BR92554 covers the playback examine prompt and BR15841/BR37867 cover path drawing during normal play. ID BR39424 is unique across rules/ and test/.
 
 ----
 BR41059
@@ -860,8 +860,8 @@ Note: getClosestValidLocationOnMap at IO.c:109-132 compares squared coordinate d
 ----
 BR17379
 "Sentinels are found in groups: a sentinel sanctuary holds a cluster of several sentinel statues, some standing in the room and others set into its walls."
-Citation: [Globals.c:1286](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Globals.c#L1286), [GlobalsBrogue.c:275-286](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/variants/GlobalsBrogue.c#L275-L286)
-Note: Globals.c:1286 states that sentinels are always found in groups. The sentinel sanctuary blueprint at GlobalsBrogue.c:275-286 is the only place in the game data that generates sentinels, and its two statue features place 3-5 and 10-15 sentinels at once (GlobalsBrogue.c:282-283), so sentinels always appear in numbers. The bestiary rule BR20321 gives only the sentinel's stats, traits, and spells, and BR47059 covers the healing it casts on allies, but no rule in rules/* states that sentinels are generated in groups. ID BR17379 is unique across rules/ and test/.
+Citation: [Globals.c:1265](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Globals.c#L1265), [GlobalsBrogue.c:277-288](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/variants/GlobalsBrogue.c#L277-L288)
+Note: Globals.c:1265 states that sentinels are always found in groups. The "Sentinel sanctuary" blueprint at GlobalsBrogue.c:277-288 is the main place in the game data that generates sentinels, and its two sentinel statue features place 3-5 in the room and 10-15 in the walls at once (GlobalsBrogue.c:284-285); the "Sentinels" room at GlobalsBrogue.c:615-618 places a further cluster of 3 in view of its origin, so sentinels always appear in numbers. The bestiary rule BR20321 gives only the sentinel's stats, traits, and spells, and BR47059 covers the healing it casts on allies, but no rule in rules/* states that sentinels are generated in groups. ID BR17379 is unique across rules/ and test/.
 
 ----
 BR18004

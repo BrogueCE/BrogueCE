@@ -123,13 +123,13 @@ Note: Architect.c:39-46 returns true when any of the four terrain layers — dun
 BR38319
 "When the game judges the level's open space — for example to tell a hallway from a room, to check whether a lake, machine or feature would cut off part of the level, or to rebuild a vault's interior — ordinary walkable floor counts as open, while walls, lava, deep water, chasms, traps and fire count as solid. Secret doors, doors opened by a key, and door-like barriers such as a portcullis, barricade or statue instead count as open even though they block walking."
 Citation: [Architect.c:48-55](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Architect.c#L48-L55)
-Note: Architect.c:48-55 is the passability test: a tile without a pathing blocker passes, and a pathing blocker passes only if it obstructs passability and is secret, key-promoted or level-connecting. Its callers decide hallway-versus-room shape (Architect.c:187-188 via passableArcCount, used at Architect.c:512 and Architect.c:3668 and by Items.c:632,733, Monsters.c:829,1500-1501, Grid.c:188,301), whether blocking terrain would disconnect the level (Architect.c:3156,3185-3200, gating Architect.c:728-731,1219-1222,1473,1860,3436), and vault interior rebuilding (Architect.c:754). BR59986, BR86387, BR44816, BR82515 and BR68008 describe those analyses but none states which terrain counts as open or that these door types are openings. ID BR38319 is unique across rules/ and test/NewRules.txt.
+Note: Architect.c:48-55 is the passability test: a tile without a pathing blocker passes, and a pathing blocker passes only if it obstructs passability and is secret, key-promoted or level-connecting. Its callers decide hallway-versus-room shape (Architect.c:171-188 via passableArcCount, used at Architect.c:508 and Architect.c:3648 and by Items.c:633,734, Monsters.c:843,1515-1516, Grid.c:195,308), whether blocking terrain would disconnect the level (Architect.c:3150,3165,3180, gating Architect.c:724,727,1197,1200,1455,1844,3416), and vault interior rebuilding (Architect.c:750). BR59986, BR86387, BR44816, BR82515 and BR68008 describe those analyses but none states which terrain counts as open or that these door types are openings. ID BR38319 is unique across rules/ and test/NewRules.txt.
 
 ----
 BR32708
 "To shape a cave or lake, the game measures the largest connected region left after smoothing and regenerates the whole pattern until that region's bounding box is at least the required minimum width and height. It then keeps only that largest region and discards every smaller one, so the finished feature is a single connected body of at least the required size."
-Citation: [Grid.c:468-507](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Grid.c#L468-L507), [Grid.c:527-540](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Grid.c#L527-L540)
-Note: Grid.c:468-483 marks each connected region and records the largest one, Grid.c:490-507 scans its columns (and the rows that follow) to find its minimum and maximum coordinates, and Grid.c:524-529 computes the width and height from that bounding box, repeating the entire noise-and-smoothing attempt while the largest region is smaller than the requested minimum or absent. Grid.c:531-540 then rewrites the grid so only the largest region survives. BR55910 says a lake blob is at least 4 x 4 but attributes that only to the call site, BR72185 and BR51980 give cave and cavern sizes from the call site, and BR10340 describes contiguous-region measurement; none states that the largest region is selected, that its bounding box controls the retry, or that all other regions are discarded. ID BR32708 is unique across rules/, and new_rule_id.sh generated it.
+Citation: [Grid.c:486-544](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Grid.c#L486-L544), [Grid.c:546-555](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Grid.c#L546-L555)
+Note: Grid.c:486-498 marks each connected region and records the largest one, Grid.c:500-537 scans its columns (and the rows that follow) to find its minimum and maximum coordinates, and Grid.c:539-544 computes the width and height from that bounding box, repeating the entire noise-and-smoothing attempt while the largest region is smaller than the requested minimum or absent. Grid.c:546-555 then rewrites the grid so only the largest region survives. BR55910 says a lake blob is at least 4 x 4 but attributes that only to the call site, BR72185 and BR51980 give cave and cavern sizes from the call site, and BR10340 describes contiguous-region measurement; none states that the largest region is selected, that its bounding box controls the retry, or that all other regions are discarded. ID BR32708 is unique across rules/, and new_rule_id.sh generated it.
 
 ----
 BR15799
@@ -194,8 +194,8 @@ Note: GlobalsBase.c:99 defines light blue, and the dungeon-exit terrain row at G
 ----
 BR31847
 "In a monster's sidebar entry, its mutation is named in a color matching the mutation: explosive orange, agile light blue, juggernaut brown, vampiric red, toxic green, and reflective dark turquoise."
-Citation: [GlobalsBase.c:88-103](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/GlobalsBase.c#L88-L103), [Globals.c:1398-1412](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Globals.c#L1398-L1412), [IO.c:4576-4588](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/IO.c#L4576-L4588)
-Note: GlobalsBase.c:88-103 fixes the shades; the mutation rows at Globals.c:1398, 1402, 1404, 1408, 1410 and 1412 assign them as each mutation's text color, and IO.c:4578-4582 colors the parenthesized mutation title in the sidebar with that color. BR85934 notes that the sidebar shows a mutation but not its color, and no rule in rules/* describes these mutation label colors. ID BR31847 is unique across rules/.
+Citation: [GlobalsBase.c:96-107](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/GlobalsBase.c#L96-L107), [Globals.c:1372-1387](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Globals.c#L1372-L1387), [IO.c:4575-4592](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/IO.c#L4575-L4592)
+Note: GlobalsBase.c:96-107 fixes the shades; the mutation rows at Globals.c:1372, 1376, 1378, 1382, 1384 and 1386 assign them as each mutation's text color, and IO.c:4581-4582 colors the parenthesized mutation title in the sidebar with that color. BR85934 notes that the sidebar shows a mutation but not its color, and no rule in rules/* describes these mutation label colors. ID BR31847 is unique across rules/.
 
 ----
 BR20863
@@ -219,7 +219,7 @@ Note: GlobalsBase.c:103 defines dark red, and the healing-cloud gas row at Globa
 BR33997
 "Whenever the game draws a number from a range with a clumping factor greater than one, it adds together that many separate uniform rolls, so values cluster toward the middle of the range instead of being equally likely; when the range's width is not evenly divisible by the clumping factor, the first few rolls reach one higher so the top of the range can still come up."
 Citation: [Math.c:40-59](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Math.c#L40-L59)
-Note: Math.c:48 computes the base number of sides, and Math.c:50-52 add `(upperBound - lowerBound) % clumpFactor` rolls with one extra side before Math.c:54-56 fills the remaining `clumpFactor` rolls with the base sides; Math.c:58 adds the lower bound. This single clumped draw supplies attack damage (Combat.c:1096), generated armor/wand/ring/charm stats (Items.c:284, 346, 353, 370), thrown-weapon damage (Items.c:6086), potion magnitude (Items.c:7297), light radius (Light.c:68), horde size (Monsters.c:725), fall damage (Time.c:1031), and staff damage (PowerTables.c:51). BR90053 describes the same dice-clumping effect only for an attack's damage and cites Combat.c, so no rule in rules/* states it as the shared range roll or cites Math.c for it. ID BR33997 is unique across rules/.
+Note: Math.c:48 computes the base number of sides, and Math.c:50-52 add `(upperBound - lowerBound) % clumpFactor` rolls with one extra side before Math.c:54-56 fills the remaining `clumpFactor` rolls with the base sides; Math.c:58 adds the lower bound. This single clumped draw supplies attack damage (Combat.c:1096), generated armor/wand/ring/charm stats (Items.c:284, 346, 353, 370), thrown-weapon damage (Items.c:6086), potion magnitude (Items.c:7297), light radius (Light.c:64), horde size (Monsters.c:725), fall damage (Time.c:1031), and staff damage (PowerTables.c:51). BR90053 describes the same dice-clumping effect only for an attack's damage and cites Combat.c, so no rule in rules/* states it as the shared range roll or cites Math.c for it. ID BR33997 is unique across rules/.
 
 ----
 BR19740
@@ -314,8 +314,8 @@ Note: Movement.c:374-375 forces the singular verb whenever the player is halluci
 ----
 BR25045
 "When an item is described on the map, it is joined to its terrain with 'in' or 'through' if the terrain is one creatures stand in, and with 'on' or 'across' otherwise; the 'through' and 'across' forms are used when the item is drifting."
-Citation: [Movement.c:384-385](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Movement.c#L384-L385)
-Note: Movement.c:373 decides whether the item is drifting from whether the terrain moves items, and Movement.c:384-385 then chooses "through" or "in" for terrain creatures stand in and "across" or "on" otherwise, taking the moving form in each pair. BR57874 describes an item actually drifting across the floor but not this wording, and no rule in rules/* covers the preposition chosen for a looked-at item. ID BR25045 is unique across rules/ and test/.
+Citation: [Movement.c:382](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Movement.c#L382), [Movement.c:393-394](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Movement.c#L393-L394)
+Note: Movement.c:382 decides whether the item is drifting from whether the terrain moves items, and Movement.c:393-394 then chooses "through" or "in" for terrain creatures stand in and "across" or "on" otherwise, taking the moving form in each pair. BR57874 describes an item actually drifting across the floor but not this wording, and no rule in rules/* covers the preposition chosen for a looked-at item. ID BR25045 is unique across rules/ and test/.
 
 ----
 BR27806
@@ -494,8 +494,8 @@ Note: Time.c:288-290 requires that the creature is not already stuck before Time
 ----
 BR27525
 "When a distance map is computed, each square is assigned a cost to enter it and a route's distance is the sum of those entry costs, so planning prefers cheaper squares and will take a longer way around an expensive one."
-Citation: [Dijkstra.c:149-156](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Dijkstra.c#L149-L156), [Dijkstra.c:61-62](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Dijkstra.c#L61-L62)
-Note: Dijkstra.c:149-156 chooses the per-square cost (the supplied cost map's value at 152-153, stored at 156; the border and terrain-only branches pick impassable negative values at 147-151), and Dijkstra.c:61-62 adds that cost on every relaxation, so distances accumulate entry costs and routes detour around expensive squares. BR42661 covers only which squares enter the waiting order and BR54368 only the shore-distance map's own costs; no rule in rules/* states that per-square entry costs are additive route weights. ID BR27525 is unique across all rule files.
+Citation: [Dijkstra.c:147-156](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Dijkstra.c#L147-L156), [Dijkstra.c:61-62](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Dijkstra.c#L61-L62)
+Note: Dijkstra.c:147-156 chooses the per-square cost (the supplied cost map's value at 152-153, stored at 156; the border and terrain-only branches pick impassable negative values at 147-151), and Dijkstra.c:61-62 adds that cost on every relaxation, so distances accumulate entry costs and routes detour around expensive squares. BR42661 covers only which squares enter the waiting order and BR54368 only the shore-distance map's own costs; no rule in rules/* states that per-square entry costs are additive route weights. ID BR27525 is unique across all rule files.
 
 ----
 BR26960
@@ -596,8 +596,8 @@ Note: Architect.c:790-800 marks only interior tiles as passable to the scan (uni
 ----
 BR28969
 "In wizard mode's list dialogs — the item-or-monster menu and the lists of item categories, item kinds, runics, vorpal enemies, monster ranges, monsters, and mutations — each choice is assigned the next letter of the alphabet as its shortcut, usable in either lowercase or uppercase, and with keyboard labels on the choice is displayed with that lowercase shortcut letter, a closing parenthesis, and a space before its name."
-Citation: [Wizard.c:47-64](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Wizard.c#L47-L64)
-Note: Wizard.c:55-56 give the i-th choice a lowercase and uppercase letter hotkey starting at "a"/"A", and Wizard.c:59-61 prefix the displayed text with the lowercase hotkey and ") " when KEYBOARD_LABELS is true (defined true at Rogue.h:79, so the labels are always shown in the released game). This shared list chooser is used for the item-or-monster menu at Wizard.c:516, categories at Wizard.c:458, item kinds at Wizard.c:193, runics at Wizard.c:152, vorpal enemies at Wizard.c:101, mutations at Wizard.c:298, and the monster range and monster lists at Wizard.c:343 and Wizard.c:358. BR89701 covers wizard item creation only as a category-then-kind flow, BR91827 covers generic button hotkeys, and BR77834 covers file-picker letter hotkeys; no rule in rules/* describes these wizard list shortcuts or their labels. ID BR28969 is unique across rules/ and test/.
+Citation: [Wizard.c:52-67](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Wizard.c#L52-L67)
+Note: Wizard.c:55-56 give the i-th choice a lowercase and uppercase letter hotkey starting at "a"/"A", and Wizard.c:59-61 prefix the displayed text with the lowercase hotkey and ") " when KEYBOARD_LABELS is true (defined true at Rogue.h:86, so the labels are always shown in the released game). This shared list chooser is used for the item-or-monster menu at Wizard.c:515, categories at Wizard.c:457, item kinds at Wizard.c:193, runics at Wizard.c:152, vorpal enemies at Wizard.c:101, mutations at Wizard.c:297, and the monster range and monster lists at Wizard.c:342 and Wizard.c:357. BR89701 covers wizard item creation only as a category-then-kind flow, BR91827 covers generic button hotkeys, and BR77834 covers file-picker letter hotkeys; no rule in rules/* describes these wizard list shortcuts or their labels. ID BR28969 is unique across rules/ and test/.
 
 ----
 BR18356
@@ -638,8 +638,8 @@ Note: MainMenu.c:1260 frees every level of the replayed game along with its crea
 ----
 BR13270
 "In server mode or when a recording is played non-interactively, the program quits as soon as playback finishes instead of returning to the title screen."
-Citation: [MainMenu.c:1267-1269](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/MainMenu.c#L1267-L1269)
-Note: MainMenu.c:1267-1269 sets the next command to quit when server mode or non-interactive playback is active, after the playback flags have been cleared, so the menu loop ends at MainMenu.c:1285 rather than showing the title screen again. No rule in rules/* mentions server mode, non-interactive playback, or the program terminating when such playback finishes. ID BR13270 is unique across rules/ and test/.
+Citation: [MainMenu.c:1266-1268](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/MainMenu.c#L1266-L1268)
+Note: MainMenu.c:1266-1268 sets the next command to quit when server mode or non-interactive playback is active, after the playback flags have been cleared, so the menu loop ends at MainMenu.c:1284 rather than showing the title screen again. No rule in rules/* mentions server mode, non-interactive playback, or the program terminating when such playback finishes. ID BR13270 is unique across rules/ and test/.
 
 ----
 BR39094
@@ -686,8 +686,8 @@ Note: Movement.c:2313-2324 selects a visible or sensed cell whose dungeon, liqui
 ----
 BR23647
 "Your field of view is mirror-symmetric around you: the same pattern of walls and obstructions blocks sight identically in all eight directions, so the visible area is never skewed toward one direction."
-Citation: [Movement.c:2343-2375](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Movement.c#L2343-L2375), [Movement.c:2384-2391](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Movement.c#L2384-L2391)
-Note: Movement.c:2343-2375 maps a coordinate in the first octant into each of the other seven octants by reflection, and Movement.c:2388-2391 runs the same sight scan once per octant. No rule in rules/* describes this symmetry of the field of view; existing sight rules cover the scan's range and obstacle branches (BR77568, BR71426, BR33509, BR89014) but not the octant mirroring. ID BR23647 is unique across rules/ and test/NewRules.txt.
+Citation: [Movement.c:2379-2412](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Movement.c#L2379-L2412), [Movement.c:2424-2427](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Movement.c#L2424-L2427)
+Note: Movement.c:2379-2412 maps a coordinate in the first octant into each of the other seven octants by reflection, and Movement.c:2424-2427 runs the same sight scan once per octant. No rule in rules/* describes this symmetry of the field of view; existing sight rules cover the scan's range and obstacle branches (BR77568, BR71426, BR33509, BR89014) but not the octant mirroring. ID BR23647 is unique across rules/ and test/NewRules.txt.
 
 ----
 BR18393
@@ -698,14 +698,14 @@ Note: Items.c:5960-5964, inside the routine that identifies an item's kind, sets
 ----
 BR41169
 "A wand whose kind always comes with the same fixed number of charges is automatically identified in full as soon as its type is known, so its remaining charges are displayed."
-Citation: [Items.c:5966-5970](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L5966-L5970), [Items.c:859-864](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L859-L864)
-Note: Items.c:5966-5970 marks a wand fully identified when its kind's charge range has equal lower and upper bounds, so the kind's identification also reveals that wand's charges; Items.c:859-864 does the same when such a wand is picked up after its kind is already known. In the standard item set the wand of empowerment is the only wand with a fixed starting charge count (always one). BR40205 covers only that a wand starts with a random number of charges, and no rule in rules/* describes this fixed-charge identification. ID BR41169 is unique across rules/.
+Citation: [Items.c:5999-6003](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L5999-L6003), [Items.c:860-864](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L860-L864)
+Note: Items.c:5999-6003 marks a wand fully identified when its kind's charge range has equal lower and upper bounds, so the kind's identification also reveals that wand's charges; Items.c:860-864 does the same when such a wand is picked up after its kind is already known. In the standard item set the wand of empowerment is the only wand with a fixed starting charge count (always one). BR40205 covers only that a wand starts with a random number of charges, and no rule in rules/* describes this fixed-charge identification. ID BR41169 is unique across rules/.
 
 ----
 BR36269
 "When a machine is activated, each creature guarding that machine that moves only when activated — provided it was spawned on the current dungeon level and is not already dying — immediately takes a turn, so guardians and totems spring into action the moment the machine triggers."
-Citation: [Time.c:1071-1089](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Time.c#L1071-L1089)
-Note: Time.c:1071-1085 walks the level's creatures and collects only those whose machineHome matches the activated machine, whose spawnDepth equals the current depth, and whose species has MONST_GETS_TURN_ON_ACTIVATION (Rogue.h:2066, "moves only when activated"); Time.c:1086-1089 then calls monstersTurn for each collected creature that lacks MB_IS_DYING, bypassing the normal per-turn loop. BR35857 says activation makes "each creature of that machine" take a turn, which overstates the behavior: creatures of the machine that do not move only when activated, and activation monsters created on another depth, get no such turn. BR16717 covers only that such a creature never takes a turn on its own. No rule in rules/* states this activation-turn gating. ID BR36269 is unique across rules/ and test/NewRules.txt.
+Citation: [Time.c:1089-1108](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Time.c#L1089-L1108)
+Note: Time.c:1089-1103 walks the level's creatures and collects only those whose machineHome matches the activated machine, whose spawnDepth equals the current depth, and whose species has MONST_GETS_TURN_ON_ACTIVATION (Rogue.h:2084, "never gets a turn, except when its machine is activated"); Time.c:1104-1108 then calls monstersTurn for each collected creature that lacks MB_IS_DYING, bypassing the normal per-turn loop. BR35857 says activation makes "each creature of that machine" take a turn, which overstates the behavior: creatures of the machine that do not move only when activated, and activation monsters created on another depth, get no such turn. BR16717 covers only that such a creature never takes a turn on its own. No rule in rules/* states this activation-turn gating. ID BR36269 is unique across rules/ and test/NewRules.txt.
 
 ----
 BR35064
@@ -716,8 +716,8 @@ Note: Wizard.c:135-140 is the PLATE_MAIL branch of the armor runic chooser: it b
 ----
 BR40494
 "Watching a recording never adds an entry to the run history, because the history is written only when the player actually dies, quits, or wins in a normal game — never when the same events are merely replayed."
-Citation: [RogueMain.c:1232-1234](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/RogueMain.c#L1232-L1234), [RogueMain.c:1398-1400](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/RogueMain.c#L1398-L1400)
-Note: The run-history write on both the game-over path (RogueMain.c:1232-1234) and the victory path (RogueMain.c:1398-1400) is guarded by both "not playing back" and "normal game mode". BR22377 states only the normal-mode condition, so no rule in rules/* says that a replayed death, quit, or victory leaves the run history untouched. ID BR40494 is unique across rules/ and test/.
+Citation: [RogueMain.c:1236-1238](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/RogueMain.c#L1236-L1238), [RogueMain.c:1402-1404](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/RogueMain.c#L1402-L1404)
+Note: The run-history write on both the game-over path (RogueMain.c:1236-1238) and the victory path (RogueMain.c:1402-1404) is guarded by both "not playing back" and "normal game mode". BR22377 states only the normal-mode condition, so no rule in rules/* says that a replayed death, quit, or victory leaves the run history untouched. ID BR40494 is unique across rules/ and test/.
 
 ----
 BR32395
@@ -806,14 +806,14 @@ Note: monsterIsNegatable's only caller is monsterDetails at Monsters.c:4693: it 
 ----
 BR42457
 "A new game started without entering a seed number uses a seed derived from the current clock, so two such games begun at different times generate different dungeons."
-Citation: [MainMenu.c:1172-1177](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/MainMenu.c#L1172-L1177), [RogueMain.c:234-237](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/RogueMain.c#L234-L237), [Math.c:184-186](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Math.c#L184-L186)
-Note: For a new game that is not the seeded-game command, MainMenu.c:1172-1173 sets the requested seed to 0, which is passed straight to game initialization at MainMenu.c:1177; RogueMain.c:234-236 hands that seed to the seeding routine, and Math.c:185-186 replaces a seed of 0 with a value derived from the wall clock. Existing rules BR30507, BR88652, BR43142, and BR76508 cover only the seed prompt, its default, cancellation, and oversized-seed clamping, so no rule in rules/* states that an unseeded new game is seeded from the clock. (NewRules candidate BR14678 describes the same clock seeding but cites MainMenu.c:1194-1196, which is the saved-game branch, not this new-game branch.) ID BR42457 is unique across rules/ and test/.
+Citation: [MainMenu.c:1173-1178](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/MainMenu.c#L1173-L1178), [RogueMain.c:236-238](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/RogueMain.c#L236-L238), [Math.c:184-186](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Math.c#L184-L186)
+Note: For a new game that is not the seeded-game command, MainMenu.c:1173-1175 sets the requested seed to 0, which is passed straight to game initialization at MainMenu.c:1178; RogueMain.c:236-238 hands that seed to the seeding routine, and Math.c:185-186 replaces a seed of 0 with a value derived from the wall clock. Existing rules BR30507, BR88652, BR43142, and BR76508 cover only the seed prompt, its default, cancellation, and oversized-seed clamping, so no rule in rules/* states that an unseeded new game is seeded from the clock. (NewRules candidate BR14678 describes the same clock seeding but cites MainMenu.c:1194-1196, which is the saved-game branch, not this new-game branch.) ID BR42457 is unique across rules/ and test/.
 
 ----
 BR38103
 "In server mode, once the game that was started ends, the program quits instead of returning to the title screen."
 Citation: [MainMenu.c:1180-1183](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/MainMenu.c#L1180-L1183)
-Note: MainMenu.c:1180 enters the main play loop for the new game, so it returns when that game ends; MainMenu.c:1181-1183 then sets the next command to quit whenever server mode is active, bypassing the title screen. NewRules candidates BR13270 and BR42758 cover only quitting after finishing a playback/server-mode recording (MainMenu.c:1267-1269), and no rule in rules/* mentions server mode after an ordinary game. ID BR38103 is unique across rules/ and test/.
+Note: MainMenu.c:1180 enters the main play loop for the new game, so it returns when that game ends; MainMenu.c:1181-1183 then sets the next command to quit whenever server mode is active, bypassing the title screen. NewRules candidates BR13270 and BR42758 cover only quitting after finishing a playback/server-mode recording (MainMenu.c:1266-1268), and no rule in rules/* mentions server mode after an ordinary game. ID BR38103 is unique across rules/ and test/.
 
 ----
 BR17271
@@ -915,7 +915,7 @@ Note: Globals.c:339 is the closed portcullis, passability- and item-blocking and
 BR13797
 "A dry wooden barricade blocks movement and items and burns fiercely, so setting it alight clears the passage."
 Citation: [Globals.c:341](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Globals.c#L341)
-Note: Globals.c:341 is the wooden barricade: passability- and item-blocking, flammable, with a dedicated burning feature. BR488 says flammable material that catches fire is consumed and replaced by fire, but no rule describes the barricade as an obstruction that can be burned away. ID BR13797 is unique across rules/ and test/.
+Note: Globals.c:341 is the wooden barricade: passability- and item-blocking, flammable, with a dedicated burning feature. BR28642 says flammable material that catches fire is consumed and replaced by fire, but no rule describes the barricade as an obstruction that can be burned away. ID BR13797 is unique across rules/ and test/.
 
 ----
 BR15015
@@ -926,8 +926,8 @@ Note: Globals.c:351 is the inert statue with all four obstruction flags; Globals
 ----
 BR15126
 "A stone archway portal is inert until its mechanism is powered, when it flashes and activates."
-Citation: [Globals.c:355](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Globals.c#L355)
-Note: Globals.c:355 is the portal archway, wired to a mechanism and promoting to the activated portal. BR38379 describes the light released when a portal activates, but no rule says that the archway is inert beforehand or what activation does. ID BR15126 is unique across rules/ and test/.
+Citation: [Globals.c:355](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Globals.c#L355), [Globals.c:720](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Globals.c#L720)
+Note: Globals.c:355 is the portal archway, wired to a mechanism and promoting to the activation feature; Globals.c:720 is that feature, which flashes and awakens dormant monsters. BR38379 describes the light released when a portal activates, but no rule says that the archway is inert beforehand or what activation does. ID BR15126 is unique across rules/ and test/.
 
 ----
 BR16151
@@ -993,7 +993,7 @@ Note: Globals.c:398 is the hidden vent, Globals.c:399 is the dormant vent it bec
 BR20239
 "A steam vent periodically blasts scalding steam from a natural crevice in the floor."
 Citation: [Globals.c:401](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Globals.c#L401)
-Note: Globals.c:401 is the steam vent, which blocks items and promotes to a steam puff on a 2.5% per-turn chance. BR745 covers the damage of standing in damaging gas, but no rule describes a vent that produces scalding steam on its own. ID BR20239 is unique across rules/ and test/.
+Note: Globals.c:401 is the steam vent, which blocks items and promotes to a steam puff on a 2.5% per-turn chance. BR21016 covers the damage of standing in damaging gas, but no rule describes a vent that produces scalding steam on its own. ID BR20239 is unique across rules/ and test/.
 
 ----
 BR20583
@@ -1082,8 +1082,8 @@ Note: Globals.c:513 is the bloodwort stalk, which grows pods on a 1% per-turn ch
 ----
 BR31859
 "A cloud of healing spores restores a portion of the health of each living creature standing in it."
-Citation: [Globals.c:510](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Globals.c#L510)
-Note: Globals.c:510 is the healing cloud, flagged as causing healing; Time.c:547-559 restores one fifteenth of the creature's maximum health per 100 ticks to non-inanimate, non-submerged creatures. BR18146 covers only the cloud's dark red color. ID BR31859 is unique across rules/ and test/.
+Citation: [Globals.c:505](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Globals.c#L505), [Time.c:559-571](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Time.c#L559-L571)
+Note: Globals.c:505 is the healing cloud, flagged as causing healing; Time.c:559-571 restores one fifteenth of the creature's maximum health per 100 ticks to non-inanimate, non-submerged creatures. BR18146 covers only the cloud's dark red color. ID BR31859 is unique across rules/ and test/.
 
 ----
 BR31870
@@ -1111,9 +1111,9 @@ Note: Globals.c:529 is the featureless floor switch beneath the Amulet, wired to
 
 ----
 BR33186
-"When two enchantable items rest on twin commutation altars, their enchantment levels are swapped and the altars are scorched."
-Citation: [Globals.c:532-533](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Globals.c#L532-L533), [Items.c:1160-1189](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L1160-L1189)
-Note: Globals.c:532 is the commutation altar, wired and flagged to swap enchantments; Globals.c:533 is the scorched altar it becomes. Items.c:1160-1189 finds two swappable items on the same mechanism and exchanges their effective enchantment levels only when the levels differ. BR19523 covers only the seed catalog's listing of these altars. ID BR33186 is unique across rules/ and test/.
+"When two enchantable items rest on twin commutation altars and their enchantment levels differ, the two levels are swapped and both altars are scorched."
+Citation: [Globals.c:527-528](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Globals.c#L527-L528), [Globals.c:775-776](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Globals.c#L775-L776), [Items.c:1161-1190](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L1161-L1190), [Items.c:1286-1301](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L1286-L1301)
+Note: Globals.c:527 is the commutation altar, wired and flagged to swap enchantments; Globals.c:528 is the scorched altar it becomes. Items.c:1161-1190 finds two swappable items on the same mechanism and exchanges their effective enchantment levels only when the levels differ, and Items.c:1286-1301 then powers the mechanism. Activation promotes every wired altar on the mechanism to the scorched altar via Globals.c:776, which prints "the items on the two altars flash with a brilliant light!" BR19523 covers only the seed catalog's listing of these altars. ID BR33186 is unique across rules/ and test/.
 
 ----
 BR34188
@@ -1136,8 +1136,8 @@ Note: Globals.c:543 is the dormant sacrifice altar; Globals.c:544 is the active 
 ----
 BR37178
 "A chasm can conceal a stone bridge that extends across it when its mechanism is powered."
-Citation: [Globals.c:554-556](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Globals.c#L554-L556)
-Note: Globals.c:554 is the chasm with a hidden bridge, indistinguishable from an ordinary chasm; Globals.c:555 is the active bridge section that extends across it; Globals.c:556 is the chasm edge wired to announce the bridge. BR117 and BR120 cover bridge generation over open gaps, not a machine-built bridge hidden in a chasm. ID BR37178 is unique across rules/ and test/.
+Citation: [Globals.c:549-551](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Globals.c#L549-L551)
+Note: Globals.c:549 is the chasm with a hidden bridge, indistinguishable from an ordinary chasm; Globals.c:550 is the active bridge section that extends across it; Globals.c:551 is the chasm edge wired to announce the bridge. BR117 and BR120 cover bridge generation over open gaps, not a machine-built bridge hidden in a chasm. ID BR37178 is unique across rules/ and test/.
 
 ----
 BR37431
@@ -1172,8 +1172,8 @@ Note: Globals.c:576 is the flammable mud floor; Globals.c:577 is the obstruction
 ----
 BR39634
 "Sputtering embers cool into ash over time."
-Citation: [Globals.c:469](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Globals.c#L469)
-Note: Globals.c:469 is the embers tile, which promotes to ash on a 3% per-turn chance. BR27751 describes only their light. ID BR39634 is unique across rules/ and test/.
+Citation: [Globals.c:464](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Globals.c#L464), [Globals.c:317-320](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Globals.c#L317-L320), [Time.c:1493-1510](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Time.c#L1493-L1510), [Time.c:1520-1523](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Time.c#L1520-L1523)
+Note: Globals.c:464 is the embers tile: its promote type is ash, its promotion chance is 300 hundredths of a percent (3%) per turn, and it vanishes upon promotion. Time.c rolls each tile's promotion chance and promotes selected layers. BR27751 describes only their light. ID BR39634 is unique across rules/ and test/.
 
 ----
 BR40221

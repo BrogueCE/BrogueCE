@@ -9,7 +9,7 @@ BR71867
 Food, charms, gold, the Amulet of Yendor, lumenstones, and keys are known to you from the moment they appear. [Items.c:193-199](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L193-L199) [Items.c:373-391](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L373-L391)
 ----
 BR72824
-Other items may begin unidentified until you learn what they are. [Items.c:398-403](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L398-L403)
+Other items may begin unidentified until you learn what they are. [Items.c:399-403](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L399-L403)
 ----
 BR30836
 Picking up a pile of gold adds its amount to your total and prints "you found N pieces of gold." [Items.c:874-881](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L874-L881)
@@ -27,16 +27,19 @@ BR61649
 Picking an item up from certain tiles triggers those tiles' own effects (for example tiles that should react to an item being removed). [Items.c:823-833](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L823-L833)
 ----
 BR32867
-Each carried item is assigned a distinct inventory letter from a-z. [Items.c:956-969](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L956-L969)
+Each carried item uses an inventory letter from a-z that is not already assigned to another carried item.
+  [Items.c:957-969](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L957-L969)
+  [Items.c:1003-1009](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L1003-L1009)
+  [Items.c:1030-1049](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L1030-L1049)
 ----
 BR53555
 Items are kept sorted in the pack by category, and a new letter is chosen only when the item's current letter is unavailable. [Items.c:1002-1017](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L1002-L1017)
 ----
 BR35670
-Potions, scrolls, and food stack by kind, and lumenstones stack only with lumenstones found on the same depth. [Items.c:976-1000](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L976-L1000)
+Potions, scrolls, and food stack by kind, and lumenstones stack only with lumenstones found on the same depth. [Items.c:976-989](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L976-L989)
 ----
 BR92731
-When two stacks merge, the higher enchantment and the lower strength requirement are kept. [Items.c:926-943](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L926-L943)
+When two stacks merge, the higher enchantment and the lower strength requirement are kept. [Items.c:927-944](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L927-L944)
 ----
 BR16529
 Throwing weapons of the same type stack together and are counted as a single pack slot, as are lumenstones. [Items.c:806-821](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L806-L821) [Items.c:1020-1027](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L1020-L1027)
@@ -51,7 +54,7 @@ BR91999
 The inventory screen reports how many more items fit in your pack, or that your pack is full. [Items.c:2956-2969](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L2956-L2969)
 ----
 BR41624
-You can relabel any pack item with a different letter; if that letter already belongs to another item, the two items exchange letters. [Items.c:6395-6447](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L6395-L6447)
+You can relabel any pack item with a different letter; if that letter already belongs to another item, the two items exchange letters. [Items.c:6425-6477](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L6425-L6477)
 ----
 BR53635
 Keys only open locks on the depth where the key was found, matching either the lock's location or the mechanism it belongs to. [Items.c:3304-3322](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L3304-L3322)
@@ -75,7 +78,7 @@ BR15561
 Item flavors (colors, woods, gems, metals, and generated titles) are shuffled anew each game, so a given description does not correspond to the same item from run to run. [Items.c:7963-8040](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L7963-L8040)
 ----
 BR14202
-Roughly 40% of generated weapons and suits of armor carry a magic modifier, and about half of those are cursed. [Items.c:238-264](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L238-L264) [Items.c:286-307](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L286-L307)
+Roughly 40% of generated weapons and suits of armor carry a magic modifier, and about half of those are cursed. [Items.c:239-265](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L239-L265) [Items.c:287-308](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L287-L308)
 ----
 BR62127
 About 16% of generated rings are cursed. [Items.c:354-362](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L354-L362)
@@ -87,7 +90,7 @@ BR58888
 Throwing weapons are never cursed, runic, or enchanted. [Items.c:272-273](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L272-L273)
 ----
 BR38228
-Darts and javelins come in stacks of 5-18, and incendiary darts in stacks of 3-6. [Items.c:265-271](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L265-L271)
+Darts and javelins come in stacks of 5-18, and incendiary darts in stacks of 3-6. [Items.c:266-271](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L266-L271)
 ----
 BR91251
 A weapon identifies itself after you kill 20 enemies with it. [Items.c:275](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L275)
@@ -117,7 +120,7 @@ BR75265
 Past depth 5, the gold-pile count is raised or lowered by 2 depending on whether your total gold is behind or ahead of a fixed schedule for the current depth. [Items.c:599-607](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L599-L607)
 ----
 BR54346
-A pile of gold is worth between 50 + 10 x depth and 100 + 15 x depth gold pieces. [Items.c:375-378](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L375-L378)
+A pile of gold is worth between 50 + 10 x depth and 100 + 15 x depth gold pieces. [Items.c:376-379](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L376-L379)
 ----
 BR36788
 A level includes a ration when the food the dungeon has provided so far is behind the amount expected for your current depth. [Items.c:688-695](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L688-L695)
@@ -150,7 +153,7 @@ BR17022
 Applying a potion drinks it. [Items.c:6789-6792](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L6789-L6792) [Items.c:7211-7216](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L7211-L7216)
 ----
 BR83362
-A potion of life increases your maximum health and heals you completely. [Items.c:7271-7280](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L7271-L7280)
+A potion of life increases your maximum health and heals you completely. [Items.c:7300-7309](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L7300-L7309)
 ----
 BR43470
 A potion of incineration explodes in flame and sets you on fire. [Items.c:7285-7290](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L7285-L7290)
@@ -183,7 +186,7 @@ BR37943
 A potion of levitation makes you float into the air and breaks you free of holding monsters. [Items.c:7328-7332](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L7328-L7332)
 ----
 BR26830
-A potion of speed quickens your movement and attacks. [Items.c:7389-7391](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L7389-L7391) [GlobalsBrogue.c:671](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/variants/GlobalsBrogue.c#L671)
+A potion of speed quickens your movement and attacks. [Items.c:7418-7420](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L7418-L7420) [GlobalsBrogue.c:669](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/variants/GlobalsBrogue.c#L669)
 ----
 BR89885
 A potion of fire immunity makes you no longer fear fire and extinguishes any fire burning on you. [Items.c:7392-7398](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L7392-L7398)
@@ -201,7 +204,7 @@ BR82740
 A scroll of identify identifies itself. [Items.c:6994-6997](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L6994-L6997)
 ----
 BR76873
-After identifying itself, a scroll of identify lets you identify one other item in your pack. [Items.c:6998-7022](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L6998-L7022)
+After identifying itself, a scroll of identify lets you identify one other item in your pack. [Items.c:7023-7051](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L7023-L7051)
 ----
 BR30195
 A scroll of remove curse removes the curse from every cursed item you carry, and announces whether anything changed. [Items.c:6992-7001](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L6992-L7001)
@@ -219,7 +222,7 @@ BR38572
 A scroll of magic mapping reveals the whole level except granite, marks secret doors, and marks all non-trap cells as known to be trap-free. [Items.c:7154-7181](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L7154-L7181)
 ----
 BR29492
-Reading a scroll of aggravate monsters wakes every sleeping monster that can reach you within 108 tiles of travel and alerts the non-allied monsters among them. [Items.c:7182-7185](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L7182-L7185) [Items.c:3362-3384](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L3362-L3384)
+Reading a scroll of aggravate monsters wakes every sleeping monster that can reach you within 108 tiles of travel and alerts the non-allied monsters among them. [Items.c:7211-7214](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L7211-L7214) [Items.c:3407-3419](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L3407-L3419)
 ----
 BR40685
 A scroll of summon monsters can materialize up to three monsters in the open cells around you. [Items.c:7186-7212](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L7186-L7212)
@@ -231,13 +234,13 @@ BR23930
 Reading a scroll of negation drains the magic from every weapon, armor, staff, wand, ring, and charm lying in your field of view, wiping out their enchantments and charges, their runic power, and any curse on them. [Items.c:4115-4148](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L4115-L4148) [Items.c:7242-7244](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L7242-L7244)
 ----
 BR13800
-A scroll of shattering turns nearby walls to crystal. [Items.c:7216-7219](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L7216-L7219) [Items.c:4153-4188](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L4153-L4188)
+A scroll of shattering turns walls within 9 spaces of you to crystal. [Items.c:7245-7247](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L7245-L7247) [Items.c:4172-4207](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L4172-L4207)
 ----
 BR37540
 A scroll of discord makes creatures in your field of view, except inanimate or invulnerable ones, turn on each other. [Items.c:7220-7222](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L7220-L7222) [Items.c:4132-4151](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L4132-L4151) [Monsters.c:381-382](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L381-L382) [Monsters.c:3397-3427](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Monsters.c#L3397-L3427)
 ----
 BR33686
-Applying a charm uses it only when it has finished recharging; if it is still cooling down you are told "hasn't finished recharging" and nothing happens. [Items.c:6726-6734](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L6726-L6734)
+Applying a charm uses it only when it has finished recharging; if it is still cooling down you are told "hasn't finished recharging" and nothing happens. [Items.c:6757-6763](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L6757-L6763)
 ----
 BR70483
 The health charm heals you. [Items.c:6741-6744](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L6741-L6744)
@@ -252,7 +255,7 @@ BR99418
 The fire immunity charm makes you no longer fear fire and extinguishes any fire burning on you. [Items.c:6758-6764](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L6758-L6764)
 ----
 BR86158
-The invisibility charm renders you invisible. [Items.c:6765-6768](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L6765-L6768)
+The invisibility charm renders you invisible. [Items.c:6794-6796](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L6794-L6796)
 ----
 BR62631
 The telepathy charm lets you feel the presence of other creatures' minds. [Items.c:6769-6771](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L6769-L6771)
@@ -264,7 +267,7 @@ BR93940
 The shattering charm emits a wave of turquoise light that pierces nearby walls. [Items.c:6777-6780](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L6777-L6780)
 ----
 BR96573
-The guardian charm summons a mythical guardian that fights for you. [Items.c:6781-6784](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L6781-L6784)
+The guardian charm summons a mythical guardian that fights for you. [Items.c:6810-6813](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L6810-L6813) [Items.c:6690-6706](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L6690-L6706)
 ----
 BR67692
 The teleportation charm teleports you. [Items.c:6785-6787](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L6785-L6787)
@@ -315,7 +318,7 @@ BR15388
 A thrown weapon that hits an enemy deals its damage (modified by its enchantment) and triggers any weapon runic effect; a thrown weapon that misses is not destroyed but lands on the floor. [Items.c:6009-6088](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L6009-L6088) [Items.c:6140-6146](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L6140-L6146)
 ----
 BR10225
-When you throw a weapon that is not a throwing weapon (such as a sword), the game temporarily wields it to determine whether the throw hits. [Items.c:6041-6049](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L6041-L6049)
+When a thrown weapon other than an incendiary dart strikes a monster, the game momentarily treats the thrown weapon as your wielded weapon to determine whether the hit lands. [Items.c:6071-6079](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L6071-L6079) [Items.c:6170-6172](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L6170-L6172)
 ----
 BR77762
 A thrown potion shatters at the impact point: poisonous, confusing, paralyzing, incendiary, darkening, descent, and lichen potions burst into their effects. [Items.c:6202-6274](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L6202-L6274)
@@ -357,7 +360,7 @@ BR73248
 Enchanting a wand adds charges equal to its minimum charge count times the scroll's power. [Items.c:7085-7087](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L7085-L7087)
 ----
 BR95056
-Enchanting a charm adds a level and instantly readies it. [Items.c:7088-7091](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L7088-L7091)
+Enchanting a charm adds a level and instantly readies it. [Items.c:7117-7119](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L7117-L7119)
 ----
 BR56988
 Enchanting a ring raises its enchantment level, and enchanting a ring of clairvoyance immediately updates your vision. [Items.c:7072-7079](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L7072-L7079)
@@ -378,16 +381,16 @@ BR69624
 When a runic weapon or armor's enchantment drops to zero or less, its runes fade and it ceases to be runic. [Items.c:1051-1067](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L1051-L1067)
 ----
 BR65312
-Once an equipped item's enchantment is back at zero or higher, its curse is lifted. [Items.c:1068-1072](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L1068-L1072)
+A cursed item whose enchantment is changed to zero or higher has its curse lifted. [Items.c:1069-1072](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L1069-L1072)
 ----
 BR73945
 Wielding a weapon or wearing armor you lack the strength for is reported with a message telling you how many more points of strength would be ideal. [Items.c:3207-3230](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L3207-L3230)
 ----
 BR69855
-Enchanting a weapon or suit of armor you lack the strength to use raises its effective enchantment by three and a half levels; one whose strength requirement you meet rises by one and a quarter levels, and one with no strength requirement by one level. [Items.c:1818-1830](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L1818-L1830) [Items.c:7059-7071](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L7059-L7071)
+Enchanting a weapon or suit of armor you lack the strength to use raises its effective enchantment by three and a half levels; one whose strength requirement you meet rises by one and a quarter levels, and one with no strength requirement by one level. [Items.c:1833-1845](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L1833-L1845) [Items.c:7088-7100](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L7088-L7100)
 ----
 BR34795
-Putting on armor takes a number of turns based on its weight before it fully counts toward your defense. [Items.c:7745-7753](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L7745-L7753)
+Putting on armor starts a donning delay based on the armor's base defense; while that delay counts down each turn, the remaining delay reduces the armor's contribution to your defense. [Items.c:7777-7781](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L7777-L7781) [Items.c:7739-7747](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L7739-L7747) [Time.c:2093-2095](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Time.c#L2093-L2095)
 ----
 BR69687
 Using an unidentified item automatically identifies its kind, announced as "(It must be ...)"; scrolls and potions identify on use. A staff of healing or wand of domination used on a monster already at full health has no visible effect and does not identify itself. [Items.c:5978-6006](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L5978-L6006) [Items.c:7225-7228](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L7225-L7228) [Items.c:4546-4572](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L4546-L4572) [Items.c:4639-4648](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L4639-L4648)
@@ -414,7 +417,7 @@ BR61190
 An item lying in fire is destroyed if it is flammable (scrolls are), and an item in lava is destroyed unless it is the Amulet of Yendor. [Items.c:1234-1239](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L1234-L1239) [Items.c:314](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L314)
 ----
 BR94738
-An item on a chasm or other auto-descent tile plunges out of sight to the next level; a potion is destroyed by the fall, and on the deepest level all items that fall are lost. [Items.c:1206-1233](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L1206-L1233)
+An item on a chasm or other auto-descent tile plunges out of sight to the next level; a potion is destroyed by the fall, and on the deepest level items that fall are lost. Lumenstones and the Amulet of Yendor are the exception: a strange force rejects them ("A strange force rejects your loot.") and they reappear elsewhere on the same level. [Items.c:1215-1245](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L1215-L1245)
 ----
 BR57874
 An item on a tile that moves items (such as deep-water currents) drifts to an adjacent cell, and it cannot drift through walls. [Items.c:1240-1256](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L1240-L1256)
@@ -450,7 +453,7 @@ BR91308
 When throwing a weapon, auto-targeting considers only enemies and skips any that are invulnerable or immune to that weapon. When throwing a potion, it skips an enemy if the potion is known to be beneficial, or if the potion's kind is identified and it is incineration against a fire-immune enemy or confusion or poison against an inanimate or invulnerable one. [Items.c:5219-5248](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L5219-L5248)
 ----
 BR54814
-Invoking an item command without naming an item opens your pack so you can choose which item to use. [Items.c:7566-7572](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L7566-L7572)
+Invoking an item command without naming an item opens your pack so you can choose which item to use. [IO.c:2546-2560](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/IO.c#L2546-L2560) [Items.c:7621-7635](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L7621-L7635)
 ----
 BR33334
 If you invoke an item command without naming an item and nothing in your pack is suitable, you are told "You have nothing suitable." [Items.c:3160-3165](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L3160-L3165) [Items.c:7566-7567](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L7566-L7567)
@@ -489,7 +492,7 @@ BR66478
 Wearing a ring of clairvoyance immediately reveals the level and updates your vision. [Items.c:7764-7767](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L7764-L7767) [Items.c:7847-7852](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L7847-L7852)
 ----
 BR39222
-Wearing a ring of clairvoyance increases your clairvoyance by its enchantment. [Items.c:7869-7871](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L7869-L7871)
+Wearing a ring of clairvoyance increases your clairvoyance by its enchantment. [Items.c:7898-7900](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L7898-L7900)
 ----
 BR40130
 Wearing a ring of stealth increases your stealth by its enchantment. [Items.c:7872-7873](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L7872-L7873)

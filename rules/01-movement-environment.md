@@ -1,7 +1,7 @@
 ----
 BR31821
 A move is blocked when either the destination square or the square you are leaving obstructs passage.
-  [Movement.c:931-933](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Movement.c#L931-L933)
+  [Movement.c:940-943](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Movement.c#L940-L943)
 ----
 BR10130
 A key you hold (or a monster embedded in a wall that you can attack through it) lets you act into an otherwise obstructing square.
@@ -99,7 +99,7 @@ Freeing a caged captive spends a matching key.
 ----
 BR13423
 Freeing a captive costs an attack's worth of time.
-  [Movement.c:963-965](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Movement.c#L963-L965)
+  [Movement.c:972-973](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Movement.c#L972-L973)
 ----
 BR13526
 A freed captive becomes a grateful, faithful ally ("you free the grateful <name> and gain a faithful ally.").
@@ -111,7 +111,7 @@ Tunnelling through wall terrain automatically frees any captive embedded there.
 ----
 BR14273
 A monster converted to your side drops any item it carries, converts any monster it is carrying into an ally too, and becomes your follower.
-  [Movement.c:513-528](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Movement.c#L513-L528)
+  [Movement.c:522-537](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Movement.c#L522-L537)
 ----
 BR14498
 Using a key on a square promotes each terrain layer that key opens, choosing "in" or "on" according to how you stand.
@@ -122,8 +122,8 @@ A key that is used is consumed with "you use your <key> in/on <terrain>" and is 
   [Movement.c:431-459](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Movement.c#L431-L459)
 ----
 BR14518
-Moving into terrain that promotes on your entry, such as a lever, shows its flavor text, triggers the promotion, and consumes the turn without moving you.
-  [Movement.c:913-929](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Movement.c#L913-L929)
+Moving into passability-blocking terrain that promotes on player entry, such as a lever, shows that terrain's flavor text, promotes the tile, and consumes the turn without moving you.
+  [Movement.c:922-935](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Movement.c#L922-L935)
 ----
 BR64538
 While nauseous, moving has a 25% chance to make you vomit instead, wasting the turn.
@@ -255,7 +255,7 @@ After fighting, auto-explore steps toward unexplored ground.
 ----
 BR18555
 Auto-explore favors squares holding items as goals.
-  [Movement.c:1914-1921](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Movement.c#L1914-L1921)
+  [Movement.c:1949-1956](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Movement.c#L1949-L1956)
 ----
 BR19310
 Auto-explore steers around terrain and items it would rather avoid.
@@ -263,8 +263,9 @@ Auto-explore steers around terrain and items it would rather avoid.
   [Movement.c:1780-1870](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Movement.c#L1780-L1870)
 ----
 BR19564
-Auto-explore stops the moment you are disturbed.
-  [Movement.c:2020-2033](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Movement.c#L2020-L2033)
+Auto-explore continues only while you are not disturbed; as soon as movement, fighting, no path, or input interruption sets the disturbance flag, the exploration loop exits.
+  [Movement.c:2024-2035](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Movement.c#L2024-L2035)
+  [Movement.c:2055-2068](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Movement.c#L2055-L2068)
 ----
 BR19609
 During auto-explore the message "Exploring... press any key to stop." is shown.
@@ -272,8 +273,8 @@ During auto-explore the message "Exploring... press any key to stop." is shown.
 ----
 BR33720
 The exploration penalty for unfamiliar squares rises with depth, from 10 on the upper levels to 30 on deep ones.
-  [Movement.c:1786-1786](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Movement.c#L1786-L1786)
-  [Movement.c:1846-1851](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Movement.c#L1846-L1851)
+  [Movement.c:1795](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Movement.c#L1795)
+  [Movement.c:1858-1863](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Movement.c#L1858-L1863)
 ----
 BR20029
 Squares already known to be trap-free always cost a flat 10 to explore.
@@ -286,7 +287,7 @@ Once auto-explore has mapped out the level it heads for the stairs.
 ----
 BR20276
 Full auto-play descends the stairs and keeps exploring the next level.
-  [Movement.c:2041-2063](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Movement.c#L2041-L2063)
+  [Movement.c:2076-2098](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Movement.c#L2076-L2098)
 ----
 BR20805
 Full auto-play prints "Playing... press any key to stop.".
@@ -330,12 +331,12 @@ If you spot a monster embedded in secretly wall-ified terrain, that secret is re
   [Time.c:2517-2523](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Time.c#L2517-L2523)
 ----
 BR39970
-A creature that steps on a pressure plate (unless levitating, submerged, or a submerging creature on submergible ground) depresses it once, revealing and triggering the trap if it was secret.
-  [Time.c:225-251](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Time.c#L225-L251)
+A creature that steps on a pressure plate (unless levitating, submerged, or a submerging creature on submergible ground) depresses it once, triggering the trap it controls; a secret plate is also revealed if the player can see it.
+  [Time.c:228-254](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Time.c#L228-L254)
 ----
 BR22348
 A pressure plate resets when no creature or item remains on the square.
-  [Time.c:1493-1501](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Time.c#L1493-L1501)
+  [Time.c:1525-1528](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Time.c#L1525-L1528)
 ----
 BR22580
 A visible monster on a plate shows "a pressure plate clicks underneath <monster>!"; an unseen creature on a visible plate shows "a pressure plate clicks!".
@@ -370,8 +371,8 @@ For every 100 ticks spent standing in deep water, there is a 50% chance an unequ
   [Time.c:474-501](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Time.c#L474-L501)
 ----
 BR23914
-The same current can sweep away a monster's carried item.
-  [Time.c:502-504](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Time.c#L502-L504)
+When a non-levitating, water-vulnerable monster spends time in deep water and the tile has no item on it, the current can sweep away the monster's carried item.
+  [Time.c:486-489](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Time.c#L486-L489), [Time.c:514-515](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Time.c#L514-L515)
 ----
 BR94905
 Standing in water, unless levitating above it, puts out any fire burning on you.
@@ -395,7 +396,7 @@ Each turn you try to move while stuck in webbing the counter ticks down ("you st
 ----
 BR24824
 Leaving entangling terrain frees you from webbing immediately.
-  [Time.c:2054-2056](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Time.c#L2054-L2056)
+  [Time.c:2094-2095](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Time.c#L2094-L2095)
 ----
 BR54331
 Standing on explosive ground deals 15-20 damage, but at least half your maximum hit points.
@@ -407,7 +408,7 @@ Surviving explosive ground grants 5 turns of immunity to further explosions.
 ----
 BR25832
 Dampening armor absorbs an explosion ("Your <armor> pulses and absorbs the damage.") and may become identified.
-  [Time.c:316-331](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Time.c#L316-L331)
+  [Time.c:328-332](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Time.c#L328-L332)
 ----
 BR80482
 Ground or gas that harms you drains hit points equal to a fifteenth of your maximum, minimum 1, per 100 ticks.
@@ -424,20 +425,21 @@ Any creature standing over a chasm, open trap door, or similar hole, not levitat
 ----
 BR26045
 The fall executes at the end of the turn, so fast monsters cannot act while suspended in mid-air.
-  [Time.c:1369-1371](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Time.c#L1369-L1371)
-  [Time.c:2249-2253](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Time.c#L2249-L2253)
+  [Time.c:160-173](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Time.c#L160-L173)
+  [Time.c:2289-2293](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Time.c#L2289-L2293)
 ----
 BR80059
 When you fall, every monster and item still on the level falls with you to the level below rather than being left hanging above.
   [Time.c:997-999](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Time.c#L997-L999)
 ----
 BR70260
-Monsters that fall take 6-12 damage and reappear on the level below.
-  [Time.c:1393-1411](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Time.c#L1393-L1411)
+A monster that falls takes 6-12 damage and, if it survives, reappears on the level below.
+  [Time.c:1393-1415](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Time.c#L1393-L1415)
+  [Time.c:1432-1435](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Time.c#L1432-L1435)
 ----
 BR26194
 A falling monster you can see shows "<monster> plunges out of sight!".
-  [Time.c:1384-1388](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Time.c#L1384-L1388)
+  [Time.c:1414-1417](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Time.c#L1414-L1417)
 ----
 BR26324
 Falling dungeon guardians and mirrored totems are destroyed outright instead, so they cannot block the level beneath.
@@ -495,7 +497,7 @@ A square that resists 12 exposures within one environment update will not be tri
 ----
 BR21531
 Explosive terrain erupts once at least 8 of its neighbouring squares are on fire, block gas, or are themselves explosive.
-  [Time.c:1202-1215](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Time.c#L1202-L1215)
+  [Time.c:1223-1236](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Time.c#L1223-L1236)
 ----
 BR77717
 Items lying on ground that catches fire are burned up and destroyed ("<item> burns up!"), leaving a burst of flame in their place.
@@ -692,7 +694,7 @@ Terrain with a random promotion chance is promoted in two passes each environmen
 ----
 BR36245
 Terrain that promotes on creature contact promotes every such layer while any creature, including a flying one, stands on it.
-  [Time.c:253-265](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Time.c#L253-L265)
+  [Time.c:256-268](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Time.c#L256-L268)
 ----
 BR36250
 Terrain that promotes on player entry promotes every such layer when you stand on it.
@@ -735,7 +737,7 @@ Standing in deep water without levitation can make items in your pack float away
 ----
 BR20087
 Stepping onto a pressure plate depresses it and triggers the trap it controls.
-  [Time.c:225-249](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Time.c#L225-L249)
+  [Time.c:228-254](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Time.c#L228-L254)
 ----
 BR21016
 Standing on damaging terrain, such as a cloud of caustic gas, injures you each turn and can kill you.

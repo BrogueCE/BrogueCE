@@ -13,7 +13,7 @@ A weapon's runic activation chance is adjusted by attack speed: slower weapons g
 ----
 BR11018
 For an ordinary weapon rune, the activation chance is raised to at least the weapon's strength-adjusted enchantment level (and never below 1%) and is capped at 100%. Slaying runes and weak or cursed runes keep their own fixed chances instead.
-  [PowerTables.c:300-305](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/PowerTables.c#L300-L305) [PowerTables.c:342](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/PowerTables.c#L342)
+  [PowerTables.c:314-322](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/PowerTables.c#L314-L322) [PowerTables.c:354-356](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/PowerTables.c#L354-L356) [Combat.c:609-610](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Combat.c#L609-L610)
 ----
 BR11019
 Weak or cursed runes activate at a flat 15%.
@@ -37,7 +37,7 @@ A paralysis rune freezes the struck creature for a duration growing with enchant
 ----
 BR11005
 A multiplicity weapon rune summons spectral duplicates of the player.
-  [Combat.c:676-741](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Combat.c#L676-L741)
+  [Combat.c:672-737](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Combat.c#L672-L737)
 ----
 BR11006
 A force rune knocks the struck creature backward, dealing impact damage if stopped short.
@@ -49,11 +49,11 @@ A slaying rune always hits and instantly kills creatures of its designated kind.
 ----
 BR11008
 When a mercy rune activates, it heals the creature that was struck.
-  [Combat.c:764-769](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Combat.c#L764-L769)
+  [Combat.c:760-765](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Combat.c#L760-L765)
 ----
 BR11009
 A plenty rune creates a duplicate of the struck creature.
-  [Combat.c:770-778](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Combat.c#L770-L778)
+  [Combat.c:766-775](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Combat.c#L766-L775)
 ----
 BR11010
 Weapon runes other than slaying never trigger against inanimate or invulnerable creatures.

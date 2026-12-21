@@ -24,13 +24,13 @@ BR87104
 When the carved grid becomes terrain, plain floor stays floor and about 60% of the marked doorway tiles become doors; on the deepest level every doorway instead stays open floor. [Architect.c:2898-2906](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Architect.c#L2898-L2906)
 ----
 BR51766
-Granite adjacent to any open or sight-revealing tile becomes a wall, while walls that are not near any open tile revert to granite, so only walls bordering carved space remain. [Architect.c:2480-2516](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Architect.c#L2480-L2516)
+Granite adjacent to any open or sight-revealing tile becomes a wall, while walls that are not near any open tile revert to granite, so only walls bordering carved space remain. [Architect.c:2493-2529](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Architect.c#L2493-L2529)
 ----
 BR69081
 Every level has exactly one up staircase and one down staircase. [Architect.c:3695-3766](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Architect.c#L3695-L3766)
 ----
 BR87046
-The up staircase on depth 1 is the dungeon exit, and the down staircase on the deepest level is a dungeon portal. [Architect.c:3723-3757](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Architect.c#L3723-L3757)
+The up staircase on depth 1 is the dungeon exit, and the down staircase on the deepest level is a dungeon portal. [Architect.c:3736-3740](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Architect.c#L3736-L3740), [Architect.c:3764-3768](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Architect.c#L3764-L3768)
 ----
 BR76702
 A staircase may only be placed on a plain wall that has exactly three wall neighbours among the four cardinal directions, no adjacent constructed-vault tiles, no adjacent hazard, and a single open neighbour. [Architect.c:3609-3657](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Architect.c#L3609-L3657)
@@ -93,7 +93,7 @@ BR82515
 A lake is placed only if a flood fill confirms the level would stay connected with it. [Architect.c:2588-2636](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Architect.c#L2588-L2636) [Architect.c:2659-2684](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Architect.c#L2659-L2684)
 ----
 BR32890
-Each proposed lake gets 20 placement attempts before it is abandoned. [Architect.c:2659-2684](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Architect.c#L2659-L2684)
+Each proposed lake gets 20 placement attempts before it is abandoned. [Architect.c:2672-2697](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Architect.c#L2672-L2697)
 ----
 BR26935
 A lake's liquid options depend on depth: lava becomes possible only at or below the minimum lava depth, and brimstone only at or below the minimum brimstone depth. [Architect.c:2518-2550](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Architect.c#L2518-L2550)
@@ -120,7 +120,7 @@ BR96858
 Each bridge has bridge-edge surface tiles placed at both ends. [Architect.c:2830-2835](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Architect.c#L2830-L2835)
 ----
 BR64519
-The vault holding the Amulet of Yendor is always built on depth 26, retrying up to 50 times. [Architect.c:1747-1754](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Architect.c#L1747-L1754)
+The Amulet of Yendor vault is built on the variant's amulet depth, retrying up to 50 times; that depth is 26 in Brogue, 6 in Rapid Brogue, and 3 in Bullet Brogue. [Architect.c:1876-1883](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Architect.c#L1876-L1883) [GlobalsBrogue.c:43](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/variants/GlobalsBrogue.c#L43) [GlobalsRapidBrogue.c:43](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/variants/GlobalsRapidBrogue.c#L43) [GlobalsBulletBrogue.c:43](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/variants/GlobalsBulletBrogue.c#L43)
 ----
 BR17555
 Reward vaults are added on a depth-scaled quota (roughly one every four levels); an early level with no vault yet gets a boosted 40% chance per attempt, otherwise 15%. [Architect.c:1756-1774](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Architect.c#L1756-L1774)
@@ -294,7 +294,7 @@ BR11700
 A dungeon feature flagged to activate dormant monsters wakes any dormant monster at its location or affected area. [Architect.c:3492-3501](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Architect.c#L3492-L3501)
 ----
 BR73115
-Before a dungeon feature is applied, creatures standing on its affected tiles are moved to the nearest qualifying location. [Architect.c:3403-3406](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Architect.c#L3403-L3406) [Architect.c:3337-3361](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Architect.c#L3337-L3361)
+A feature flagged to evacuate creatures first moves any creature standing on a tile it is about to cover to the nearest qualifying tile before the new terrain is applied, so the creature is not caught in the change. [Architect.c:3476-3500](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Architect.c#L3476-L3500) [Architect.c:3543-3545](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Architect.c#L3543-L3545)
 ----
 BR89742
 Each staircase is placed at the valid location nearest the corresponding staircase location chosen for the adjacent level. [Architect.c:3711-3715](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Architect.c#L3711-L3715) [Architect.c:3736-3747](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Architect.c#L3736-L3747)

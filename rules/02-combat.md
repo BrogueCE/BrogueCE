@@ -13,7 +13,7 @@ The player's base accuracy is 100, and each point of net weapon enchantment (wea
 ----
 BR90053
 When an attack hits, damage is rolled within the attacker's damage range, and a clumping factor shapes the distribution: a clumping factor of 2 rolls two dice, 3 rolls three dice, and so on, concentrating results toward the middle. If the range width is not evenly divisible by the clumping factor, the first few dice have their maximum raised by one so the very top of the range can still be reached.
-[Combat.c:43-51](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Combat.c#L43-L51) [Combat.c:1098-1099](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Combat.c#L1098-L1099)
+[Combat.c:43-51](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Combat.c#L43-L51) [Combat.c:1095-1096](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Combat.c#L1095-L1096) [Math.c:34-59](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Math.c#L34-L59)
 ----
 BR87246
 A missed attack deals no damage; when either the attacker or the defender is visible to the player, the game reports that the attacker missed, and when neither is visible the player instead hears combat in the distance.
@@ -69,11 +69,11 @@ A slaying weapon always hits and instantly kills creatures of its designated kin
 ----
 BR44056
 A quietus weapon sometimes instantly kills the creature it strikes, regardless of the creature's remaining health.
-[Combat.c:655-665](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Combat.c#L655-L665)
+[Combat.c:651-661](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Combat.c#L651-L661)
 ----
 BR35202
 A speed weapon can freeze time for a moment, granting the player an immediate extra turn.
-[Combat.c:645-654](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Combat.c#L645-L654)
+[Combat.c:642-650](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Combat.c#L642-L650)
 ----
 BR89036
 A paralysis weapon can freeze the struck creature in place for a duration that grows with the weapon's enchantment, to a minimum of two turns.
@@ -81,7 +81,7 @@ A paralysis weapon can freeze the struck creature in place for a duration that g
 ----
 BR78777
 A confusion weapon can confuse the struck creature for a duration that grows with enchantment, to a minimum of three turns.
-[Combat.c:751-760](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Combat.c#L751-L760) [PowerTables.c:100](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/PowerTables.c#L100)
+[Combat.c:747-756](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Combat.c#L747-L756) [PowerTables.c:100](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/PowerTables.c#L100)
 ----
 BR44146
 A slowing weapon can slow the struck creature for a duration that grows with enchantment, to a minimum of three turns.
@@ -96,8 +96,8 @@ A force weapon launches the struck creature backward; if it is stopped short of 
 [Combat.c:498-589](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Combat.c#L498-L589) [PowerTables.c:101](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/PowerTables.c#L101)
 ----
 BR91628
-A mercy weapon heals the creature it strikes instead of harming it.
-[Combat.c:764-769](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Combat.c#L764-L769)
+A mercy weapon heals the creature it strikes for half of its maximum health when its rune activates.
+[Combat.c:760-765](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Combat.c#L760-L765)
 ----
 BR80454
 A plenty weapon creates a duplicate of the creature it strikes.
@@ -128,7 +128,7 @@ Absorption armor soaks a random amount of each incoming blow, from 1 up to the a
 [Combat.c:918-927](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Combat.c#L918-L927) [PowerTables.c:107](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/PowerTables.c#L107)
 ----
 BR79261
-Reprisal armor reflects part of each melee blow back at the attacker, dealing at least 5% of the damage for each point of enchantment (with a 5% minimum).
+Reprisal armor reflects damage onto a melee attacker that can be hurt. The reflected hit is 5% of the incoming blow for each point of enchantment, with a 5% minimum and at least 1 damage when it triggers.
 [Combat.c:928-944](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Combat.c#L928-L944) [PowerTables.c:106](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/PowerTables.c#L106)
 ----
 BR30235
@@ -144,8 +144,8 @@ Burden armor has a 10% chance each time the player is struck to grow heavier, pe
 [Combat.c:951-958](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Combat.c#L951-L958)
 ----
 BR65297
-Vulnerability armor doubles all damage the player takes from melee blows.
-[Combat.c:959-965](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Combat.c#L959-L965)
+Vulnerability armor doubles damage when the player is hit by an attack that applies armor runic effects, including melee blows and thrown weapons.
+[Combat.c:959-965](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Combat.c#L959-L965) [Combat.c:1117-1120](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Combat.c#L1117-L1120) [Items.c:6085-6090](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Items.c#L6085-L6090)
 ----
 BR94361
 Immolation armor has a 10% chance when the player is struck to erupt in a burst of flame.
@@ -173,7 +173,7 @@ Certain creatures corrode the player's armor when they hit, lowering its enchant
 ----
 BR78435
 A protection shield absorbs damage at a rate of ten shield points per point of damage; if the shield exceeds the blow, the leftover shield persists, otherwise the shield is used up and any excess damage gets through.
-[Combat.c:1532-1542](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Combat.c#L1532-L1542)
+[Combat.c:1528-1537](https://github.com/BrogueCE/BrogueCE/blob/v1.16/src/brogue/Combat.c#L1528-L1537)
 ----
 BR27052
 A reflective effect has a chance to turn an incoming attack back on its source; that chance rises with enchantment, is about 15% at the first point, and never falls below 1% or rises above 100%.
