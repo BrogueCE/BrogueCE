@@ -4374,7 +4374,7 @@ static void getMonsterAbilitiesText(const creature *monst, char *abilitiesText, 
         if ((monst->info.abilityFlags & (Fl(i)))
             && monsterAbilityCatalog[i].description[0]) {
             if (transformationText && Fl(i) == MA_CAST_SUMMON) {
-		// Skip the "can summon allies" text if it's already covered by transformation text
+                // Skip the "can summon allies" text if it's already covered by transformation text
                 continue;
             }
             if ((includeNegatable && monsterAbilityCatalog[i].isNegatable)
