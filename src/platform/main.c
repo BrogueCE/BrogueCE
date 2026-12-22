@@ -112,7 +112,7 @@ int main(int argc, char *argv[])
     enum graphicsModes initialGraphics = graphicsMode;
     
     int i;
-    boolean explicitGameMode = false;
+    TEST_HOOK( boolean explicitGameMode = false );
     for (i = 1; i < argc; i++) {
         if (strcmp(argv[i], "--scores") == 0) {
             // just dump the scores and quit!
@@ -190,23 +190,6 @@ int main(int argc, char *argv[])
             }
         }
 
-        if (strcmp(argv[i], "--mode") == 0) {
-            if (i + 1 < argc) {
-                explicitGameMode = true;
-                if (!strcmp("easy", argv[i + 1])) {
-                    rogue.mode = GAME_MODE_EASY;
-                }
-                if (!strcmp("normal", argv[i + 1]) || !strcmp("brogue", argv[i + 1])) {
-                    rogue.mode = GAME_MODE_NORMAL;
-                }
-                if (!strcmp("wizard", argv[i + 1])) {
-                    rogue.mode = GAME_MODE_WIZARD;
-                }
-                i++;
-                continue;
-            }
-        }
-        
         if (strcmp(argv[i], "-vn") == 0) {
             if (i + 1 < argc) {
                 strncpy(rogue.nextGamePath, argv[i + 1], BROGUE_FILENAME_MAX);
@@ -349,6 +332,24 @@ int main(int argc, char *argv[])
         }
 
 #ifdef BROGUE_TESTING
+
+        if (strcmp(argv[i], "--mode") == 0) {
+            if (i + 1 < argc) {
+                explicitGameMode = true;
+                if (!strcmp("easy", argv[i + 1])) {
+                    rogue.mode = GAME_MODE_EASY;
+                }
+                if (!strcmp("normal", argv[i + 1]) || !strcmp("brogue", argv[i + 1])) {
+                    rogue.mode = GAME_MODE_NORMAL;
+                }
+                if (!strcmp("wizard", argv[i + 1])) {
+                    rogue.mode = GAME_MODE_WIZARD;
+                }
+                i++;
+                continue;
+            }
+        }
+
         if (strcmp(argv[i], "--test") == 0) {
             if (i + 1 < argc) {
                 strncpy(rogue.nextGamePath, argv[i + 1], BROGUE_FILENAME_MAX);

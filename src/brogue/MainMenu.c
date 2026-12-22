@@ -1286,6 +1286,7 @@ void mainBrogueJunction(void) {
 }
 
 // NOTE: Moved to bottom of the file to reduce changes to code line references in test rules.
+#ifdef BROGUE_TESTING
 extern void runTestByName(const char *name);
 extern void enableTestingMode(void);
 
@@ -1311,3 +1312,4 @@ void runTestModeGame(void) {
     seedRandomGenerator(ts.tv_nsec / 1000);
     runTestByName(testName);
 }
+#endif
