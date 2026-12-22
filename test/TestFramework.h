@@ -1491,7 +1491,7 @@ void printSeedCatalogItem(item *theItem, creature *theMonster, boolean isCsvForm
 void updateVolumetricMedia(void);
 boolean cellIsPassableOrDoor(short x, short y);
 extern const color torchColor;
-
+boolean blueprintQualifies(short i, unsigned long requiredMachineFlags);
 
 // ---------------------------------------------
 // TEST STEP HELPERS

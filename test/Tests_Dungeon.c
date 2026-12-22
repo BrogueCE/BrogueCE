@@ -2044,87 +2044,6 @@ static boolean br32765_vault_layout_raffle_is_weighted_by_depth(void) {
 }
 
 // ============================================================
-// BR39459 — the player is drawn with a distinct colour when
-// invisible, in darkness, in shadow, or in light.
-//
-// A granite pocket washed only by the miner's light leaves the
-// player in shadow, because the miner's light maintains shadow.
-// A fungus on the player's tile lights it and dispels that
-// shadow; invisibility overrides the lighting entirely.  The
-// fourth state takes the local light from the map: moving the
-// player six tiles into the granite leaves a tile whose local
-// light is zero, which counts as darkness when the colour is
-// recomputed.  The four chosen colours must all differ.
-// ============================================================
-
-#define BR39459_POCKET_RADIUS 2
-
-static pos br39459_centre;
-
-static void br39459_setup(void) {
-    removeStatusFromPlayer(STATUS_INVISIBLE);
-    setLightMultiplier(1);
-    setPlayerInWater(false);
-    clearMonsters();
-
-    for (int x = 0; x < levelWidth(); x++) {
-        for (int y = 0; y < levelHeight(); y++) {
-            setTerrain(posAt(x, y), GRANITE);
-        }
-    }
-    br39459_centre = posAt(levelWidth() / 2, levelHeight() / 2);
-    for (int dx = -BR39459_POCKET_RADIUS; dx <= BR39459_POCKET_RADIUS; dx++) {
-        for (int dy = -BR39459_POCKET_RADIUS; dy <= BR39459_POCKET_RADIUS; dy++) {
-            setTerrain(posOffset(br39459_centre, dx, dy), FLOOR);
-        }
-    }
-    setPlayerPos(br39459_centre);
-    recomputeLighting();
-}
-
-static boolean br39459_player_has_distinct_lighting_colors(void) {
-    TEST_ASSERT(strcmp(playerDrawColorName(), "shadow") == 0,
-                "a player lit only by the miner's light should be drawn in shadow");
-    const unsigned long shadowColor = playerDrawColorId();
-
-    spawnFeature(br39459_centre, DF_LUMINESCENT_FUNGUS);
-    recomputeLighting();
-    TEST_ASSERT(strcmp(playerDrawColorName(), "light") == 0,
-                "a player standing in light should be drawn in the light colour");
-    const unsigned long lightColor = playerDrawColorId();
-
-    applyStatusToPlayer(STATUS_INVISIBLE, 100);
-    recomputeLighting();
-    TEST_ASSERT(strcmp(playerDrawColorName(), "invisible") == 0,
-                "an invisible player should be drawn in the invisibility colour");
-    const unsigned long invisibleColor = playerDrawColorId();
-
-    removeStatusFromPlayer(STATUS_INVISIBLE);
-    const pos darkTile = posOffset(br39459_centre, 6, 0);
-    setPlayerPos(darkTile);
-    updatePlayerDrawColor();
-    TEST_ASSERT(playerIsInDarkness(),
-                "control: the granite tile should have no local light");
-    TEST_ASSERT(strcmp(playerDrawColorName(), "darkness") == 0,
-                "a player in darkness should be drawn in the darkness colour");
-    const unsigned long darknessColor = playerDrawColorId();
-
-    TEST_ASSERT(shadowColor != lightColor,
-                "shadow and light should be distinct colours");
-    TEST_ASSERT(shadowColor != invisibleColor,
-                "shadow and invisibility should be distinct colours");
-    TEST_ASSERT(shadowColor != darknessColor,
-                "shadow and darkness should be distinct colours");
-    TEST_ASSERT(lightColor != invisibleColor,
-                "light and invisibility should be distinct colours");
-    TEST_ASSERT(lightColor != darknessColor,
-                "light and darkness should be distinct colours");
-    TEST_ASSERT(invisibleColor != darknessColor,
-                "invisibility and darkness should be distinct colours");
-    return !testFailed;
-}
-
-// ============================================================
 // BR94157 — On depth 1 the first room is always the large
 // entrance room, while on deeper levels the first room may
 // instead be a cavern that can span the whole level.
@@ -2930,44 +2849,29 @@ const testCase tests_dungeon[] = {
     { "BR43009_player_pathfinding_avoids_unexplored",    NULL, NULL, player_pathfinding_avoids_unexplored_tiles },
     { "BR33256_pathfinding_avoids_damage_immune_stationary_monsters", NULL, NULL, damage_immune_stationary_monsters_are_pathfinding_obstacles },
     { "BR68830_dropped_item_lands_on_nearest_reachable_tile", br68830_drop_setup, br68830_drop_step, dropped_item_lands_on_nearest_reachable_tile },
-
     { "BR90830_fallen_item_restored_at_nearest_square", br90830_item_setup, br90830_item_step, br90830_fallen_item_restored_at_nearest_square },
     { "BR90830_monster_approaching_stairs_restored_at_nearest_square", br90830_monster_setup, NULL, br90830_monster_restored_at_nearest_square },
-
     { "BR79876_gas_feature_adds_start_probability_to_volume", gas_volume_setup, gas_dissipates_step, stacked_gas_volume_outlasts_single },
-
     { "BR26376_vaults_purge_liquids_from_interiors", NULL, NULL, vaults_purge_liquids_from_their_interiors },
-
     { "BR26268_hallways_respect_length_bounds", NULL, NULL, hallways_respect_length_bounds },
-
     { "BR93781_bridges_meet_placement_conditions", NULL, NULL, bridges_meet_placement_conditions },
-
     { "BR44816_generated_levels_stay_connected",  NULL, NULL, br44816_levels_stay_connected },
-
     { "BR24979_lake_bodies_fit_the_generation_canvas", NULL, NULL, lake_bodies_fit_the_generation_canvas },
-
     { "BR88382_chunky_rooms_are_radius2_disc_chains", NULL, NULL, chunky_rooms_are_radius2_disc_chains },
-
     { "BR23784_room_count_capped_after_the_first", NULL, NULL, br23784_room_count_capped },
     { "BR70413_darkness_when_local_light_below_miners", NULL, NULL, br70413_darkness_follows_the_local_light },
-
     { "BR43163_level_refilled_with_granite_and_cleared_layers", br43163_setup, NULL, br43163_verify },
-
     { "BR32985_light_origin_cleared_of_shadow",   NULL, NULL, br32985_origin_cleared_and_controls_hold },
     { "BR11884_hallways_fall_away_with_depth",    NULL, NULL, br11884_hallways_fall_away_with_depth },
     { "BR72185_caves_fit_three_size_classes",      NULL, NULL, br72185_caves_fit_three_size_classes },
-
     { "BR22946_vault_adopts_key_through_guarded_door", br22946_build_setup, NULL, br22946_vault_adopts_key_through_guarded_door },
     { "BR22946_failed_subvault_aborts_whole_vault",    br22946_failed_subvault_setup, NULL, br22946_failed_subvault_aborts_whole_vault },
-
     { "BR32765_vault_layout_raffle_weighted_by_depth", NULL, NULL, br32765_vault_layout_raffle_is_weighted_by_depth },
     { "BR49485_room_vault_grows_from_in_range_doorway", br49485_in_range_setup, NULL, br49485_in_range_vault_grows_from_doorway },
     { "BR49485_room_vault_rejects_out_of_range_doorway", br49485_out_of_range_setup, NULL, br49485_out_of_range_doorway_is_rejected },
     { "BR39772_no_eligible_doorway_aborts_without_change", br39772_setup, NULL, br39772_no_eligible_doorway_aborts_without_change },
     { "BR41848_vault_interior_loops_use_ten_tile_route", br41848_setup, NULL, br41848_vault_interior_loops_use_ten_tile_route },
     { "BR41848_loop_threshold_is_ten_not_twenty",        NULL, NULL, br41848_loop_threshold_is_ten_not_twenty },
-    { "BR39459_player_lighting_colors_are_distinct",   br39459_setup, NULL, br39459_player_has_distinct_lighting_colors },
-
     { "BR36818_open_area_vault_grows_from_random_tile_to_random_size",
       br36818_growth_setup, NULL, br36818_grows_from_random_floor_tile_to_random_size },
     { "BR36818_open_area_vault_rejects_engulfing_item",

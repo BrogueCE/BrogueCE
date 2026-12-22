@@ -452,7 +452,7 @@ static boolean itemIsADuplicate(item *theItem, item **spawnedItems, short itemCo
     return false;
 }
 
-static boolean blueprintQualifies(short i, unsigned long requiredMachineFlags) {
+RELEASE_STATIC boolean blueprintQualifies(short i, unsigned long requiredMachineFlags) {
     if (blueprintCatalog[i].depthRange[0] > rogue.depthLevel
         || blueprintCatalog[i].depthRange[1] < rogue.depthLevel
                 // Must have the required flags:
@@ -740,6 +740,33 @@ static void redesignInterior(char interior[DCOLS][DROWS], short originX, short o
     grid = allocGrid();
 
     for (i=0; i<DCOLS; i++) {
+        for (j=0; j<DROWS; j++) {
+            if (interior[i][j]) {
+                if (i == originX && j == originY) {
+                    grid[i][j] = 1; // All rooms must grow from this space.
+                } else {
+                    grid[i][j] = 0; // Other interior squares are fair game for placing rooms.
+                }
+            } else if (cellIsPassableOrDoor(i, j)) {
+                grid[i][j] = 1; // Treat existing level as already built (though shielded by a film of -1s).
+                for (dir = 0; dir < 4; dir++) {
+                    newX = i + nbDirs[dir][0];
+                    newY = j + nbDirs[dir][1];
+                    if (coordinatesAreInMap(newX, newY)
+                        && interior[newX][newY]
+                        && (newX != originX || newY != originY)) {
+
+                        orphanList[orphanCount] = (pos){ .x = newX, .y = newY };
+                        orphanCount++;
+                        grid[i][j] = -1; // Treat the orphaned door as off limits.
+
+                        break;
+                    }
+                }
+            } else {
+                grid[i][j] = -1; // Exterior spaces are off limits.
+            }
+        }
     }
     attachRooms(grid, &dungeonProfileCatalog[theProfileIndex], 40, 40);
 
@@ -952,37 +979,6 @@ typedef struct machineData {
     short sCols[DCOLS];
 } machineData;
 
-// Pick one blueprint from those that qualify for the current depth and the
-// required machine flags, each entering the raffle with `frequency` tickets.
-// Returns 0 when no blueprint qualifies.
-RELEASE_STATIC short chooseBlueprint(unsigned long requiredMachineFlags) {
-    short totalFreq = 0, bp = 0;
-
-    for (int i=1; i<gameConst->numberBlueprints; i++) {
-        if (blueprintQualifies(i, requiredMachineFlags)) {
-            totalFreq += blueprintCatalog[i].frequency;
-        }
-    }
-
-    if (!totalFreq) { // No suitable blueprints are in the library.
-        return 0;
-    }
-
-    int randIndex = rand_range(1, totalFreq);
-    for (int i=1; i<gameConst->numberBlueprints; i++) {
-        if (blueprintQualifies(i, requiredMachineFlags)) {
-            if (randIndex <= blueprintCatalog[i].frequency) {
-                bp = i;
-                break;
-            } else {
-                randIndex -= blueprintCatalog[i].frequency;
-            }
-        }
-    }
-
-    return bp;
-}
-
 // Returns true if the machine got built; false if it was aborted.
 // If empty array parentSpawnedItems or parentSpawnedMonsters is given, will pass those back for deletion if necessary.
 boolean buildAMachine(enum machineTypes bp,
@@ -1165,9 +1161,7 @@ boolean buildAMachine(enum machineTypes bp,
                     originX = originLoc.x;
                     originY = originLoc.y;
                 }
-
                 TEST_HOOK( setTestValuePos((pos){originX, originY}) );
-
                 if (!distanceMap) {
                     distanceMap = allocGrid();
                 }
@@ -2482,9 +2476,7 @@ static void carveDungeon(short **grid) {
     adjustDungeonFirstRoomProfileForDepth(&theFirstRoomDP);
 
     designRandomRoom(grid, false, NULL, theFirstRoomDP.roomFrequencies);
-
     TEST_HOOK( recordFirstRoomForTesting(grid) );
-
     if (D_INSPECT_LEVELGEN) {
         colorOverDungeon(&darkGray);
         hiliteGrid(grid, &white, 100);

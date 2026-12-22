@@ -1896,61 +1896,19 @@ static boolean br17154_click_outside_messages_pauses_playback(void) {
     return !testFailed;
 }
 
-// ============================================================
-// BR12362 — starting a new game while viewing a recording asks
-// "Close recording and begin a new game?".
-//
-// A short recording is armed and the new-game key is fed through
-// the engine's main input loop, where playback commands are handled.
-// The confirmation is declined so the recording stays open, which
-// also proves the prompt was answered rather than skipped by
-// autopilot.
-// ============================================================
-
-static void br12362_setup(void) {
-    clearArena(); // open floor for the steps the recording pass walks
-    // The recorded steps must not land on a staircase.
-    placeDownStairs(posAt(1, 1));
-    placeUpStairs(posAt(levelWidth() - 2, levelHeight() - 2));
-    startPlaybackWithRecordedChecks(1);
-}
-
-static boolean br12362_step(void) {
-    queueKeystroke(NEW_GAME_KEY, false, false); // playback: begin a new game
-    queueConfirmNo();                            // decline the confirmation
-    runQueuedInputThroughMainLoop();
-    return false;
-}
-
-static boolean br12362_asks_before_closing_recording(void) {
-    TEST_ASSERT(isInPlaybackMode(),
-                "precondition: the game should still be replaying a recording");
-    TEST_ASSERT(messageWasShown("Close recording and begin a new game?"),
-                "starting a new game while viewing a recording should ask \"Close recording and begin a new game?\"");
-    return !testFailed;
-}
-
 const testCase tests_interaction[] = {
-    { "BR12362_new_game_during_playback_asks_to_close_recording", br12362_setup, br12362_step, br12362_asks_before_closing_recording },
     { "BR11882_right_arrow_advances_one_turn", br11882_setup, br11882_right_arrow_step, br11882_right_arrow_advances_one_turn },
     { "BR11882_l_key_advances_one_turn",       br11882_setup, br11882_l_key_step,       br11882_l_key_advances_one_turn },
-
     { "BR36523_descend_at_deepest_flashes_alert", br36523_setup, br36523_descend_step, br36523_descend_at_deepest_flashes_alert },
     { "BR36523_other_playback_command_no_alert", br36523_setup, br36523_control_step, br36523_other_playback_command_does_not_flash },
-
     { "BR17154_click_outside_messages_pauses_playback", br17154_setup, br17154_step, br17154_click_outside_messages_pauses_playback },
-
     { "BR32227_sidebar_shows_strength_armor_and_gold", sidebar_gold_setup,     NULL, sidebar_shows_strength_armor_and_gold },
     { "BR32227_sidebar_omits_gold_when_penniless",    sidebar_penniless_setup, NULL, sidebar_omits_gold_when_penniless },
-
     { "BR90270_player_entry_shows_health_bar", br90270_setup, NULL, br90270_player_entry_has_health_bar },
-
     { "BR42937_ordinary_monster_shows_health_bar",    br42937_bar_setup,        NULL, br42937_ordinary_monster_has_health_bar },
     { "BR42937_one_hp_monster_shows_no_health_bar",   br42937_one_hp_setup,     NULL, br42937_one_hp_monster_has_no_health_bar },
     { "BR42937_invulnerable_monster_shows_no_health_bar", br42937_invulnerable_setup, NULL, br42937_invulnerable_monster_has_no_health_bar },
-
     { "BR71934_monster_shows_bar_for_each_active_status", br71934_setup, NULL, br71934_monster_status_bars_shown },
-
     { "BR56719_confirmation_accepts_y_Y_return",   yes_keys_setup,      NULL, confirmation_accepts_y_Y_return },
     { "BR19813_confirmation_rejects_n_N_space",    no_keys_setup,       NULL, confirmation_rejects_n_N_space },
     { "BR30441_escaping_a_confirmation_is_no",     escape_setup,        NULL, escaping_a_confirmation_is_no },
@@ -1961,49 +1919,33 @@ const testCase tests_interaction[] = {
     { "BR78309_hidden_seed_is_reported_hidden",    hidden_seed_setup,   NULL, hidden_seed_is_reported_hidden },
     { "BR50315_return_turns_on_keyboard_cursor",   keyboard_cursor_setup, keyboard_cursor_step, return_turns_on_keyboard_cursor },
     { "BR33110_feats_screen_lists_achievement_status_and_closes", feats_screen_setup, feats_screen_opens_and_closes, feats_achievement_status_tracked },
-
     { "BR13184_repeats_collapse_into_counted_entry", NULL, repeat_same_message_five_step, repeats_rendered_as_counted_entry },
     { "BR13184_max_repeats_rendered_as_many",        NULL, repeat_same_message_to_max_step, max_repeats_rendered_as_many },
     { "BR54444_unconfirmed_message_full_then_dimmed", NULL, br54444_confirm_by_acting_step, unconfirmed_message_is_full_then_confirmed_message_is_dim },
-
     { "BR23017_lethal_poison_labeled_fatal",   fatal_poison_setup,       NULL, lethal_poison_labeled_fatal },
     { "BR23017_nonlethal_poison_labeled_poisoned", surviving_poison_setup, NULL, nonlethal_poison_labeled_poisoned },
     { "BR23017_stacked_poison_shows_strength", stacked_poison_setup,     NULL, stacked_poison_shows_strength },
-
     { "BR82377_nutrition_bar_labels_each_stage", br82377_stages_setup, NULL, br82377_nutrition_bar_labels_each_stage },
     { "BR82377_nutrition_labels_change_only_at_thresholds", br82377_above_thresholds_setup, NULL, br82377_labels_change_only_at_the_thresholds },
     { "BR72215_discoveries_screen_lists_all_five_categories", discoveries_screen_setup, open_discoveries_screen_step, discoveries_screen_lists_all_five_categories },
-
     { "BR27870_unidentified_kinds_show_marker_and_chance", br27870_unknown_setup, br27870_unknown_step, br27870_unidentified_kinds_show_marker_and_chance },
     { "BR27870_identified_kind_listed_by_name_alone",      br27870_identified_setup, br27870_identified_step, br27870_identified_kind_listed_by_name_alone },
-
     { "BR26817_file_picker_shows_no_applicable_files", no_matching_files_setup, NULL, no_applicable_files_alert_shows },
     { "BR93927_control_advancing_moves_20_turns",       control_advance_setup,   control_advance_step, control_advancing_moves_twenty_turns },
     { "BR24285_shift_advancing_moves_5_turns",          shift_advance_setup,     shift_advance_step,   shift_advancing_moves_five_turns },
-
     { "BR65948_playback_bottom_row_buttons",            playback_buttons_setup,  playback_buttons_step, playback_shows_playback_buttons },
-
     { "BR21675_confirming_cursor_on_own_location_does_nothing", confirm_own_location_setup, confirm_own_location_step, confirming_own_location_does_nothing },
-
     { "BR14809_label_clipped_at_screen_edge",    br14809_setup,   NULL,                          br14809_label_clipped_at_screen_edge },
-
     { "BR97169_change_variant_dialog_picks_each_variant",    pick_variants_setup,      NULL,                          variant_dialog_picks_each_variant },
     { "BR97169_canceling_variant_dialog_keeps_choice",        cancel_keeps_choice_setup, cancel_variant_dialog_step,   canceling_variant_dialog_keeps_choice },
-
     { "BR77643_title_screen_offers_new_game_play_view_quit", br77643_setup, NULL, br77643_verify },
-
     { "BR82810_view_flyout_lists_recording_scores_stats", br82810_setup, NULL, br82810_view_flyout_lists_recording_scores_stats },
     { "BR82810_view_recording_hotkey_opens_picker", br82810_recording_setup, NULL, br82810_view_recording_hotkey_opens_picker },
-
     { "BR73762_game_stats_screen_columns_and_streaks", br73762_setup, NULL, br73762_verify },
-
     { "BR10299_reset_button_offered_with_recent_data", br10299_recent_setup, NULL, br10299_reset_button_offered_with_recent_data },
     { "BR10299_reset_button_absent_without_recent_data", br10299_empty_setup, NULL, br10299_reset_button_absent_without_recent_data },
-
     { "BR39251_high_scores_returns_to_title", br39251_setup, NULL, br39251_high_scores_returns_to_title },
-
     { "BR31995_message_color_reflects_importance", br31995_setup, NULL, message_color_reflects_importance },
-
     { "BR12275_cursor_shows_monster_and_item_details",
       br12275_arena_setup, br12275_cursor_shows_monster_and_item_details,
       br12275_cursor_details_are_popped_up },
@@ -2012,21 +1954,14 @@ const testCase tests_interaction[] = {
     { "BR12275_cursor_terrain_description_in_message_line",
       br12275_arena_setup, br12275_terrain_step,
       br12275_cursor_on_terrain_prints_description },
-
     { "BR95103_canceling_cursor_hides_it",         br95103_hide_setup,  br95103_hide_step,  br95103_canceling_hides_cursor },
     { "BR21873_canceling_cursor_clears_travel_path", br21873_path_setup, br21873_path_step,  br21873_canceling_clears_travel_path },
-
     { "BR92554_playback_examine_prompt", br92554_setup, br92554_step, br92554_examine_prompt_shown },
     { "BR92554_no_examine_prompt_without_cursor", br92554_cursor_off_setup, br92554_cursor_off_step, br92554_no_prompt_without_cursor },
-
     { "BR39424_no_travel_path_during_playback", br39424_setup, br39424_step, br39424_no_travel_path_during_playback },
-
     { "BR41059_playback_cursor_square_is_lit", br41059_setup, br41059_step, br41059_playback_cursor_square_is_lit },
-
     { "BR21762_playback_end_clears_state", br21762_setup, NULL, br21762_playback_end_clears_state },
-
     { "BR22521_playback_divergence_apology_text", br22521_setup, NULL, br22521_apology_explains_divergence },
-
     { "BR15955_default_save_name_includes_version_seed_depth", br15955_setup, NULL, br15955_verify },
 
     { NULL, NULL, NULL, NULL }

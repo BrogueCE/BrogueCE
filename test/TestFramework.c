@@ -4756,6 +4756,36 @@ void addLoopsForVaultInterior(short **grid) {
     addLoops(grid, threshold);
 }
 
+// Pick one blueprint from those that qualify for the current depth and the
+// required machine flags, each entering the raffle with `frequency` tickets.
+// Returns 0 when no blueprint qualifies.
+short chooseBlueprint(unsigned long requiredMachineFlags) {
+    short totalFreq = 0, bp = 0;
+
+    for (int i=1; i<gameConst->numberBlueprints; i++) {
+        if (blueprintQualifies(i, requiredMachineFlags)) {
+            totalFreq += blueprintCatalog[i].frequency;
+        }
+    }
+
+    if (!totalFreq) { // No suitable blueprints are in the library.
+        return 0;
+    }
+
+    int randIndex = rand_range(1, totalFreq);
+    for (int i=1; i<gameConst->numberBlueprints; i++) {
+        if (blueprintQualifies(i, requiredMachineFlags)) {
+            if (randIndex <= blueprintCatalog[i].frequency) {
+                bp = i;
+                break;
+            } else {
+                randIndex -= blueprintCatalog[i].frequency;
+            }
+        }
+    }
+
+    return bp;
+}
 
 // Connect each orphaned room -- a room of the rebuilt vault whose doorway the
 // new layout left sealed off -- to the rebuilt interior along the shortest
