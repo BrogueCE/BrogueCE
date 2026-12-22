@@ -35,7 +35,7 @@ function run_test() {
   fi
 }
 
-for n in $(grep -rhoE '\{ "BR[^"]+"' test/Tests_*.c | sed -E 's/\{ "//; s/"$//'); do
+for n in $(grep -rhoE '\{ "BR[^"]+"' test/framework/Tests_*.c | sed -E 's/\{ "//; s/"$//'); do
   total=$((total+1))
   echo "$n"
   run_test "$n"

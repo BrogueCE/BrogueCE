@@ -74,7 +74,7 @@ cppflags += -fprofile-instr-generate -fcoverage-mapping
 endif
 
 ifeq ($(TEST_FRAMEWORK),YES)
-sources += $(wildcard test/Test*.c)
+sources += $(wildcard test/framework/Test*.c)
 cppflags += -DBROGUE_TESTING
 endif
 
