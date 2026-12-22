@@ -2392,9 +2392,7 @@ void nextBrogueEvent(rogueEvent *returnEvent, boolean textInput, boolean colorsD
     rogueEvent recordingInput;
     boolean repeatAgain, interaction;
     short pauseDuration;
-
     TEST_HOOK(if (nextInputEventOrCancel(returnEvent)) return);
-
     returnEvent->eventType = EVENT_ERROR;
 
     if (rogue.playbackMode && !realInputEvenInPlayback) {
@@ -2734,9 +2732,7 @@ boolean getInputTextString(char *inputText,
     const short textEntryBounds[TEXT_INPUT_TYPES][2] = {{' ', '~'}, {' ', '~'}, {'0', '9'}};
     screenDisplayBuffer dbuf;
     SavedDisplayBuffer rbuf;
-
     TEST_HOOK(recordTestTextInputDefault(defaultEntry));
-
     // handle defaultEntry values exceeding maxLength
     promptSuffixLen = strlen(promptSuffix);
     defaultEntrylengthOverflow = strlen(defaultEntry) + promptSuffixLen - maxLength;
@@ -2906,7 +2902,6 @@ void flashMessage(char *message, short x, short y, int time, const color *fColor
         foreColor = colorFromComponents(dbufs[j].foreColorComponents);
         plotCharWithColor(dbufs[j].character, (windowpos){ j+x, y }, &foreColor, &(backColors[j]));
     }
-
     restoreRNG;
 }
 
@@ -3390,9 +3385,7 @@ void displayMessageArchive(void) {
 void temporaryMessage(const char *msg, unsigned long flags) {
     char message[COLS];
     short i, j;
-
     TEST_HOOK(if (recordTestMessages(msg, flags)) return);
-
     assureCosmeticRNG;
     strcpy(message, msg);
 
@@ -3456,9 +3449,7 @@ void message(const char *msg, unsigned long flags) {
     short i;
     archivedMessage *archiveEntry;
     boolean newMessage;
-
     TEST_HOOK(if (recordTestMessages(msg, flags)) return);
-
     if (msg == NULL || !msg[0]) {
         return;
     }
@@ -4299,9 +4290,7 @@ void printHighScores(boolean hiliteMostRecent) {
     if (!hiliteMostRecent) {
         hiliteLineNum = -1;
     }
-
     TEST_HOOK( setTestValueBool(true) );
-
     blackOutScreen();
 
     for (i = 0; i < HIGH_SCORES_COUNT && list[i].score > 0; i++) {
@@ -4980,9 +4969,7 @@ short printTextBox(char *textBuf, short x, short y, short width,
                    const color *foreColor, const color *backColor,
                    brogueButton *buttons, short buttonCount) {
     short x2, y2, lineCount, i, bx, by, padLines;
-
     TEST_HOOK( recordTestMessage(textBuf) );
-
     if (width <= 0) {
         // autocalculate y and width
         if (x < DCOLS / 2 - 1) {

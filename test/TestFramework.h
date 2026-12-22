@@ -1489,6 +1489,9 @@ void clearLevel(void);
 void cellularAutomataRound(short **grid, char birthParameters[9], char survivalParameters[9]);
 void printSeedCatalogItem(item *theItem, creature *theMonster, boolean isCsvFormat);
 void updateVolumetricMedia(void);
+boolean cellIsPassableOrDoor(short x, short y);
+extern const color torchColor;
+
 
 // ---------------------------------------------
 // TEST STEP HELPERS

@@ -3434,7 +3434,6 @@ extern "C" {
     void backUpLighting(short lights[DCOLS][DROWS][3]);
     void restoreLighting(short lights[DCOLS][DROWS][3]);
     void updateLighting(void);
-    void updatePlayerForeColor(void);
     boolean playerInDarkness(void);
     flare *newFlare(const lightSource *light, short x, short y, short changePerFrame, short limit);
     void createFlare(short x, short y, enum lightType lightIndex);
@@ -3554,6 +3553,7 @@ extern "C" {
 // Defines and hooks for testing
 #define RELEASE_STATIC
 #define TEST_HOOK(a) a
+#define TEST_SWAP(a,b) a
 
 boolean testingModeActive;  // Global flag
 void runTestModeGame(void);
@@ -3571,11 +3571,13 @@ void recordTestMessage(const char *msg);
 void recordTestTextInputDefault(const char *text);
 void recordTestFlareLight(short x, short y);
 void recordDeathMessage(const char *msg);
+void addLoopsForVaultInterior(short **grid);
 
 #else
 // Defines for non-testing builds
 #define RELEASE_STATIC static
 #define TEST_HOOK(a)
+#define TEST_SWAP(a,b) b
 #endif
 
 #endif

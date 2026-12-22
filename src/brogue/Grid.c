@@ -399,7 +399,7 @@ RELEASE_STATIC void cellularAutomataRound(short **grid, char birthParameters[9],
     freeGrid(buffer2);
 }
 
-// Marks a cell as being a member of blobNumber, then recursively iterates through the blob
+// Marks a cell as being a member of blobNumber, then recursively iterates through the rest of the blob
 static short fillContiguousRegion(short **grid, short x, short y, short fillValue) {
     enum directions dir;
     short newX, newY, numberOfCells = 1;

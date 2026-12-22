@@ -27,7 +27,6 @@
 #include "GlobalsBrogue.h"
 #include "GlobalsRapidBrogue.h"
 #include "GlobalsBulletBrogue.h"
-#include "../../test/TestFramework.h"
 
 #include <time.h>
 
@@ -207,7 +206,6 @@ void initializeRogue(uint64_t seed) {
     displayStealthRangeMode = rogue.displayStealthRangeMode;
     trueColorMode = rogue.trueColorMode;
     playbackDelay = rogue.playbackDelayPerTurn;
-
     strcpy(currentGamePath, rogue.currentGamePath);
 
     if (rogue.meteredItems != NULL) {
@@ -973,7 +971,6 @@ static void freeGlobalDynamicGrid(short ***grid) {
 
 void freeCreature(creature *monst) {
     TEST_HOOK( if (testingModeActive) return );    // Don't free anything while testing (so we can inspect killed creatures, etc.)
-
     freeGlobalDynamicGrid(&(monst->mapToMe));
     freeGlobalDynamicGrid(&(monst->safetyMap));
     if (monst->carriedItem) {
@@ -1241,7 +1238,6 @@ void gameOver(char *killedBy, boolean useCustomPhrasing) {
     if (!rogue.playbackMode && rogue.mode == GAME_MODE_NORMAL) {
         saveRunHistory(rogue.quit ? "Quit" : "Died", rogue.quit ? "-" : killedBy, (int) theEntry.score, numGems);
     }
-
     rogue.gameHasEnded = true;
     rogue.gameExitStatusCode = EXIT_STATUS_SUCCESS;
     TEST_HOOK(recordDeathMessage(killedBy));
