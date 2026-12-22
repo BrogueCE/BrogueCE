@@ -193,7 +193,7 @@ void initializeRogue(uint64_t seed) {
     item *theItem;
     boolean playingback, playbackFF, playbackPaused, displayStealthRangeMode;
     boolean trueColorMode;
-    boolean hideSeed, testingModeActive;
+    boolean hideSeed;
     short oldRNG, playbackDelay;
     char currentGamePath[BROGUE_FILENAME_MAX];
     enum gameMode mode;
@@ -203,7 +203,7 @@ void initializeRogue(uint64_t seed) {
     playbackFF = rogue.playbackFastForward;
     mode = rogue.mode;
     hideSeed = rogue.hideSeed;
-    testingModeActive = rogue.testingModeActive;
+    TEST_HOOK( boolean savedTestMode = testingModeActive );
     displayStealthRangeMode = rogue.displayStealthRangeMode;
     trueColorMode = rogue.trueColorMode;
     playbackDelay = rogue.playbackDelayPerTurn;
@@ -220,7 +220,7 @@ void initializeRogue(uint64_t seed) {
     rogue.playbackFastForward = playbackFF;
     rogue.mode = mode;
     rogue.hideSeed = hideSeed;
-    rogue.testingModeActive = testingModeActive;
+    TEST_HOOK(testingModeActive = savedTestMode);
     rogue.displayStealthRangeMode = displayStealthRangeMode;
     rogue.trueColorMode = trueColorMode;
     rogue.playbackDelayPerTurn = playbackDelay;
@@ -972,9 +972,7 @@ static void freeGlobalDynamicGrid(short ***grid) {
 }
 
 void freeCreature(creature *monst) {
-
-    // Don't free anything while testing (so we can inspect killed creatures, etc.)
-    if (rogue.testingModeActive) return;
+    TEST_HOOK( if (testingModeActive) return );    // Don't free anything while testing (so we can inspect killed creatures, etc.)
 
     freeGlobalDynamicGrid(&(monst->mapToMe));
     freeGlobalDynamicGrid(&(monst->safetyMap));
@@ -1246,17 +1244,7 @@ void gameOver(char *killedBy, boolean useCustomPhrasing) {
 
     rogue.gameHasEnded = true;
     rogue.gameExitStatusCode = EXIT_STATUS_SUCCESS;
-
-#ifdef BROGUE_TESTING
-    if (rogue.testingModeActive) {
-        // Headless test mode: let tests assert on the death cause.
-        if (killedBy != NULL && killedBy[0]) {
-            recordTestMessage(killedBy);
-            recordPlayerDeathCause(killedBy);
-        }
-        return;
-    }
-#endif
+    TEST_HOOK(recordDeathMessage(killedBy));
 }
 
 void victory(boolean superVictory) {

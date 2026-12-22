@@ -366,7 +366,7 @@ pos getQualifyingPathLocNear(
     
 }
 
-static void cellularAutomataRound(short **grid, char birthParameters[9], char survivalParameters[9]) {
+RELEASE_STATIC void cellularAutomataRound(short **grid, char birthParameters[9], char survivalParameters[9]) {
     short i, j, nbCount, newX, newY;
     enum directions dir;
     short **buffer2;
@@ -398,14 +398,6 @@ static void cellularAutomataRound(short **grid, char birthParameters[9], char su
 
     freeGrid(buffer2);
 }
-
-#ifdef BROGUE_TESTING
-// Exposed to the test framework so a test can run one generation of the
-// cellular automata directly over a prepared grid.
-void cellularAutomataRoundForTesting(short **grid, char birthParameters[9], char survivalParameters[9]) {
-    cellularAutomataRound(grid, birthParameters, survivalParameters);
-}
-#endif
 
 // Marks a cell as being a member of blobNumber, then recursively iterates through the blob
 static short fillContiguousRegion(short **grid, short x, short y, short fillValue) {

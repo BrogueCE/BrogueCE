@@ -1180,11 +1180,12 @@ static boolean br10299_reset_button_absent_without_recent_data(void) {
 // ============================================================
 
 static void br39251_setup(void) {
+    clearTestValueBool();
     showHighScoresFromView();
 }
 
 static boolean br39251_high_scores_returns_to_title(void) {
-    TEST_ASSERT(highScoresWereDisplayed(),
+    TEST_ASSERT(getTestValueBool(),
                 "choosing High Scores from the View flyout should display the high scores screen");
     TEST_ASSERT(screenTextContains("New Game"),
                 "closing the high scores screen should return to the title screen, not quit the game");

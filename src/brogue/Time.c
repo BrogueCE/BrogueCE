@@ -1253,7 +1253,7 @@ boolean exposeTileToFire(short x, short y, boolean alwaysIgnite) {
 }
 
 // Only the gas layer can be volumetric.
-static void updateVolumetricMedia(void) {
+RELEASE_STATIC void updateVolumetricMedia(void) {
     short i, j, newX, newY, numSpaces;
     unsigned long highestNeighborVolume;
     unsigned long sum;
@@ -1352,14 +1352,6 @@ static void updateVolumetricMedia(void) {
         }
     }
 }
-
-#ifdef BROGUE_TESTING
-// Exposed to the test framework so a test can run one gas-simulation pass
-// without the rest of an environment update.
-void updateVolumetricMediaForTesting(void) {
-    updateVolumetricMedia();
-}
-#endif
 
 static void updateYendorWardenTracking(void) {
     short n;

@@ -429,14 +429,8 @@ boolean cellIsVaultInterior(pos loc);
 boolean cellIsHallway(pos loc);
 // Whether the tile's liquid layer holds a liquid (water, lava, and so on).
 boolean cellHasLiquid(pos loc);
-// Run the engine's vault-interior preparation pass over `interior` with the
-// given blueprint flags, so a test can observe a purge without generating a
-// level that happens to draw such a vault.
-void prepareInteriorForTesting(char interior[DCOLS][DROWS], short originX,
-                               short originY, unsigned long flags);
-// Run the engine's pre-carve level wipe: fill every tile with granite and
-// clear all liquid, gas, surface, machine and remembered state.
-void clearLevelForTesting(void);
+
+
 // Whether the lighting pass last marked the tile as being in shadow.  Every
 // tile starts each lighting recomputation in shadow; lights that dispel
 // shadows clear the flag from the tiles they reach (and from their own
@@ -1187,14 +1181,6 @@ void givePlayerGold(int amount);
 // every carried item.
 int expectedVictoryScore(void);
 
-// Whether a high-score list has been drawn to the screen since the current
-// test began.  The engine records this when it opens the high-score display,
-// which is otherwise immediately covered by the prompts that follow a death.
-boolean highScoresWereDisplayed(void);
-
-// Engine-facing: remember that printHighScores() opened the score display.
-void recordHighScoresDisplayed(void);
-
 // Whether the high-score file currently holds an entry with this score.
 boolean highScoreHasScore(int score);
 
@@ -1250,10 +1236,6 @@ boolean firstRoomCovers(pos loc);
 // before attaching any other room.
 void recordFirstRoomForTesting(short **grid);
 
-// Framework internal: remember the tile an open-area vault's interior is
-// growing from.  Called by the machine builder after it chooses the origin.
-void recordOpenAreaVaultOriginForTesting(short x, short y);
-
 // ---------------------------------------------
 // Vault layouts
 // ---------------------------------------------
@@ -1302,22 +1284,9 @@ boolean buildRoomVaultOnCurrentLevel(void);
 // compare the level before and after a build attempt.
 unsigned long levelTerrainFingerprint(void);
 
-// Build a room-like vault whose interior is rebuilt from scratch, using the
-// same synthetic dead-end chamber as buildRoomVaultAtChamber().  The vault's
-// room-size range is reported by redesignedVaultRoomSizeMin() and
-// redesignedVaultRoomSizeMax(); roomCells should lie inside it.  Returns true
-// when the vault was built.  While it builds, the engine records the
-// route-length threshold its loop-adding pass used for the rebuilt interior;
-// read that with vaultInteriorLoopThreshold().
 boolean buildRedesignedRoomVaultAtChamber(int roomCells);
 int redesignedVaultRoomSizeMin(void);
 int redesignedVaultRoomSizeMax(void);
-// Engine-facing: forget the loop-threshold record kept for vault rebuilds.
-void resetVaultInteriorLoopRecord(void);
-// The route-length threshold the engine's loop-adding pass used the last time
-// it rebuilt a vault interior, or -1 when no rebuild has been recorded since
-// the most recent buildRedesignedRoomVaultAtChamber() call.
-int vaultInteriorLoopThreshold(void);
 // Build a fixture vault interior and run the engine's pass that reconnects a
 // vault's orphaned rooms: a `width` x `height` rectangle of solid interior rock
 // whose north-west tile is already open floor and whose south-east tile is the
@@ -1327,14 +1296,6 @@ int vaultInteriorLoopThreshold(void);
 // route straight off the level.  *openTile and *orphanTile receive the two
 // corners.  Returns false when the rectangle does not fit on the level.
 boolean buildOrphanedVaultInterior(int width, int height, pos *openTile, pos *orphanTile);
-
-// Engine-facing: run the pass that reconnects a vault's orphaned rooms over a
-// fixture interior (see buildOrphanedVaultInterior()).  `interior` marks the
-// vault's tiles, `grid` holds the rebuilt layout (a positive value marks a tile
-// that is already open, 0 marks interior rock), and `orphan` is the sealed
-// room's door tile.  Tiles the pass tunnels through are set to a positive
-// value in `grid`.
-void reconnectOrphanedRoomsForTesting(char interior[DCOLS][DROWS], short **grid, pos orphan);
 
 // Whether the engine's loop-adding pass cuts a doorway through a wall tile
 // whose two flanking floor tiles are connected only by a route of `detour`
@@ -1352,8 +1313,6 @@ boolean buildOpenAreaVault(void);
 // conditions that make it abort.  After a successful build the interior is
 // identified by cellIsVaultInterior().
 boolean buildOpenAreaVaultAt(pos origin, int targetSize);
-// The tile the most recent open-area vault grew from.
-pos openAreaVaultOrigin(void);
 // The path distance from that origin to `loc`, or -1 when no route exists.
 int openAreaVaultPathDistance(pos loc);
 // The smallest and largest target size an open-area vault may choose.
@@ -1506,6 +1465,30 @@ void addDeadAllyToPurgatory(enum monsterTypes type, pos loc);
 // an ally was raised; it is placed on nearby ground free of harmful terrain
 // and occupants.
 boolean resurrectDeadAllyAt(pos loc);
+
+// ---------------------------------------------
+// Engine calls stripped of static for direct calls from test framework
+// ---------------------------------------------
+
+void setTestValueInt(int value);
+int getTestValueInt(void);
+void clearTestValueInt(void);
+void setTestValuePos(pos value);
+pos getTestValuePos(void);
+void clearTestValuePos(void);
+void setTestValueBool(boolean value);
+boolean getTestValueBool(void);
+void clearTestValueBool(void);
+
+void addLoops(short **grid, short minimumPathingDistance);
+void reconnectOrphanedRooms(char interior[DCOLS][DROWS], short **grid,
+                                   const pos orphanList[], short orphanCount);
+void prepareInteriorWithMachineFlags(char interior[DCOLS][DROWS], short originX, short originY, unsigned long flags, short dungeonProfileIndex);
+short chooseBlueprint(unsigned long requiredMachineFlags);
+void clearLevel(void);
+void cellularAutomataRound(short **grid, char birthParameters[9], char survivalParameters[9]);
+void printSeedCatalogItem(item *theItem, creature *theMonster, boolean isCsvFormat);
+void updateVolumetricMedia(void);
 
 // ---------------------------------------------
 // TEST STEP HELPERS

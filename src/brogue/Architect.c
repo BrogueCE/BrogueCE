@@ -25,23 +25,6 @@
 #include "GlobalsBase.h"
 #include "Globals.h"
 
-#ifdef BROGUE_TESTING
-#include "../../test/TestFramework.h"
-
-// The route-length threshold the loop-adding pass used the last time a vault
-// interior was rebuilt, or -1 before any such rebuild.  A test can read this
-// through vaultInteriorLoopThreshold() instead of reaching into the generator.
-static short lastVaultInteriorLoopThreshold = -1;
-
-void resetVaultInteriorLoopRecord(void) {
-    lastVaultInteriorLoopThreshold = -1;
-}
-
-int vaultInteriorLoopThreshold(void) {
-    return lastVaultInteriorLoopThreshold;
-}
-#endif
-
 short topBlobMinX, topBlobMinY, blobWidth, blobHeight;
 
 boolean cellHasTerrainFlag(pos loc, unsigned long flagMask) {
@@ -354,7 +337,7 @@ void analyzeMap(boolean calculateChokeMap) {
 }
 
 // Add some loops to the otherwise simply connected network of rooms.
-static void addLoops(short **grid, short minimumPathingDistance) {
+RELEASE_STATIC void addLoops(short **grid, short minimumPathingDistance) {
     short newX, newY, oppX, oppY;
     short **pathMap, **costMap;
     short i, d, x, y, sCoord[DCOLS*DROWS];
@@ -416,44 +399,9 @@ static void addLoops(short **grid, short minimumPathingDistance) {
 // gets extra connections between its new rooms.
 static void addLoopsForVaultInterior(short **grid) {
     const short threshold = 10;
-#ifdef BROGUE_TESTING
-    lastVaultInteriorLoopThreshold = threshold;
-#endif
+    TEST_HOOK( setTestValueInt(threshold) );
     addLoops(grid, threshold);
 }
-
-#ifdef BROGUE_TESTING
-// Run the engine's loop-adding pass over a U-shaped corridor whose two lower
-// ends are separated by a single wall tile.  The only route between those
-// flanking floor tiles is `detour` tiles long.  Returns true when the pass
-// turns the wall tile into a loop doorway.
-boolean loopPassCutsWallWithDetour(int detour, int threshold) {
-    if (detour < 4 || detour % 2 != 0) {
-        return false; // the fixture builds only even detours of at least 4
-    }
-
-    const short midX = 40, midY = 14;
-    const short arm = (short) ((detour - 2) / 2);
-    short **grid = allocGrid();
-    fillGrid(grid, 0);
-
-    // Two parallel floor corridors joined at the top; the wall tile between
-    // their lower ends is the one under test.
-    for (short y = midY - arm; y <= midY; y++) {
-        grid[midX - 1][y] = 1;
-        grid[midX + 1][y] = 1;
-    }
-    for (short x = midX - 1; x <= midX + 1; x++) {
-        grid[x][midY - arm] = 1;
-    }
-    grid[midX][midY] = 0;
-
-    addLoops(grid, (short) threshold);
-    boolean cut = grid[midX][midY] == 2;
-    freeGrid(grid);
-    return cut;
-}
-#endif
 
 // Assumes (startX, startY) is in the machine.
 // Returns true if everything went well, and false if we ran into a machine component
@@ -797,7 +745,7 @@ static boolean fillInteriorForVestibuleMachine(char interior[DCOLS][DROWS], shor
 // orthogonal route, turning every interior rock tile on the way into floor.
 // Tiles outside the interior are impassable to the route, so the tunnel never
 // breaks out of the vault.
-static void reconnectOrphanedRooms(char interior[DCOLS][DROWS], short **grid,
+RELEASE_STATIC void reconnectOrphanedRooms(char interior[DCOLS][DROWS], short **grid,
                                    const pos orphanList[], short orphanCount) {
     short i, j, n, newX, newY;
     enum directions dir;
@@ -868,17 +816,6 @@ static void reconnectOrphanedRooms(char interior[DCOLS][DROWS], short **grid,
     freeGrid(costGrid);
 }
 
-#ifdef BROGUE_TESTING
-// Run the orphan-reconnecting pass over a vault interior laid out by the test
-// framework: `interior` marks the vault's tiles, `grid` holds the rebuilt
-// layout (a positive value marks a tile that is already open, 0 marks interior
-// rock), and (orphan.x, orphan.y) is the orphaned room's door.  Every rock tile
-// the pass tunnels through is set to a positive value in `grid`.
-void reconnectOrphanedRoomsForTesting(char interior[DCOLS][DROWS], short **grid, pos orphan) {
-    reconnectOrphanedRooms(interior, grid, &orphan, 1);
-}
-#endif
-
 static void redesignInterior(char interior[DCOLS][DROWS], short originX, short originY, short theProfileIndex) {
     short i, j, newX, newY;
     enum directions dir;
@@ -940,7 +877,7 @@ static void redesignInterior(char interior[DCOLS][DROWS], short originX, short o
     freeGrid(grid);
 }
 
-static void prepareInteriorWithMachineFlags(char interior[DCOLS][DROWS], short originX, short originY, unsigned long flags, short dungeonProfileIndex) {
+RELEASE_STATIC void prepareInteriorWithMachineFlags(char interior[DCOLS][DROWS], short originX, short originY, unsigned long flags, short dungeonProfileIndex) {
     short i, j, newX, newY;
     enum dungeonLayers layer;
     enum directions dir;
@@ -1045,13 +982,6 @@ static void prepareInteriorWithMachineFlags(char interior[DCOLS][DROWS], short o
     }
 }
 
-#ifdef BROGUE_TESTING
-void prepareInteriorForTesting(char interior[DCOLS][DROWS], short originX,
-                               short originY, unsigned long flags) {
-    prepareInteriorWithMachineFlags(interior, originX, originY, flags, 0);
-}
-#endif
-
 typedef struct machineData {
     // Our boolean grids:
     char interior[DCOLS][DROWS];    // This is the master grid for the machine. All area inside the machine are set to true.
@@ -1076,7 +1006,7 @@ typedef struct machineData {
 // Pick one blueprint from those that qualify for the current depth and the
 // required machine flags, each entering the raffle with `frequency` tickets.
 // Returns 0 when no blueprint qualifies.
-static short chooseBlueprint(unsigned long requiredMachineFlags) {
+RELEASE_STATIC short chooseBlueprint(unsigned long requiredMachineFlags) {
     short totalFreq = 0, bp = 0;
 
     for (int i=1; i<gameConst->numberBlueprints; i++) {
@@ -1103,14 +1033,6 @@ static short chooseBlueprint(unsigned long requiredMachineFlags) {
 
     return bp;
 }
-
-#ifdef BROGUE_TESTING
-// Exposed to the test framework so a test can observe the raffle directly,
-// without building a machine.
-short chooseBlueprintForTesting(unsigned long requiredMachineFlags) {
-    return chooseBlueprint(requiredMachineFlags);
-}
-#endif
 
 // Returns true if the machine got built; false if it was aborted.
 // If empty array parentSpawnedItems or parentSpawnedMonsters is given, will pass those back for deletion if necessary.
@@ -1274,9 +1196,7 @@ boolean buildAMachine(enum machineTypes bp,
                     originY = originLoc.y;
                 }
 
-#ifdef BROGUE_TESTING
-                recordOpenAreaVaultOriginForTesting(originX, originY);
-#endif
+                TEST_HOOK( setTestValuePos((pos){originX, originY}) );
 
                 if (!distanceMap) {
                     distanceMap = allocGrid();
@@ -1839,7 +1759,8 @@ boolean buildAMachine(enum machineTypes bp,
     }
 
     freeGrid(distanceMap);
-    if (D_MESSAGE_MACHINE_GENERATION) printf("\nDepth %i: Built a machine from blueprint %i:%s with an origin at (%i, %i).", rogue.depthLevel, bp, blueprintCatalog[bp].name, originX, originY);
+    // if (D_MESSAGE_MACHINE_GENERATION) 
+    printf("\nDepth %i: Built a machine from blueprint %i:%s with an origin at (%i, %i).", rogue.depthLevel, bp, blueprintCatalog[bp].name, originX, originY);
 
     //Pass created items and monsters to parent where they will be deleted on failure to place parent machine
     if (parentSpawnedItems) {
@@ -2593,9 +2514,7 @@ static void carveDungeon(short **grid) {
 
     designRandomRoom(grid, false, NULL, theFirstRoomDP.roomFrequencies);
 
-#ifdef BROGUE_TESTING
-    recordFirstRoomForTesting(grid);
-#endif
+    TEST_HOOK( recordFirstRoomForTesting(grid) );
 
     if (D_INSPECT_LEVELGEN) {
         colorOverDungeon(&darkGray);
@@ -2890,7 +2809,7 @@ static void finishDoors(void) {
     }
 }
 
-static void clearLevel(void) {
+RELEASE_STATIC void clearLevel(void) {
     short i, j;
 
     for( i=0; i<DCOLS; i++ ) {
@@ -2913,12 +2832,6 @@ static void clearLevel(void) {
         }
     }
 }
-
-#ifdef BROGUE_TESTING
-void clearLevelForTesting(void) {
-    clearLevel();
-}
-#endif
 
 // Scans the map in random order looking for a good place to build a bridge.
 // If it finds one, it builds a bridge there, halts and returns true.

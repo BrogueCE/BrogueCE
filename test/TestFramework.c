@@ -19,6 +19,46 @@ extern const color goblinMysticColor;
 extern const color ifritColor;
 extern const color phoenixColor;
 
+static int testValueInt = 0;
+void setTestValueInt(int value) {
+    testValueInt = value;
+};
+
+int getTestValueInt(void) {
+    return testValueInt;
+};
+
+void clearTestValueInt(void) {
+    testValueInt = 0;
+};
+
+static pos testValuePos = (pos){0,0};
+void setTestValuePos(pos value) {
+    testValuePos = value;
+};
+
+pos getTestValuePos(void) {
+    return testValuePos;
+};
+
+void clearTestValuePos(void) {
+    testValuePos = (pos){0,0};
+};
+
+static boolean testValueBool = false;
+void setTestValueBool(boolean value) {
+    testValueBool = value;
+};
+
+boolean getTestValueBool(void) {
+    return testValueBool;
+};
+
+void clearTestValueBool(void) {
+    testValueBool = false;
+};
+
+
 // The master registry of test suites (see Tests.c).
 extern const testCase *const testSuites[];
 
@@ -88,11 +128,11 @@ boolean normalModeQueuedInputEnabled(void) {
 }
 
 void enableTestingMode(void) {
-    rogue.testingModeActive = true;
+    testingModeActive = true;
 }
 
 void disableTestingMode(void) {
-    rogue.testingModeActive = false;
+    testingModeActive = false;
 }
 
 
@@ -505,6 +545,7 @@ static char textInputDefault[4096];
 static int testTextPromptCount = 0;
 
 void recordTestTextInputDefault(const char *text) {
+    if (!testingModeActive) return;
     testTextPromptCount++;
     snprintf(textInputDefault, sizeof(textInputDefault), "%s", text ? text : "");
 }
@@ -520,6 +561,7 @@ const char *defaultSaveName(void) {
 }
 
 void recordTestMessage(const char *msg) {
+    if (!testingModeActive || msg == NULL) return;
 
     // Only record messages once
     if (messageWasShown(msg)) return;
@@ -588,6 +630,8 @@ const char *lastMessage(void) {
 }
 
 void recordTestFlashAlert(const char *message) {
+    if (!testingModeActive) return;
+
     if (flashLogCount < TEST_FLASH_LOG_SIZE) {
         flashLogCount++;
     }
@@ -695,10 +739,10 @@ void emitArchivedMessage(const char *msg) {
     // normal-mode pipeline so the archived entry, its repeat count, and the
     // rendered line all behave as they do in a real game.
     enum gameMode savedMode = rogue.mode;
-    boolean savedTestingMode = rogue.testingModeActive;
-    rogue.testingModeActive = false;
+    boolean savedTestingMode = testingModeActive;
+    testingModeActive = false;
     message(msg, 0);
-    rogue.testingModeActive = savedTestingMode;
+    testingModeActive = savedTestingMode;
     rogue.mode = savedMode;
 }
 
@@ -1174,7 +1218,7 @@ void runEnvironmentUpdate(void) {
 
 // See the declaration in TestFramework.h.
 void runGasUpdatePass(void) {
-    updateVolumetricMediaForTesting();
+    updateVolumetricMedia();
 }
 
 boolean cellIsOnFire(pos loc) {
@@ -1501,10 +1545,6 @@ void showTitleScreen(void) {
 // While these helpers drive the menu, the game's window activity is whatever
 // the helper says it is; everywhere else the window is active.
 static int titleScreenActivityPhase;
-
-boolean testApplicationActive(void) {
-    return titleScreenActivityPhase != 1;
-}
 
 static boolean titleScreenFramesEqual(const screenDisplayBuffer *a,
                                       const screenDisplayBuffer *b) {
@@ -2243,14 +2283,6 @@ int expectedVictoryScore(void) {
         }
     }
     return (int) total;
-}
-
-void recordHighScoresDisplayed(void) {
-    highScoresDisplayed = true;
-}
-
-boolean highScoresWereDisplayed(void) {
-    return highScoresDisplayed;
 }
 
 boolean highScoreHasScore(int score) {
@@ -3485,7 +3517,7 @@ boolean seedCatalogCsvFieldsForItem(item *theItem, seedCatalogItemFields *out) {
         testFail("could not redirect the seed catalog's output");
         return false;
     }
-    printSeedCatalogItemForTesting(theItem, true);
+    printSeedCatalogItem(theItem, NULL, true);
     fflush(stdout);
     dup2(savedStdout, fileno(stdout));
     close(savedStdout);
@@ -3766,7 +3798,7 @@ boolean floorTileSurvivesGeneration(boolean survivalRuleApplies) {
         }
     }
 
-    cellularAutomataRoundForTesting(grid, birth, survival);
+    cellularAutomataRound(grid, birth, survival);
     const boolean survived = grid[centreX][centreY] != 0;
     freeGrid(grid);
     return survived;
@@ -3905,7 +3937,7 @@ int drawVaultLayout(int depth) {
 
     const short savedDepth = rogue.depthLevel;
     rogue.depthLevel = depth;
-    const short chosen = chooseBlueprintForTesting(BP_REWARD);
+    const short chosen = chooseBlueprint(BP_REWARD);
     rogue.depthLevel = savedDepth;
 
     for (int i = 0; i < vaultLayoutCountCache; i++) {
@@ -4106,7 +4138,7 @@ int redesignedVaultRoomSizeMax(void) {
 }
 
 boolean buildRedesignedRoomVaultAtChamber(int roomCells) {
-    resetVaultInteriorLoopRecord();
+    clearTestValueInt();
     return buildRoomVaultAtChamberWithBlueprint(roomCells, TEST_REDESIGNED_VAULT_BLUEPRINT);
 }
 
@@ -4137,7 +4169,8 @@ boolean buildOrphanedVaultInterior(int width, int height, pos *openTile, pos *or
     setTerrain(posAt(x0, y0), FLOOR);
     grid[x0][y0] = 1;
 
-    reconnectOrphanedRoomsForTesting(interior, grid, posAt(x1, y1));
+    pos loc = posAt(x1, y1);
+    reconnectOrphanedRooms(interior, grid, &loc, 1);
 
     for (int x = x0; x <= x1; x++) {
         for (int y = y0; y <= y1; y++) {
@@ -4155,16 +4188,6 @@ boolean buildOrphanedVaultInterior(int width, int height, pos *openTile, pos *or
 // neither a room vault nor a vestibule, so its interior grows along the
 // pathing map from a random floor tile.
 #define TEST_OPEN_AREA_VAULT_BLUEPRINT MT_AMULET_AREA
-
-static pos openAreaVaultOriginRecorded = {0, 0};
-
-void recordOpenAreaVaultOriginForTesting(short x, short y) {
-    openAreaVaultOriginRecorded = posAt(x, y);
-}
-
-pos openAreaVaultOrigin(void) {
-    return openAreaVaultOriginRecorded;
-}
 
 int openAreaVaultTargetMin(void) {
     return blueprintCatalog[TEST_OPEN_AREA_VAULT_BLUEPRINT].roomSize[0];
@@ -4184,7 +4207,8 @@ int openAreaVaultPathDistance(pos loc) {
     // distance a test sees must be measured the same way.
     short **distanceMap = allocGrid();
     calculateDistances(distanceMap, loc.x, loc.y, T_PATHING_BLOCKER, NULL, true, false);
-    int distance = distanceMap[openAreaVaultOriginRecorded.x][openAreaVaultOriginRecorded.y];
+    pos origin = getTestValuePos();
+    int distance = distanceMap[origin.x][origin.y];
     freeGrid(distanceMap);
     return distance;
 }
@@ -4650,4 +4674,74 @@ boolean move_right_step(void) {
 boolean player_is_hurt_verify(void) {
     TEST_ASSERT(isPlayerHurt(), "player should be hurt");
     return !testFailed;
+}
+
+// Run the engine's loop-adding pass over a U-shaped corridor whose two lower
+// ends are separated by a single wall tile.  The only route between those
+// flanking floor tiles is `detour` tiles long.  Returns true when the pass
+// turns the wall tile into a loop doorway.
+boolean loopPassCutsWallWithDetour(int detour, int threshold) {
+    if (detour < 4 || detour % 2 != 0) {
+        return false; // the fixture builds only even detours of at least 4
+    }
+
+    const short midX = 40, midY = 14;
+    const short arm = (short) ((detour - 2) / 2);
+    short **grid = allocGrid();
+    fillGrid(grid, 0);
+
+    // Two parallel floor corridors joined at the top; the wall tile between
+    // their lower ends is the one under test.
+    for (short y = midY - arm; y <= midY; y++) {
+        grid[midX - 1][y] = 1;
+        grid[midX + 1][y] = 1;
+    }
+    for (short x = midX - 1; x <= midX + 1; x++) {
+        grid[x][midY - arm] = 1;
+    }
+    grid[midX][midY] = 0;
+
+    addLoops(grid, (short) threshold);
+    boolean cut = grid[midX][midY] == 2;
+    freeGrid(grid);
+    return cut;
+}
+
+boolean nextInputEventOrCancel(rogueEvent *returnEvent) {
+    if (testingModeActive || normalModeQueuedInputEnabled()) {
+        // Headless test mode: never touch the console.  Answer prompts from the
+        // test's queued input, or escape if the queue is empty so nothing blocks.
+        if (!testNextInputEvent(returnEvent)) {
+            returnEvent->eventType = KEYSTROKE;
+            returnEvent->param1 = ESCAPE_KEY;
+            returnEvent->param2 = 0;
+            returnEvent->controlKey = false;
+            returnEvent->shiftKey = false;
+        }
+        return true;
+    }
+    return false;
+}
+
+boolean recordTestMessages(const char *msg, unsigned long flags) {
+    if (testingModeActive) {
+        // Headless test mode: suppress display but let tests assert on the text.
+        if (msg != NULL && msg[0]) {
+            recordTestMessage(msg);
+            recordTestMessageAcknowledgment(msg, (flags & REQUIRE_ACKNOWLEDGMENT) != 0);
+        }
+        return true;
+    }
+    return false;
+}
+
+void recordDeathMessage(const char *killedBy) {
+    if (testingModeActive) {
+        // Headless test mode: let tests assert on the death cause.
+        if (killedBy != NULL && killedBy[0]) {
+            recordTestMessage(killedBy);
+            recordPlayerDeathCause(killedBy);
+        }
+        return;
+    }
 }

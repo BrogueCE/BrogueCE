@@ -2437,10 +2437,6 @@ enum gameMode {
 typedef struct playerCharacter {
     enum gameMode mode;                     // in wizard/easy mode
 
-#ifdef BROGUE_TESTING
-    boolean testingModeActive;
-#endif
-
     short depthLevel;                   // which dungeon level are we on
     short deepestLevel;
     boolean disturbed;                  // player should stop auto-acting
@@ -2922,9 +2918,6 @@ extern "C" {
                           item *adoptiveItem,
                           item *parentSpawnedItems[MACHINES_BUFFER_LENGTH],
                           creature *parentSpawnedMonsters[MACHINES_BUFFER_LENGTH]);
-#ifdef BROGUE_TESTING
-    short chooseBlueprintForTesting(unsigned long requiredMachineFlags);
-#endif
     void attachRooms(short **grid, const dungeonProfile *theDP, short attempts, short maxRoomCount);
     void digDungeon(void);
     void updateMapToShore(void);
@@ -2959,9 +2952,6 @@ extern "C" {
 
     boolean pauseForMilliseconds(short milliseconds, PauseBehavior behavior);
     boolean isApplicationActive(void);
-#ifdef BROGUE_TESTING
-    boolean testApplicationActive(void);
-#endif
     void nextKeyOrMouseEvent(rogueEvent *returnEvent, boolean textInput, boolean colorsDance);
     void notifyEvent(short eventId, int data1, int data2, const char *str1, const char *str2);
     boolean takeScreenshot(void);
@@ -3132,9 +3122,6 @@ extern "C" {
     boolean cellCanHoldGas(short x, short y);
     void monstersFall(void);
     void updateEnvironment(void);
-#ifdef BROGUE_TESTING
-    void updateVolumetricMediaForTesting(void);
-#endif
     void updateAllySafetyMap(void);
     void updateSafetyMap(void);
     void updateSafeTerrainMap(void);
@@ -3392,9 +3379,6 @@ extern "C" {
                           short minBlobWidth, short minBlobHeight,
                           short maxBlobWidth, short maxBlobHeight, short percentSeeded,
                           char birthParameters[9], char survivalParameters[9]);
-#ifdef BROGUE_TESTING
-    void cellularAutomataRoundForTesting(short **grid, char birthParameters[9], char survivalParameters[9]);
-#endif
 
     void checkForContinuedLeadership(creature *monst);
     void demoteMonsterFromLeadership(creature *monst);
@@ -3535,9 +3519,6 @@ extern "C" {
     void dialogAlert(char *message);
     void mainBrogueJunction(void);
     int printSeedCatalog(uint64_t startingSeed, uint64_t numberOfSeedsToScan, unsigned int scanThroughDepth, boolean isCsvFormat, char *errorMessage);
-#ifdef BROGUE_TESTING
-    void printSeedCatalogItemForTesting(item *theItem, boolean isCsvFormat);
-#endif
 
     void initializeButton(brogueButton *button);
     void drawButtonsInState(buttonState *state, screenDisplayBuffer *button_dbuf);
@@ -3566,6 +3547,35 @@ extern "C" {
     
 #if defined __cplusplus
 }
+#endif
+
+// NOTE: This block for testing is moved to the bottom of Rogue.h so code line references in test rules don't change.
+#ifdef BROGUE_TESTING
+// Defines and hooks for testing
+#define RELEASE_STATIC
+#define TEST_HOOK(a) a
+
+boolean testingModeActive;  // Global flag
+void runTestModeGame(void);
+
+// Test framework functions to expose to Brogue
+void setTestValueInt(int);
+void setTestValuePos(pos);
+void setTestValueBool(boolean);
+void recordFirstRoomForTesting(short **grid);
+void testRecordButtonCellOpacity(short x, short y, short opacity);
+boolean nextInputEventOrCancel(rogueEvent *returnEvent);
+boolean recordTestMessages(const char *msg, unsigned long flags);
+void recordTestFlashAlert(const char *message);
+void recordTestMessage(const char *msg);
+void recordTestTextInputDefault(const char *text);
+void recordTestFlareLight(short x, short y);
+void recordDeathMessage(const char *msg);
+
+#else
+// Defines for non-testing builds
+#define RELEASE_STATIC static
+#define TEST_HOOK(a)
 #endif
 
 #endif

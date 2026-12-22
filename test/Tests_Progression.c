@@ -845,6 +845,7 @@ static boolean start_clears_messages_and_blacks_out_screen(void) {
 static int br44882_rests;
 
 static void br44882_common_setup(void) {
+    clearTestValueBool();
     clearArena();
     clearMonsters();
     clearPack();
@@ -882,7 +883,7 @@ static boolean br44882_death_saves_and_displays_scores(void) {
                 "the scored death should be the starvation death");
     TEST_ASSERT(highScoreHasScore(BR44882_SCORE),
                 "a death outside playback should save its score");
-    TEST_ASSERT(highScoresWereDisplayed(),
+    TEST_ASSERT(getTestValueBool(),
                 "a death outside playback should display the high scores");
     return !testFailed;
 }
@@ -894,7 +895,7 @@ static boolean br44882_playback_death_is_not_scored(void) {
                 "the playback death should be the starvation death");
     TEST_ASSERT(!highScoreHasScore(BR44882_SCORE),
                 "a death during playback must not save a score");
-    TEST_ASSERT(!highScoresWereDisplayed(),
+    TEST_ASSERT(!getTestValueBool(),
                 "a death during playback must not display the high scores");
     return !testFailed;
 }

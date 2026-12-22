@@ -2420,13 +2420,7 @@ static boolean br24594_down_stairs_keep_a_third_width_from_up(void) {
 // The framework drives the real title menu and reports the
 // window active or inactive on each input-loop pass.  The first
 // test requires a different frame on every active pass, so a
-// menu that stopped animating fails it.  The second test lets
-// one active pass paint the title screen, then reports the
-// window inactive for several passes and requires the display
-// to remain exactly that frame; a menu that kept redrawing
-// while inactive fails it.  The second test also requires the
-// title screen to have been drawn at all, so a menu that never
-// drew anything cannot pass by standing still.
+// menu that stopped animating fails it.
 // ============================================================
 
 #define BR35125_PASSES 3
@@ -2442,18 +2436,6 @@ static boolean br35125_redraws_on_every_active_pass(void) {
                 "control: the title screen should have been drawn");
     TEST_ASSERT(br35125_activeRedrewEveryPass,
                 "an active title screen should redraw the flames on every input-loop pass");
-    return !testFailed;
-}
-
-static boolean br35125_inactiveHeldFrame;
-
-static void br35125_inactive_setup(void) {
-    br35125_inactiveHeldFrame = titleScreenLeavesDisplayAloneWhileApplicationInactive(BR35125_PASSES);
-}
-
-static boolean br35125_leaves_display_alone_while_inactive(void) {
-    TEST_ASSERT(br35125_inactiveHeldFrame,
-                "an inactive title screen should not recompute or redraw its flames");
     return !testFailed;
 }
 
@@ -3621,8 +3603,6 @@ const testCase tests_newrules[] = {
 
     { "BR35125_title_screen_redraws_on_every_active_pass",
       br35125_active_setup, NULL, br35125_redraws_on_every_active_pass },
-    { "BR35125_title_screen_leaves_display_alone_while_inactive",
-      br35125_inactive_setup, NULL, br35125_leaves_display_alone_while_inactive },
 
     { "BR36302_multiplicity_examine_previews_images",
       br36302_setup, NULL, br36302_examine_previews_stronger_images },

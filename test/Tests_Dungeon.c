@@ -392,7 +392,7 @@ static boolean vaults_purge_liquids_from_their_interiors(void) {
     setTerrain(outside, FLOOR);
     pmap[outside.x][outside.y].layers[LIQUID] = DEEP_WATER;
 
-    prepareInteriorForTesting(interior, centre.x, centre.y, BP_PURGE_LIQUIDS);
+    prepareInteriorWithMachineFlags(interior, centre.x, centre.y, BP_PURGE_LIQUIDS, 0);
     for (int i = 0; i < 3; i++) {
         TEST_ASSERT(!cellHasLiquid(inside[i]),
                     "a liquid-purging vault interior should be cleared of liquids");
@@ -404,7 +404,7 @@ static boolean vaults_purge_liquids_from_their_interiors(void) {
     for (int i = 0; i < 3; i++) {
         pmap[inside[i].x][inside[i].y].layers[LIQUID] = DEEP_WATER;
     }
-    prepareInteriorForTesting(interior, centre.x, centre.y, 0);
+    prepareInteriorWithMachineFlags(interior, centre.x, centre.y, 0, 0);
     for (int i = 0; i < 3; i++) {
         TEST_ASSERT(cellHasLiquid(inside[i]),
                     "a vault that does not request a liquid purge should keep its liquids");
@@ -1685,7 +1685,7 @@ static void br43163_setup(void) {
         TEST_ASSERT(cellHasGas(br43163_stamped[i]), "setup: the gas layer was stamped");
     }
 
-    clearLevelForTesting();
+    clearLevel();
 }
 
 static boolean br43163_verify(void) {
@@ -2570,8 +2570,8 @@ static void br36818_carveRect(int x0, int y0, int x1, int y1) {
 static boolean br36818_interiorIsDistancePrefix(void) {
     int maxDistance = -1;
 
-    if (!isPosInMap(openAreaVaultOrigin())
-        || !cellIsVaultInterior(openAreaVaultOrigin())) {
+    if (!isPosInMap(getTestValuePos())
+        || !cellIsVaultInterior(getTestValuePos())) {
         return false;
     }
 
@@ -2626,7 +2626,7 @@ static void br36818_growth_setup(void) {
         setPlayerPos(posAt(39, 14));
 
         br36818_built[trial] = buildOpenAreaVault();
-        br36818_origin[trial] = openAreaVaultOrigin();
+        br36818_origin[trial] = getTestValuePos();
         br36818_size[trial] = countVaultInteriorCells();
         br36818_originOnFloor[trial] = (terrainAt(br36818_origin[trial]) == FLOOR);
         br36818_originInside[trial] = cellIsVaultInterior(br36818_origin[trial]);
@@ -2871,9 +2871,10 @@ static int br41848_threshold;
 static void br41848_setup(void) {
     clearMonsters();
     clearFloorItems();
+    clearTestValueInt();
     br41848_roomCells = redesignedVaultRoomSizeMin();
     br41848_built = buildRedesignedRoomVaultAtChamber(br41848_roomCells);
-    br41848_threshold = vaultInteriorLoopThreshold();
+    br41848_threshold = getTestValueInt();
 }
 
 static boolean br41848_vault_interior_loops_use_ten_tile_route(void) {
