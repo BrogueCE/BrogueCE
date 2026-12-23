@@ -395,7 +395,13 @@ boolean monstersAreEnemies(const creature *monst1, const creature *monst2) {
     if (monst1->status[STATUS_DISCORDANT] || monst2->status[STATUS_DISCORDANT]) {
         return true;
     }
-    // eels and krakens attack anything in deep water
+    const boolean monst1OnPlayerSide = (monst1->creatureState == MONSTER_ALLY || monst1 == &player);
+    const boolean monst2OnPlayerSide = (monst2->creatureState == MONSTER_ALLY || monst2 == &player);
+    // The player and allies are not enemies of each other, even in deep water.
+    if (monst1OnPlayerSide && monst2OnPlayerSide) {
+        return false;
+    }
+    // eels and krakens attack anything else in deep water
     if (((monst1->info.flags & MONST_RESTRICTED_TO_LIQUID)
          && !(monst2->info.flags & MONST_IMMUNE_TO_WATER)
          && !(monst2->status[STATUS_LEVITATING])
@@ -408,8 +414,7 @@ boolean monstersAreEnemies(const creature *monst1, const creature *monst2) {
 
             return true;
         }
-    return ((monst1->creatureState == MONSTER_ALLY || monst1 == &player)
-            != (monst2->creatureState == MONSTER_ALLY || monst2 == &player));
+    return monst1OnPlayerSide != monst2OnPlayerSide;
 }
 
 
