@@ -1234,6 +1234,8 @@ boolean playerMoves(short direction) {
                 playerRecoversFromAttacking(anyAttackHit);
             }
 
+            // Apply the new tile's effects before processing the rest of the turn.
+            applyInstantTileEffectsToCreature(&player);
             playerTurnEnded();
         }
     } else if (cellHasTerrainFlag((pos){ newX, newY }, T_OBSTRUCTS_PASSABILITY)) {
