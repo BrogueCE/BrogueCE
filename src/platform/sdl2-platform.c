@@ -181,8 +181,12 @@ static boolean pollBrogueEvent(rogueEvent *returnEvent, boolean textInput) {
                 continue;
             }
 
-            if (eventFromKey(returnEvent, key)) {
-                returnEvent->eventType = KEYSTROKE;
+            rogueEvent candidate = *returnEvent;
+            candidate.controlKey = (event.key.keysym.mod & KMOD_CTRL) != 0;
+            candidate.shiftKey = (event.key.keysym.mod & KMOD_SHIFT) != 0;
+            if (eventFromKey(&candidate, key)) {
+                candidate.eventType = KEYSTROKE;
+                *returnEvent = candidate;
                 return true;
             }
         } else if (event.type == SDL_TEXTINPUT && (unsigned char)(event.text.text[0]) < 0x80) {
