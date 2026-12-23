@@ -4618,11 +4618,9 @@ void monsterDetails(char buf[], const creature *monst) {
             i = strlen(buf);
             i = encodeMessageColor(buf, i, &badMessageColor);
 
-            sprintf(newText, "%s %s that hits for %i-%i damage, typically hits for %i%% of your current health, and at worst, could defeat you in %i hit%s.\n     ",
+            sprintf(newText, "%s %s that typically hits for %i%% of your current health, and at worst, could defeat you in %i hit%s.\n     ",
                     capMonstName,
                     damageBolt->description,
-                    boltDamageLow,
-                    bestBoltDamageHigh,
                     (int) (100 * (boltDamageLow + bestBoltDamageHigh) / 2 / player.currentHP),
                     hitsToDefeat,
                     (hitsToDefeat > 1 ? "s" : ""));
