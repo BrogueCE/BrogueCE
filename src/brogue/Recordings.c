@@ -181,6 +181,11 @@ static void writeHeaderInfo(char *path) {
     short i;
     FILE *recordFile;
 
+    // Set file length before writing it to the file
+    if (saveFileLength < RECORDING_HEADER_LENGTH) {
+        saveFileLength = RECORDING_HEADER_LENGTH;
+    }
+
     // Zero out the entire header to start.
     for (i=0; i<RECORDING_HEADER_LENGTH; i++) {
         c[i] = 0;
@@ -202,13 +207,15 @@ static void writeHeaderInfo(char *path) {
     i += 4;
 
     if (!fileExists(path)) {
+        printf("Creating new file %s", path);
         recordFile = fopen(path, "wb");
         if (recordFile) {
             fclose(recordFile);
         }
     }
 
-    recordFile = fopen(path, "r+b");
+    recordFile = fopen(path, "rb+");
+    if (recordFile == NULL) return;
     rewind(recordFile);
     for (i=0; i<RECORDING_HEADER_LENGTH; i++) {
         putc(c[i], recordFile);
