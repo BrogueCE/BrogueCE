@@ -1155,30 +1155,34 @@ void getCellAppearance(pos loc, enum displayGlyph *returnChar, color *returnFore
 
         for (layer = 0; layer < maxLayer; layer++) {
             // Gas shows up as a color average, not directly.
-            if (pmapAt(loc)->layers[layer] && layer != GAS) {
-                tile = pmapAt(loc)->layers[layer];
+            tile = tileForDisplay(loc, layer, maxLayer);
+            if (tile && layer != GAS) {
                 if (rogue.playbackOmniscience && (tileCatalog[tile].mechFlags & TM_IS_SECRET)) {
                     tile = dungeonFeatureCatalog[tileCatalog[tile].discoverType].tile;
                 }
 
-                if (tileCatalog[tile].drawPriority < bestFCPriority
+                const int priority = tileDisplayPriority(tile, layer);
+                const enum tileType liquid = pmapAt(loc)->layers[LIQUID];
+                const int glyphPriority = tileGlyphPriority(tile, layer, liquid);
+                if (glyphPriority < bestFCPriority
                     && tileCatalog[tile].foreColor) {
 
                     cellForeColor = *(tileCatalog[tile].foreColor);
-                    bestFCPriority = tileCatalog[tile].drawPriority;
+                    bestFCPriority = glyphPriority;
                 }
-                if (tileCatalog[tile].drawPriority < bestBCPriority
+                if (priority < bestBCPriority
                     && tileCatalog[tile].backColor) {
 
                     cellBackColor = *(tileCatalog[tile].backColor);
-                    bestBCPriority = tileCatalog[tile].drawPriority;
+                    bestBCPriority = priority;
                 }
-                if (tileCatalog[tile].drawPriority < bestCharPriority
+                if (glyphPriority < bestCharPriority
                     && tileCatalog[tile].displayChar) {
 
                     cellChar = tileCatalog[tile].displayChar;
-                    bestCharPriority = tileCatalog[tile].drawPriority;
-                    needDistinctness = (tileCatalog[tile].mechFlags & TM_VISUALLY_DISTINCT) ? true : false;
+                    bestCharPriority = glyphPriority;
+                    needDistinctness = glyphPriority < priority
+                        || (tileCatalog[tile].mechFlags & TM_VISUALLY_DISTINCT);
                 }
             }
         }

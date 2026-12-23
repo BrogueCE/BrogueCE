@@ -1455,7 +1455,18 @@ boolean buildAMachine(enum machineTypes bp,
                         terrainSucceeded = !levelIsDisconnectedWithBlockingMap(p->blockingMap, false);
                     }
                     if (terrainSucceeded) {
-                        pmap[featX][featY].layers[feature->layer] = feature->terrain;
+                        pcell *cell = &pmap[featX][featY];
+                        cell->layers[feature->layer] = feature->terrain;
+                        // A pipe laid over carpet also gives way to the altar itself.
+                        if (feature->terrain == COMMUTATION_ALTAR
+                            && cell->layers[SURFACE] == PIPE_GLOWING) {
+                            cell->layers[SURFACE] = NOTHING;
+                        }
+                        // The throwing tutorial creates a pit field before installing its plate.
+                        if (feature->terrain == MACHINE_PRESSURE_PLATE
+                            && cell->layers[LIQUID] == TRAP_DOOR) {
+                            cell->layers[LIQUID] = NOTHING;
+                        }
                     }
                 }
 
@@ -2885,6 +2896,13 @@ static boolean buildABridge(void) {
     return false;
 }
 
+static void embedStoneBridge(pcell *cell) {
+    if (cell->layers[DUNGEON] == FLOOR && cell->layers[LIQUID] == STONE_BRIDGE) {
+        cell->layers[DUNGEON] = STONE_BRIDGE;
+        cell->layers[LIQUID] = NOTHING;
+    }
+}
+
 // This is the master function for digging out a dungeon level.
 // Finishing touches -- items, monsters, staircases, etc. -- are handled elsewhere.
 void digDungeon(void) {
@@ -2985,6 +3003,22 @@ void digDungeon(void) {
 
     // Now finish any exposed granite with walls and revert any unexposed walls to granite
     finishWalls(true);
+
+    // Keep brimstone shores in the liquid layer while lakes, machines and bridges claim their cells.
+    // Once those placements are finished, only exposed plain floor gets the obsidian ground.
+    for (int x = 0; x < DCOLS; x++) {
+        for (int y = 0; y < DROWS; y++) {
+            pcell *cell = &pmap[x][y];
+            if (cell->layers[LIQUID] == OBSIDIAN) {
+                cell->layers[LIQUID] = NOTHING;
+                if (cell->layers[DUNGEON] == FLOOR) {
+                    cell->layers[DUNGEON] = OBSIDIAN;
+                }
+            }
+            // Catwalks occupy the liquid layer until level placement is complete.
+            embedStoneBridge(cell);
+        }
+    }
 
     if (D_INSPECT_LEVELGEN) {
         dumpLevelToScreen();
@@ -3228,19 +3262,31 @@ boolean fillSpawnMap(enum dungeonLayers layer,
     creature *monst;
     item *theItem;
     boolean accomplishedSomething;
+    const boolean layingPipes = layer == DUNGEON && surfaceTileType == PIPE_GLOWING;
+    const boolean replacesPlainFloor = layer == DUNGEON
+        && (layingPipes || surfaceTileType == PIPE_INERT || surfaceTileType == OBSIDIAN);
 
     accomplishedSomething = false;
 
     for (i=0; i<DCOLS; i++) {
         for (j=0; j<DROWS; j++) {
+            const pcell *cell = &pmap[i][j];
+            // Carpet remains the floor, so surface effects cannot permanently erase it.
+            const enum dungeonLayers placementLayer = layingPipes && cell->layers[DUNGEON] == CARPET
+                ? SURFACE : layer;
             if (    // If it's flagged for building in the spawn map,
                 spawnMap[i][j]
                     // and the new cell doesn't already contain the fill terrain,
-                && pmap[i][j].layers[layer] != surfaceTileType
+                && cell->layers[placementLayer] != surfaceTileType
+                    // Embedded floor features must leave other ground and fixtures intact.
+                && (!replacesPlainFloor || placementLayer == SURFACE
+                    || cell->layers[DUNGEON] == FLOOR)
                     // and the terrain in the layer to be overwritten has a higher priority number (unless superpriority),
-                && (superpriority || tileCatalog[pmap[i][j].layers[layer]].drawPriority >= tileCatalog[surfaceTileType].drawPriority)
+                && (superpriority || tileCatalog[cell->layers[placementLayer]].drawPriority
+                    >= tileCatalog[surfaceTileType].drawPriority)
                     // and we won't be painting into the surface layer when that cell forbids it,
-                && !(layer == SURFACE && cellHasTerrainFlag((pos){ i, j }, T_OBSTRUCTS_SURFACE_EFFECTS))
+                && !(placementLayer == SURFACE
+                    && cellHasTerrainFlag((pos){ i, j }, T_OBSTRUCTS_SURFACE_EFFECTS))
                     // #832: and we won't bury a trap under vision-blocking terrain -- foliage on a trap
                     // hides it from view and stops thrown items from settling on the trigger. Applies to
                     // every foliage source (autogenerators, the jackal den, regrowth).
@@ -3251,17 +3297,17 @@ boolean fillSpawnMap(enum dungeonLayers layer,
                 ) {
 
                 if ((tileCatalog[surfaceTileType].flags & T_IS_FIRE)
-                    && !(tileCatalog[pmap[i][j].layers[layer]].flags & T_IS_FIRE)) {
+                    && !(tileCatalog[cell->layers[placementLayer]].flags & T_IS_FIRE)) {
                     pmap[i][j].flags |= CAUGHT_FIRE_THIS_TURN;
                 }
 
-                if ((tileCatalog[pmap[i][j].layers[layer]].flags & T_PATHING_BLOCKER)
+                if ((tileCatalog[cell->layers[placementLayer]].flags & T_PATHING_BLOCKER)
                     != (tileCatalog[surfaceTileType].flags & T_PATHING_BLOCKER)) {
 
                     rogue.staleLoopMap = true;
                 }
 
-                pmap[i][j].layers[layer] = surfaceTileType; // Place the terrain!
+                pmap[i][j].layers[placementLayer] = surfaceTileType;
                 accomplishedSomething = true;
 
                 if (refresh) {
@@ -3455,6 +3501,12 @@ boolean spawnDungeonFeature(short x, short y, dungeonFeature *feat, boolean refr
                 }
             }
         }
+    }
+
+    if (succeeded && refreshCell && feat->tile == STONE_BRIDGE && blockingMap[x][y]) {
+        // The bridge has already replaced the chasm. Preserve any fixture in its ground layer.
+        embedStoneBridge(&pmap[x][y]);
+        refreshDungeonCell((pos){ x, y });
     }
 
     if (succeeded) {
