@@ -1059,7 +1059,7 @@ boolean playerMoves(short direction) {
             && !player.status[STATUS_CONFUSED]
             && cellHasTerrainFlag((pos){ newX, newY }, T_LAVA_INSTA_DEATH)
             && player.status[STATUS_IMMUNE_TO_FIRE] <= 1
-            && !cellHasTerrainFlag((pos){ newX, newY }, T_ENTANGLES)
+            && !cellHasTerrainFlag((pos){ newX, newY }, T_ENTANGLES | T_AUTO_DESCENT)
             && !cellHasTMFlag((pos){ newX, newY }, TM_IS_SECRET)) {
             message("that would be certain death!", 0);
             brogueAssert(!committed);
