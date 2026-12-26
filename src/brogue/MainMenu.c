@@ -40,27 +40,17 @@
 
 
 static void drawMenuFlames(signed short flames[COLS][(ROWS + MENU_FLAME_ROW_PADDING)][3], unsigned char mask[COLS][ROWS]) {
-    short i, j, versionStringLength, gameModeStringLength;
+    short i, j, versionStringLength;
     color tempColor = {0};
     const color *maskColor = &black;
-    char gameModeString[COLS] = "";
     char dchar;
 
     versionStringLength = strLenWithoutEscapes(gameConst->versionString);
-
-    if (WIZARD_MODE) {
-        strcpy(gameModeString, "Wizard Mode");
-    } else if (rogue.mode == GAME_MODE_EASY) {
-        strcpy(gameModeString, "Easy Mode");
-    }
-    gameModeStringLength = strLenWithoutEscapes(gameModeString);
 
     for (j=0; j<ROWS; j++) {
         for (i=0; i<COLS; i++) {
             if (j == ROWS - 1 && i >= COLS - versionStringLength) {
                 dchar = gameConst->versionString[i - (COLS - versionStringLength)];
-            } else if (gameModeStringLength && j == ROWS - 1 && i <= gameModeStringLength) {
-                dchar = gameModeString[i];
             } else {
                 dchar = ' ';
             }
@@ -502,6 +492,49 @@ static void redrawMainMenuButtons(buttonState *menu, screenDisplayBuffer *button
     }
 }
 
+static const char *gameModeLabel(void) {
+    if (WIZARD_MODE) {
+        return "Wizard Mode";
+    } else if (rogue.mode == GAME_MODE_EASY) {
+        return "Easy Mode";
+    }
+    return NULL;
+}
+
+// Show only non-default game settings in the menu button buffer.
+static void drawGameSettings(screenDisplayBuffer *dbuf) {
+    const char *mode = gameModeLabel();
+    const char *variant = NULL;
+    if (gameVariant == VARIANT_RAPID_BROGUE) {
+        variant = "Rapid Brogue";
+    } else if (gameVariant == VARIANT_BULLET_BROGUE) {
+        variant = "Bullet Brogue";
+    }
+
+    if (!mode && !variant) {
+        return;
+    }
+
+    const int left = 2, width = 19;
+    const int bottom = ROWS - 3;
+    const int top = mode && variant ? bottom - 1 : bottom;
+
+    for (int x = left; x < left + width; x++) {
+        for (int y = top - 1; y <= bottom + 1; y++) {
+            const boolean edge = y < top || y > bottom || x == left || x == left + width - 1;
+            dbuf->cells[x][y].opacity = edge ? INTERFACE_OPACITY - 10 : INTERFACE_OPACITY;
+        }
+    }
+    if (mode) {
+        const int x = left + (width - strLenWithoutEscapes(mode)) / 2;
+        printString(mode, x, top, &itemMessageColor, &black, dbuf);
+    }
+    if (variant) {
+        const int x = left + (width - strLenWithoutEscapes(variant)) / 2;
+        printString(variant, x, bottom, &white, &black, dbuf);
+    }
+}
+
 #define FLYOUT_X 59
 
 static void titleMenu(void) {
@@ -565,6 +598,7 @@ static void titleMenu(void) {
                 screenDisplayBuffer dbuf;
                 clearDisplayBuffer(&dbuf);
                 redrawMainMenuButtons(&mainMenu, &dbuf);
+                drawGameSettings(&dbuf);
                 overlayDisplayBuffer(&dbuf);
 
                 //Show flyout if selected
@@ -619,6 +653,12 @@ static void titleMenu(void) {
         } while (theEvent.eventType != MOUSE_UP && theEvent.eventType != KEYSTROKE && (isFlyoutActive() || rogue.nextGame == NG_NOTHING));
     } while (isFlyoutActive() || rogue.nextGame == NG_NOTHING);
     drawMenuFlames(flames, mask);
+
+    // Keep the mode visible behind prompts without overlapping the file list.
+    const char *mode = gameModeLabel();
+    if (mode) {
+        printString(mode, 0, ROWS - 1, &itemMessageColor, &black, NULL);
+    }
 }
 
 // Closes Brogue without any further prompts, animations, or user interaction.
