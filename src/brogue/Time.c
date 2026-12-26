@@ -1253,7 +1253,7 @@ boolean exposeTileToFire(short x, short y, boolean alwaysIgnite) {
 }
 
 // Only the gas layer can be volumetric.
-static void updateVolumetricMedia(void) {
+RELEASE_STATIC void updateVolumetricMedia(void) {
     short i, j, newX, newY, numSpaces;
     unsigned long highestNeighborVolume;
     unsigned long sum;

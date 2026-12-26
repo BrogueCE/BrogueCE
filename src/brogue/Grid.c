@@ -366,7 +366,7 @@ pos getQualifyingPathLocNear(
     
 }
 
-static void cellularAutomataRound(short **grid, char birthParameters[9], char survivalParameters[9]) {
+RELEASE_STATIC void cellularAutomataRound(short **grid, char birthParameters[9], char survivalParameters[9]) {
     short i, j, nbCount, newX, newY;
     enum directions dir;
     short **buffer2;

@@ -385,6 +385,7 @@ void animateFlares(flare **flares, short count) {
                     atLeastOneFlareStillActive = true;
                     if (drawFlareFrame(flares[i])) {
                         inView = true;
+                        TEST_HOOK ( recordTestFlareLight(flares[i]->loc.x, flares[i]->loc.y) );
                     }
                 } else {
                     free(flares[i]);

@@ -1,11 +1,8 @@
-#define _POSIX_C_SOURCE 199309L
+#define _POSIX_C_SOURCE 200112L
 
 #include <stdio.h>
 #include <string.h>
-#include <poll.h>
 #include <unistd.h>
-#include <fcntl.h>
-#include <ctype.h>
 #include <errno.h>
 #include <time.h>
 #include <sys/un.h>
@@ -118,10 +115,10 @@ static void flushOutputBuffer(void) {
 
     no_bytes_sent = sendto(wfd, outputBuffer, outputBufferPos, 0, (struct sockaddr *)&addr_write, sizeof(struct sockaddr_un));
     if (no_bytes_sent == -1) {
-        snprintf(msg, 80, "Error: %s\n", strerror(errno));
+        snprintf(msg, sizeof(msg), "Error: %s\n", strerror(errno));
         writeToLog(msg);
     } else if (no_bytes_sent != outputBufferPos) {
-        snprintf(msg, 80, "Sent %d bytes only - %s\n", no_bytes_sent, strerror(errno));
+        snprintf(msg, sizeof(msg), "Sent %d bytes only - %s\n", no_bytes_sent, strerror(errno));
         writeToLog(msg);
     }
 

@@ -2337,6 +2337,7 @@ enum NGCommands {
     NG_HIGH_SCORES,
     NG_GAME_STATS,
     NG_QUIT,
+    NG_TEST,
 };
 
 enum featTypes {
@@ -3545,6 +3546,38 @@ extern "C" {
     
 #if defined __cplusplus
 }
+#endif
+
+// NOTE: This block for testing is moved to the bottom of Rogue.h so code line references in test rules don't change.
+#ifdef BROGUE_TESTING
+// Defines and hooks for testing
+#define RELEASE_STATIC
+#define TEST_HOOK(a) a
+#define TEST_SWAP(a,b) a
+
+boolean testingModeActive;  // Global flag
+void runTestModeGame(void);
+
+// Test framework functions to expose to Brogue
+void setTestValueInt(int);
+void setTestValuePos(pos);
+void setTestValueBool(boolean);
+void recordFirstRoomForTesting(short **grid);
+void testRecordButtonCellOpacity(short x, short y, short opacity);
+boolean nextInputEventOrCancel(rogueEvent *returnEvent);
+boolean recordTestMessages(const char *msg, unsigned long flags);
+void recordTestFlashAlert(const char *message);
+void recordTestMessage(const char *msg);
+void recordTestTextInputDefault(const char *text);
+void recordTestFlareLight(short x, short y);
+void recordDeathMessage(const char *msg);
+void addLoopsForVaultInterior(short **grid);
+
+#else
+// Defines for non-testing builds
+#define RELEASE_STATIC static
+#define TEST_HOOK(a)
+#define TEST_SWAP(a,b) b
 #endif
 
 #endif

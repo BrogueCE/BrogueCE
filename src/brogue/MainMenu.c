@@ -1134,6 +1134,7 @@ void mainBrogueJunction(void) {
                 rogue.nextGame = NG_NOTHING;
                 initializeGameVariant();
                 break;
+            TEST_HOOK( case NG_TEST: runTestModeGame(); break);
             case NG_NEW_GAME:
             case NG_NEW_GAME_WITH_SEED:
                 rogue.nextGamePath[0] = '\0';
@@ -1283,3 +1284,32 @@ void mainBrogueJunction(void) {
         }
     } while (rogue.nextGame != NG_QUIT);
 }
+
+// NOTE: Moved to bottom of the file to reduce changes to code line references in test rules.
+#ifdef BROGUE_TESTING
+extern void runTestByName(const char *name);
+extern void enableTestingMode(void);
+
+void runTestModeGame(void) {
+    // Handle test mode - run the named test
+    char testName[BROGUE_FILENAME_MAX];
+    strcpy(testName, rogue.nextGamePath);
+    rogue.nextGame = NG_NOTHING;
+    if (rogue.nextGameSeed == 0) {
+        // Use a fixed dungeon so tests are deterministic unless
+        // the caller supplied an explicit --seed.
+        rogue.nextGameSeed = 20221016;
+    }
+    // Record the messages the start-up sequence emits, such as
+    // the welcome message, before runTestByName() runs.
+    enableTestingMode();
+    initializeRogue(rogue.nextGameSeed);
+    startLevel(rogue.depthLevel, 1);
+
+    // Force-reseed for randomization
+    struct timespec ts;
+    clock_gettime(CLOCK_REALTIME, &ts);
+    seedRandomGenerator(ts.tv_nsec / 1000);
+    runTestByName(testName);
+}
+#endif

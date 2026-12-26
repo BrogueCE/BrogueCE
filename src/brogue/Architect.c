@@ -45,7 +45,7 @@ boolean cellHasTerrainType(pos p, enum tileType terrain) {
     ) ? true : false;
 }
 
-static inline boolean cellIsPassableOrDoor(short x, short y) {
+RELEASE_STATIC inline boolean cellIsPassableOrDoor(short x, short y) {
     if (!cellHasTerrainFlag((pos){ x, y }, T_PATHING_BLOCKER)) {
         return true;
     }
@@ -337,7 +337,7 @@ void analyzeMap(boolean calculateChokeMap) {
 }
 
 // Add some loops to the otherwise simply connected network of rooms.
-static void addLoops(short **grid, short minimumPathingDistance) {
+RELEASE_STATIC void addLoops(short **grid, short minimumPathingDistance) {
     short newX, newY, oppX, oppY;
     short **pathMap, **costMap;
     short i, d, x, y, sCoord[DCOLS*DROWS];
@@ -452,7 +452,7 @@ static boolean itemIsADuplicate(item *theItem, item **spawnedItems, short itemCo
     return false;
 }
 
-static boolean blueprintQualifies(short i, unsigned long requiredMachineFlags) {
+RELEASE_STATIC boolean blueprintQualifies(short i, unsigned long requiredMachineFlags) {
     if (blueprintCatalog[i].depthRange[0] > rogue.depthLevel
         || blueprintCatalog[i].depthRange[1] < rogue.depthLevel
                 // Must have the required flags:
@@ -833,7 +833,7 @@ static void redesignInterior(char interior[DCOLS][DROWS], short originX, short o
         freeGrid(costGrid);
     }
 
-    addLoops(grid, 10);
+    TEST_SWAP(addLoopsForVaultInterior(grid), addLoops(grid, 10));
     for(i=0; i<DCOLS; i++) {
         for(j=0; j<DROWS; j++) {
             if (interior[i][j]) {
@@ -853,7 +853,7 @@ static void redesignInterior(char interior[DCOLS][DROWS], short originX, short o
     freeGrid(grid);
 }
 
-static void prepareInteriorWithMachineFlags(char interior[DCOLS][DROWS], short originX, short originY, unsigned long flags, short dungeonProfileIndex) {
+RELEASE_STATIC void prepareInteriorWithMachineFlags(char interior[DCOLS][DROWS], short originX, short originY, unsigned long flags, short dungeonProfileIndex) {
     short i, j, newX, newY;
     enum dungeonLayers layer;
     enum directions dir;
@@ -1161,7 +1161,7 @@ boolean buildAMachine(enum machineTypes bp,
                     originX = originLoc.x;
                     originY = originLoc.y;
                 }
-
+                TEST_HOOK( setTestValuePos((pos){originX, originY}) );
                 if (!distanceMap) {
                     distanceMap = allocGrid();
                 }
@@ -2476,7 +2476,7 @@ static void carveDungeon(short **grid) {
     adjustDungeonFirstRoomProfileForDepth(&theFirstRoomDP);
 
     designRandomRoom(grid, false, NULL, theFirstRoomDP.roomFrequencies);
-
+    TEST_HOOK( recordFirstRoomForTesting(grid) );
     if (D_INSPECT_LEVELGEN) {
         colorOverDungeon(&darkGray);
         hiliteGrid(grid, &white, 100);
@@ -2770,7 +2770,7 @@ static void finishDoors(void) {
     }
 }
 
-static void clearLevel(void) {
+RELEASE_STATIC void clearLevel(void) {
     short i, j;
 
     for( i=0; i<DCOLS; i++ ) {

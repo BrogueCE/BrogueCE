@@ -50,7 +50,7 @@ static void getMonsterDetailedName(creature *theMonster, char *theMonsterName) {
     }
 }
 
-static void printSeedCatalogItem(item *theItem, creature *theMonster, boolean isCsvFormat) {
+RELEASE_STATIC void printSeedCatalogItem(item *theItem, creature *theMonster, boolean isCsvFormat) {
     char inGameItemName[500] = "", carriedByMonsterName[100] = "", vaultNumber[36] = "", opensVaultNumber[36] = "";
     char categoryName[20] = "", kindName[50] = "", enchantment[5] = "", runicName[30] = "", mutationName[100] = "";
 

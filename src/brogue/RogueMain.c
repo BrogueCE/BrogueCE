@@ -202,10 +202,10 @@ void initializeRogue(uint64_t seed) {
     playbackFF = rogue.playbackFastForward;
     mode = rogue.mode;
     hideSeed = rogue.hideSeed;
+    TEST_HOOK( boolean savedTestMode = testingModeActive );
     displayStealthRangeMode = rogue.displayStealthRangeMode;
     trueColorMode = rogue.trueColorMode;
     playbackDelay = rogue.playbackDelayPerTurn;
-
     strcpy(currentGamePath, rogue.currentGamePath);
 
     if (rogue.meteredItems != NULL) {
@@ -218,6 +218,7 @@ void initializeRogue(uint64_t seed) {
     rogue.playbackFastForward = playbackFF;
     rogue.mode = mode;
     rogue.hideSeed = hideSeed;
+    TEST_HOOK(testingModeActive = savedTestMode);
     rogue.displayStealthRangeMode = displayStealthRangeMode;
     rogue.trueColorMode = trueColorMode;
     rogue.playbackDelayPerTurn = playbackDelay;
@@ -969,6 +970,7 @@ static void freeGlobalDynamicGrid(short ***grid) {
 }
 
 void freeCreature(creature *monst) {
+    TEST_HOOK( if (testingModeActive) return );    // Don't free anything while testing (so we can inspect killed creatures, etc.)
     freeGlobalDynamicGrid(&(monst->mapToMe));
     freeGlobalDynamicGrid(&(monst->safetyMap));
     if (monst->carriedItem) {
@@ -1236,9 +1238,9 @@ void gameOver(char *killedBy, boolean useCustomPhrasing) {
     if (!rogue.playbackMode && rogue.mode == GAME_MODE_NORMAL) {
         saveRunHistory(rogue.quit ? "Quit" : "Died", rogue.quit ? "-" : killedBy, (int) theEntry.score, numGems);
     }
-
     rogue.gameHasEnded = true;
     rogue.gameExitStatusCode = EXIT_STATUS_SUCCESS;
+    TEST_HOOK(recordDeathMessage(killedBy));
 }
 
 void victory(boolean superVictory) {

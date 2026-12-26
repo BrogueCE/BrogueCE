@@ -115,6 +115,7 @@ void drawButton(brogueButton *button, enum buttonDrawStates highlight, screenDis
             if (dbuf) {
                 // Only buffers can have opacity set.
                 dbuf->cells[button->x + i][button->y].opacity = opacity;
+                TEST_HOOK( testRecordButtonCellOpacity(button->x + i, button->y, dbuf->cells[button->x + i][button->y].opacity) );
             }
         }
     }
