@@ -456,11 +456,11 @@ static void chooseGameMode(void) {
     gameMode = printTextBox(textBuf, 10, 5, 66, &white, &black, buttons, 3);
     restoreDisplayBuffer(&rbuf);
     if (gameMode == 0) {
-        rogue.mode = GAME_MODE_WIZARD;
+        setGameModePreference(GAME_MODE_WIZARD);
     } else if (gameMode == 1) {
-        rogue.mode = GAME_MODE_EASY;
+        setGameModePreference(GAME_MODE_EASY);
     } else if (gameMode == 2) {
-        rogue.mode = GAME_MODE_NORMAL;
+        setGameModePreference(GAME_MODE_NORMAL);
     }
 
     rogue.nextGame = NG_NOTHING;
