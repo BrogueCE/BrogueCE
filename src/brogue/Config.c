@@ -38,6 +38,8 @@ typedef struct {
 static const char* JSON_FILENAME = "brogue_config.json";
 static const char* JSON_FILENAME_BACKUP = "brogue_config";
 
+static boolean wizardModeOverride = false;
+
 // maps json strings to the gameVariant Enum
 static const char* variantMappings[] = {"brogue", "rapid", "bullet", NULL};
 
@@ -76,7 +78,10 @@ static configParams defaultConfig(void) {
 }
 
 void getLiveConfig(configParams* config) {
-    config->gameMode = rogue.mode;
+    // Retain the saved preference while a command-line wizard override is active.
+    if (!wizardModeOverride) {
+        config->gameMode = rogue.mode;
+    }
     config->stealthRangeEnabled = rogue.displayStealthRangeMode;
     config->colorEffectsEnabled = rogue.trueColorMode;
     config->playbackDelayPerTurn = rogue.playbackDelayPerTurn;
@@ -85,7 +90,7 @@ void getLiveConfig(configParams* config) {
 }
 
 void setLiveConfig(const configParams* config) {
-    rogue.mode = config->gameMode;
+    rogue.mode = wizardModeOverride ? GAME_MODE_WIZARD : config->gameMode;
     rogue.displayStealthRangeMode = config->stealthRangeEnabled;
     rogue.trueColorMode = config->colorEffectsEnabled;
     rogue.playbackDelayPerTurn = config->playbackDelayPerTurn;
@@ -314,6 +319,16 @@ static cJSON *readAndParseJsonConfig(configField *entries) {
     }
 
     return root;
+}
+
+void setWizardModeOverride(void) {
+    wizardModeOverride = true;
+    rogue.mode = GAME_MODE_WIZARD;
+}
+
+void setGameModePreference(enum gameMode mode) {
+    wizardModeOverride = false;
+    rogue.mode = mode;
 }
 
 void loadSettingsFromConfig(void) {

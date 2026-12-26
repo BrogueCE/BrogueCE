@@ -311,7 +311,7 @@ int main(int argc, char *argv[])
         }
 
         if (strcmp(argv[i], "--wizard") == 0 || strcmp(argv[i], "-W") == 0) {
-            rogue.mode = GAME_MODE_WIZARD;
+            setWizardModeOverride();
             continue;
         }
 

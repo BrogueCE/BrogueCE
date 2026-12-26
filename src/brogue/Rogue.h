@@ -3540,6 +3540,8 @@ extern "C" {
 
     void dijkstraScan(short **distanceMap, short **costMap, boolean useDiagonals);
 
+    void setWizardModeOverride(void);
+    void setGameModePreference(enum gameMode mode);
     void loadSettingsFromConfig(void);
     void writeSettingsToConfig(void);
     
