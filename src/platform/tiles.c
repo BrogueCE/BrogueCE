@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <SDL_image.h>
 #include "platform.h"
+#include "GlobalsBase.h"
 #include "tiles.h"
 
 #define PI  3.14159265358979323846
@@ -57,6 +58,8 @@ static ScreenTile screenTiles[ROWS][COLS];  // buffer for the expected contents 
 static int baseTileWidth = -1;      // width (px) of tiles in the smallest texture (`Textures[0]`)
 static int baseTileHeight = -1;     // height (px) of tiles in the smallest texture (`Textures[0]`)
 
+static char overlayMessage[COLS + 1];
+static Uint32 overlayStart;
 
 int windowWidth = -1;               // the SDL window's width (in "screen units", not pixels)
 int windowHeight = -1;              // the SDL window's height (in "screen units", not pixels)
@@ -618,8 +621,8 @@ void updateTile(int row, int column, short charIndex,
 /// This works because, unlike the accelerated renderers, the software renderer draws on a
 /// single surface and doesn't do double-buffering.
 ///
-void updateScreen(void) {
-    if (!Win) return;
+static SDL_Renderer *drawScreen(boolean redrawAll) {
+    if (!Win) return NULL;
 
     SDL_Renderer *renderer = SDL_GetRenderer(Win);
     if (!renderer) {
@@ -636,13 +639,13 @@ void updateScreen(void) {
 
     int outputWidth, outputHeight;
     if (SDL_GetRendererOutputSize(renderer, &outputWidth, &outputHeight) < 0) sdlfatal(__FILE__, __LINE__);
-    if (outputWidth == 0 || outputHeight == 0) return;
+    if (outputWidth == 0 || outputHeight == 0) return NULL;
 
     createTextures(renderer, outputWidth, outputHeight);
 
     if (!softwareRendering) {
         // black out the frame (double-buffering invalidated it)
-        if (SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0) < 0) sdlfatal(__FILE__, __LINE__);
+        if (SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255) < 0) sdlfatal(__FILE__, __LINE__);
         if (SDL_RenderClear(renderer) < 0) sdlfatal(__FILE__, __LINE__);
     }
 
@@ -664,7 +667,7 @@ void updateScreen(void) {
                 if (tileHeight == 0) continue;
 
                 ScreenTile *tile = &screenTiles[y][x];
-                if (softwareRendering && !tile->needsRefresh) {
+                if (softwareRendering && !redrawAll && !tile->needsRefresh) {
                     continue; // software rendering does not use double-buffering, so the tile is still on screen
                 }
 
@@ -723,12 +726,48 @@ void updateScreen(void) {
         }
     }
 
-    SDL_RenderPresent(renderer);
-
     // the screen is now up to date
     for (int y = 0; y < ROWS; y++) {
         for (int x = 0; x < COLS; x++) {
             screenTiles[y][x].needsRefresh = 0;
+        }
+    }
+    return renderer;
+}
+
+
+// Keep feedback out of the game's input loop and out of subsequent screenshots.
+void showTemporaryMessage(const char *message) {
+    SDL_strlcpy(overlayMessage, message, sizeof overlayMessage);
+    overlayStart = SDL_GetTicks();
+}
+
+
+void updateScreen(void) {
+    if (overlayMessage[0] && SDL_GetTicks() - overlayStart >= 1000) {
+        overlayMessage[0] = '\0';
+    }
+
+    ScreenTile savedRow[COLS];
+    if (overlayMessage[0]) {
+        memcpy(savedRow, screenTiles[ROWS / 2], sizeof savedRow);
+        int start = (COLS - (int)strlen(overlayMessage)) / 2;
+        for (int i = 0; overlayMessage[i]; i++) {
+            updateTile(
+                ROWS / 2, start + i, (unsigned char)overlayMessage[i],
+                teal.red, teal.green, teal.blue, 0, 0, 0
+            );
+        }
+    }
+
+    SDL_Renderer *renderer = drawScreen(false);
+    if (renderer) SDL_RenderPresent(renderer);
+
+    if (overlayMessage[0]) {
+        // The software renderer needs to redraw the underlying tiles on the next frame.
+        memcpy(screenTiles[ROWS / 2], savedRow, sizeof savedRow);
+        for (int x = 0; x < COLS; x++) {
+            screenTiles[ROWS / 2][x].needsRefresh = 1;
         }
     }
 }
@@ -794,10 +833,8 @@ void resizeWindow(int width, int height) {
 
 
 SDL_Surface *captureScreen(void) {
-    if (!Win) return NULL;
-
-    // get the renderer
-    SDL_Renderer *renderer = SDL_GetRenderer(Win);
+    // SDL_RenderPresent invalidates the back buffer. Read a freshly drawn frame.
+    SDL_Renderer *renderer = drawScreen(true);
     if (!renderer) return NULL;
 
     // get its size
@@ -807,7 +844,10 @@ SDL_Surface *captureScreen(void) {
 
     // take a screenshot
     SDL_Surface *screenshot = SDL_CreateRGBSurfaceWithFormat(0, outputWidth, outputHeight, 32, SDL_PIXELFORMAT_ARGB8888);
-    if (!screenshot) sdlfatal(__FILE__, __LINE__);
-    if (SDL_RenderReadPixels(renderer, NULL, SDL_PIXELFORMAT_ARGB8888, screenshot->pixels, outputWidth * 4) < 0) sdlfatal(__FILE__, __LINE__);
+    if (!screenshot) return NULL;
+    if (SDL_RenderReadPixels(renderer, NULL, screenshot->format->format, screenshot->pixels, screenshot->pitch) < 0) {
+        SDL_FreeSurface(screenshot);
+        return NULL;
+    }
     return screenshot;
 }

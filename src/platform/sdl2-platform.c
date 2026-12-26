@@ -68,10 +68,6 @@ static boolean eventFromKey(rogueEvent *event, SDL_Keycode key) {
         case SDLK_TAB:
             event->param1 = TAB_KEY;
             return true;
-        case SDLK_F2:
-        case SDLK_PRINTSCREEN:
-            event->param1 = SCREENSHOT_KEY;
-            return true;
     }
 
     /*
@@ -167,7 +163,14 @@ static boolean pollBrogueEvent(rogueEvent *returnEvent, boolean textInput) {
         } else if (event.type == SDL_KEYDOWN) {
             SDL_Keycode key = event.key.keysym.sym;
 
-            if (key == SDLK_PAGEUP) {
+            if (key == SDLK_F2 || key == SDLK_PRINTSCREEN) {
+                // Consume the shortcut here so it doesn't dismiss a dialog or interrupt playback.
+                if (!event.key.repeat) {
+                    showTemporaryMessage(takeScreenshot() ? " Screenshot saved in save directory "
+                                                          : " Could not save screenshot ");
+                }
+                continue;
+            } else if (key == SDLK_PAGEUP) {
                 resizeWindow(max(windowWidth * 11/10, windowWidth + 1), max(windowHeight * 11/10, windowHeight + 1));
                 continue;
             } else if (key == SDLK_PAGEDOWN) {
@@ -422,10 +425,10 @@ static boolean _takeScreenshot(void) {
     strcat(screenshotFilepath, SCREENSHOT_SUFFIX);
 
     // save to PNG
-    IMG_SavePNG(screenshot, screenshotFilepath);
+    boolean saved = IMG_SavePNG(screenshot, screenshotFilepath) == 0;
     SDL_FreeSurface(screenshot);
 
-    return true;
+    return saved;
 }
 
 

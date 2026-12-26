@@ -10,5 +10,6 @@ void updateTile(int row, int column, short charIndex,
     short backRed, short backGreen, short backBlue);
 void updateScreen(void);
 SDL_Surface *captureScreen(void);
+void showTemporaryMessage(const char *message);
 
 #endif
