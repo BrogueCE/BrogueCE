@@ -1067,7 +1067,9 @@ boolean executePlaybackInput(rogueEvent *recordingInput) {
 #ifdef ENABLE_PLAYBACK_SWITCH
                     if (!rogue.gameHasEnded && !rogue.playbackOOS) {
                         switchToPlaying();
-                        saveFileLength = recordingLocation;
+                        if (!rogue.playbackMode) {
+                            saveFileLength = recordingLocation;
+                        }
                     }
                     return true;
 #endif
@@ -1267,24 +1269,38 @@ void saveRecording(char *filePathWithoutSuffix) {
     } while (askAgain);
 }
 
-static void copyFile(char *fromFilePath, char *toFilePath, unsigned long fromFileLength) {
-    unsigned long m, n;
-    unsigned char fileBuffer[INPUT_RECORD_BUFFER_THRESHOLD];
-    FILE *fromFile, *toFile;
-
-    remove(toFilePath);
-
-    fromFile    = fopen(fromFilePath, "rb");
-    toFile      = fopen(toFilePath, "wb");
-
-    for (n = 0; n < fromFileLength; n += m) {
-        m = min(INPUT_RECORD_BUFFER_THRESHOLD, fromFileLength - n);
-        fread((void *) fileBuffer, 1, m, fromFile);
-        fwrite((void *) fileBuffer, 1, m, toFile);
+static boolean copyFile(const char *fromFilePath, const char *toFilePath, unsigned long length) {
+    unsigned char buffer[INPUT_RECORD_BUFFER_THRESHOLD];
+    FILE *fromFile = fopen(fromFilePath, "rb");
+    if (fromFile == NULL) {
+        return false;
     }
 
+    FILE *toFile = fopen(toFilePath, "wbx");
+    if (toFile == NULL) {
+        fclose(fromFile);
+        return false;
+    }
+
+    boolean copied = true;
+    while (length > 0) {
+        size_t count = min(sizeof buffer, length);
+        if (fread(buffer, 1, count, fromFile) != count ||
+            fwrite(buffer, 1, count, toFile) != count) {
+            copied = false;
+            break;
+        }
+        length -= count;
+    }
+
+    if (fclose(toFile) != 0) {
+        copied = false;
+    }
     fclose(fromFile);
-    fclose(toFile);
+    if (!copied) {
+        remove(toFilePath);
+    }
+    return copied;
 }
 
 // at the end of loading a saved game, this function transitions into active play mode.
@@ -1294,12 +1310,16 @@ void switchToPlaying(void) {
     getAvailableFilePath(lastGamePath, LAST_GAME_NAME, GAME_SUFFIX);
     strcat(lastGamePath, GAME_SUFFIX);
 
+    if (!copyFile(currentFilePath, lastGamePath, recordingLocation)) {
+        fprintf(stderr, "Could not resume Brogue game: save copy failed.\n");
+        return;
+    }
+
     rogue.playbackMode          = false;
     rogue.playbackFastForward   = false;
     rogue.playbackOmniscience   = false;
     rogue.recording             = true;
     recordingBufferIdx          = 0;
-    copyFile(currentFilePath, lastGamePath, recordingLocation);
 #ifndef ENABLE_PLAYBACK_SWITCH
     if (DELETE_SAVE_FILE_AFTER_LOADING) {
         remove(currentFilePath);
@@ -1369,6 +1389,7 @@ boolean loadSavedGame(void) {
 
     if (!rogue.gameHasEnded && !rogue.playbackOOS) {
         switchToPlaying();
+        return !rogue.playbackMode;
     }
     return true;
 }
