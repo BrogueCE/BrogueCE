@@ -2177,11 +2177,7 @@ void itemDetails(char *buf, const item *theItem) {
 
                 if ((theItem->flags & ITEM_IDENTIFIED) || rogue.playbackOmniscience) {
                     armorValue = theItem->armor;
-                    if (netEnchant(theItem) > 0 && theItem->enchant3 == A_STEALTH) {
-			                armorValue += (10 * netEnchant(theItem) / FP_FACTOR) / 2;
-			        } else {
-			            armorValue += 10 * netEnchant(theItem) / FP_FACTOR;
-			        }
+		            armorValue += 10 * netEnchant(theItem) / FP_FACTOR;
                     if (theItem->enchant1 > 0 && theItem->enchant3 == A_ARMORSMITH) {
                         armorValue += ((10 * theItem->enchant1) * ARMORSMITH_BONUS_PERCENT / 100) + ARMORSMITH_BONUS_DEFENSE;
                     }
@@ -2424,7 +2420,7 @@ void itemDetails(char *buf, const item *theItem) {
                             sprintf(buf2, " "); // prevents repetition of "It is plain." text
                             break;
                         case A_STEALTH:
-                            sprintf(buf2, "Stealth bonus: %i. Armor gain is halved.", 
+                            sprintf(buf2, "Stealth bonus: %i.", 
                                 theItem->enchant1 >= 0 ? min(12, theItem->enchant1) : 0);
                             break;
                         case A_ARMORSMITH:
