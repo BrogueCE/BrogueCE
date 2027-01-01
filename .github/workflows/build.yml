@@ -172,3 +172,31 @@ jobs:
       with:
         name: windows-x86_64
         path: BrogueCE-windows
+
+  windows-arm64:
+    runs-on: windows-11-arm
+    timeout-minutes: 60
+    steps:
+    - name: "Checkout sources"
+      uses: actions/checkout@v4
+
+    - name: "Install dependencies"
+      run: |
+        .\.github\get-deps-llvm-mingw-arm64.ps1
+
+    - name: "Compile"
+      shell: powershell
+      run: |
+        $env:path = (Join-Path $pwd "llvm-mingw/bin") + ";" + $env:path + ";" + (Join-Path $pwd.Drive.Root "opt/local/aarch64-w64-mingw32/bin")
+        mingw32-make SDL_CONFIG='sdl2-config --prefix=/opt/local/aarch64-w64-mingw32' SYSTEM=WINDOWS CC=clang bin/brogue.exe
+
+    - name: "Create artifact"
+      run: |
+        .\llvm-mingw\bin\mingw32-make SYSTEM=WINDOWS BrogueCE-windows
+        cp (Join-Path $pwd.Drive.Root "opt/local/aarch64-w64-mingw32/bin/SDL2*.dll") BrogueCE-windows
+
+    - name: "Upload artifact"
+      uses: actions/upload-artifact@v4
+      with:
+        name: windows-arm64
+        path: BrogueCE-windows
